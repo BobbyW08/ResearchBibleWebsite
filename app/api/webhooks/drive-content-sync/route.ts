@@ -9,6 +9,7 @@ import {
   extractTitle,
   stripPandocArtifacts,
 } from "@/lib/research-bibles/parse";
+import { bodyFingerprint, decideSyncAction } from "@/lib/research-bibles/sync-action";
 import { getPayloadClient } from "@/lib/payload-client";
 import { convertMarkdownToLexical, editorConfigFactory } from "@payloadcms/richtext-lexical";
 
@@ -52,7 +53,7 @@ function isAuthorized(request: Request): boolean {
  * for this low-traffic internal webhook.
  */
 const RATE_LIMIT_CAPACITY = 10;
-const RATE_LIMIT_REFILL_PER_MS = 10 / (60 * 1000); // 10 tokens per minute
+const RATE_LIMIT_REFILL_PER_MS = 10 / (60 * 1000);
 let rateLimitTokens = RATE_LIMIT_CAPACITY;
 let rateLimitLastRefill = Date.now();
 
@@ -123,8 +124,14 @@ async function handleBibleSync(
   const stripped = stripPandocArtifacts(raw);
   const cleanedBody = extractBody(stripped);
 
-  // Dedup guard: hash cleaned body, compare against existing Payload record.
+  const newSourceHash = crypto
+    .createHash("sha256")
+    .update(cleanedBody, "utf-8")
+    .digest("hex");
+
   const payload = await getPayloadClient();
+
+  // Read the latest draft so syncState fields and body reflect what Bobby sees in /admin.
   const existing = await payload.find({
     collection: "research-bibles",
     where: { slug: { equals: slug } },
@@ -133,72 +140,146 @@ async function handleBibleSync(
     draft: true,
   });
 
-  const newHash = crypto
-    .createHash("sha256")
-    .update(cleanedBody, "utf-8")
-    .digest("hex");
-
   const editorConfig = await editorConfigFactory.default({ config: payload.config });
+  const lexicalBody = convertMarkdownToLexical({ editorConfig, markdown: cleanedBody });
+  const newBodyFp = bodyFingerprint(lexicalBody);
 
-  if (existing.docs.length > 0) {
-    const doc = existing.docs[0] as {
-      id: string;
-      body?: unknown;
-      changelog?: { date: string; summary: string; prUrl: string }[];
-    };
-    const existingChangelog = doc.changelog ?? [];
-    const newChangelog = [
-      {
-        date: changelogEntry.date,
-        summary: changelogEntry.summary,
-        prUrl: "",
-      },
-      ...existingChangelog,
-    ];
-
-    const lexicalBody = convertMarkdownToLexical({ editorConfig, markdown: cleanedBody });
-
-    await payload.update({
+  if (existing.docs.length === 0) {
+    // First time this bible arrives: create as a draft.
+    await payload.create({
       collection: "research-bibles",
-      id: doc.id,
       data: {
+        slug,
+        title,
         body: lexicalBody,
-        changelog: newChangelog,
-        version: computeVersion(existingChangelog.length),
+        changelog: [
+          {
+            date: changelogEntry.date,
+            summary: changelogEntry.summary,
+            prUrl: "",
+          },
+        ],
+        version: "1.0",
         lastUpdated: todayUtcIsoDate(),
+        tags: [],
+        noindex: false,
+        syncState: {
+          lastSyncedSourceHash: newSourceHash,
+          lastSyncedBodyFingerprint: newBodyFp,
+          lastSyncedAt: new Date().toISOString(),
+          acceptDriveVersion: false,
+        },
         _status: "draft",
       },
       draft: true,
     });
 
-    return { success: true, status: 200, slug, action: "updated", status_value: "draft" };
+    return { success: true, status: 200, slug, action: "updated" };
   }
 
-  const lexicalBody = convertMarkdownToLexical({ editorConfig, markdown: cleanedBody });
+  const doc = existing.docs[0] as unknown as {
+    id: number;
+    body?: unknown;
+    changelog?: { date: string; summary: string; prUrl: string }[];
+    syncState?: {
+      lastSyncedSourceHash?: string | null;
+      lastSyncedBodyFingerprint?: string | null;
+      acceptDriveVersion?: boolean | null;
+      conflictDetectedAt?: string | null;
+      conflictSourceHash?: string | null;
+    } | null;
+  };
 
-  await payload.create({
-    collection: "research-bibles",
-    data: {
-      slug,
-      title,
-      body: lexicalBody,
-      changelog: [
-        {
-          date: changelogEntry.date,
-          summary: changelogEntry.summary,
-          prUrl: "",
+  const syncState = doc.syncState ?? {};
+  const storedBodyFp = doc.body !== undefined ? bodyFingerprint(doc.body) : null;
+
+  const decision = decideSyncAction({
+    lastSyncedSourceHash: syncState.lastSyncedSourceHash ?? null,
+    lastSyncedBodyFingerprint: syncState.lastSyncedBodyFingerprint ?? null,
+    storedBodyFingerprint: storedBodyFp,
+    acceptDriveVersion: syncState.acceptDriveVersion ?? false,
+    newSourceHash,
+    newBodyFingerprint: newBodyFp,
+  });
+
+  if (decision.decision === "skip") {
+    return { success: true, status: 200, slug, action: "unchanged" };
+  }
+
+  if (decision.decision === "conflict") {
+    await payload.update({
+      collection: "research-bibles",
+      id: doc.id,
+      data: {
+        syncState: {
+          ...syncState,
+          conflictDetectedAt: new Date().toISOString(),
+          conflictSourceHash: decision.sourceHash,
         },
-      ],
-      version: "1.0",
+      },
+      draft: true,
+    });
+    return {
+      success: true,
+      status: 200,
+      slug,
+      action: "conflict",
+      message: "Body was edited in admin after last sync. Resolve in /admin before re-syncing.",
+    };
+  }
+
+  if (decision.decision === "establish_baseline") {
+    await payload.update({
+      collection: "research-bibles",
+      id: doc.id,
+      data: {
+        syncState: {
+          lastSyncedSourceHash: newSourceHash,
+          lastSyncedBodyFingerprint: newBodyFp,
+          lastSyncedAt: new Date().toISOString(),
+          conflictDetectedAt: null,
+          conflictSourceHash: null,
+          acceptDriveVersion: false,
+        },
+      },
+      draft: true,
+    });
+    return { success: true, status: 200, slug, action: "unchanged" };
+  }
+
+  // decision === "update" or "overwrite"
+  const existingChangelog = doc.changelog ?? [];
+  const newChangelog = [
+    {
+      date: changelogEntry.date,
+      summary: changelogEntry.summary,
+      prUrl: "",
+    },
+    ...existingChangelog,
+  ];
+
+  await payload.update({
+    collection: "research-bibles",
+    id: doc.id,
+    data: {
+      body: lexicalBody,
+      changelog: newChangelog,
+      version: computeVersion(existingChangelog.length),
       lastUpdated: todayUtcIsoDate(),
-      tags: [],
-      noindex: false,
+      syncState: {
+        lastSyncedSourceHash: newSourceHash,
+        lastSyncedBodyFingerprint: newBodyFp,
+        lastSyncedAt: new Date().toISOString(),
+        conflictDetectedAt: null,
+        conflictSourceHash: null,
+        acceptDriveVersion: false,
+      },
       _status: "draft",
     },
     draft: true,
   });
 
-  return { success: true, status: 200, slug, action: "created", status_value: "draft" };
+  return { success: true, status: 200, slug, action: "updated" };
 }
 
 export async function POST(request: Request): Promise<Response> {

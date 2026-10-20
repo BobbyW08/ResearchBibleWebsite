@@ -12,7 +12,7 @@ export const ResearchBibles: CollectionConfig = {
   },
   admin: {
     useAsTitle: "title",
-    defaultColumns: ["title", "version", "lastUpdated", "_status"],
+    defaultColumns: ["title", "version", "lastUpdated", "syncState.conflictDetectedAt", "_status"],
     description: "Draft = awaiting Bobby review. Published = live at /research/[slug].",
   },
   versions: { drafts: true },
@@ -71,5 +71,56 @@ export const ResearchBibles: CollectionConfig = {
       ],
     },
     { name: "body", type: "richText", required: true },
+    {
+      type: "collapsible",
+      label: "Sync State",
+      admin: { initCollapsed: true },
+      fields: [
+        {
+          name: "syncState",
+          type: "group",
+          admin: {
+            description:
+              "Managed by the Drive sync webhook. Only acceptDriveVersion is editable here.",
+          },
+          fields: [
+            {
+              name: "lastSyncedSourceHash",
+              type: "text",
+              admin: { readOnly: true, description: "sha256 of the Drive markdown the last sync wrote." },
+            },
+            {
+              name: "lastSyncedBodyFingerprint",
+              type: "text",
+              admin: { readOnly: true, description: "Normalized sha256 of the Lexical body written by the last sync." },
+            },
+            {
+              name: "lastSyncedAt",
+              type: "date",
+              admin: { readOnly: true },
+            },
+            {
+              name: "conflictDetectedAt",
+              type: "date",
+              admin: { readOnly: true, description: "Set when a sync detects that the body was edited in admin after the last sync." },
+            },
+            {
+              name: "conflictSourceHash",
+              type: "text",
+              admin: { readOnly: true, description: "Drive source hash of the sync that detected the conflict." },
+            },
+            {
+              name: "acceptDriveVersion",
+              type: "checkbox",
+              defaultValue: false,
+              admin: {
+                description:
+                  "Tick this and save to let the next sync overwrite the current body with the Drive version. The conflict fields are cleared automatically.",
+              },
+            },
+          ],
+        },
+      ],
+    },
   ],
 };
