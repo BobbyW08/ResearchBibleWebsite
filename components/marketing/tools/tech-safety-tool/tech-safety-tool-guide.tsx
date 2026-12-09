@@ -59,6 +59,20 @@ export function TechSafetyToolGuide() {
     <div>
       <ProgressStrip activeIndex={hasDevices ? 1 : 0} />
 
+      <div className="mb-6 rounded-r-lg border-l-4 border-primary bg-card px-5 py-4 print:hidden">
+        <p className="font-subtitle text-sm italic leading-relaxed text-muted-foreground">
+          A note from me: this tool isn&apos;t meant to take technology away from your kid. It&apos;s
+          meant to give <em>you</em> &mdash; the parent &mdash; real control over how access to
+          technology gets used, so you can use it as a tool to curb behavior you don&apos;t want to
+          see. Please don&apos;t abuse that control to isolate or over-restrict your child. The goal
+          is structure, not punishment.
+        </p>
+        <p className="mt-2 text-xs text-muted-foreground/70">
+          &mdash; Bobby{" "}
+          <span className="italic">(placeholder copy — swap in your exact wording)</span>
+        </p>
+      </div>
+
       <div className="print:hidden">
         <h1 className="mb-3 font-heading text-xl font-bold text-foreground">
           Which devices does your child use?
@@ -81,22 +95,19 @@ export function TechSafetyToolGuide() {
         </div>
       </div>
 
-      <CollapsibleSection
-        icon="2"
-        title="Applying It as a Consequence"
-        subtitle="The technical setup is only half the picture — read this before you lock anything down"
-        teaser="Read this before you lock anything down"
-        className="bg-amber-800"
-      >
-        <ConsequenceFramework />
-      </CollapsibleSection>
+      {hasDevices && (
+        <div className="mt-6">
+          <ConsequenceFramework />
+        </div>
+      )}
 
       {!hasDevices && (
         <div className="mt-6 rounded-2xl border-2 border-dashed border-border bg-card px-8 py-12 text-center print:hidden">
           <div className="mb-3 text-4xl">☝️</div>
           <p className="text-base text-muted-foreground">
-            Select your child&apos;s devices above — your personalized setup guide appears here. The
-            Wi-Fi/Router section is always included once you do.
+            Select your child&apos;s devices above — your personalized setup guide (and a quick
+            consequences &amp; rewards primer) appears here. The Wi-Fi/Router section is always
+            included once you do.
           </p>
         </div>
       )}
