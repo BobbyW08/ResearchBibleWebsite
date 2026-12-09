@@ -11,14 +11,34 @@ const OPTIONS: { id: ParentPhone; icon: string; title: string; description: stri
 export function ParentPhonePicker({
   value,
   onChange,
+  compact = false,
 }: {
   value: ParentPhone | null;
   onChange: (value: ParentPhone) => void;
+  compact?: boolean;
 }) {
   return (
-    <div className="flex flex-wrap gap-3.5 print:hidden">
+    <div className={cn("flex flex-wrap gap-2 print:hidden", !compact && "gap-3.5")}>
       {OPTIONS.map((option) => {
         const selected = value === option.id;
+        if (compact) {
+          return (
+            <button
+              key={option.id}
+              type="button"
+              aria-pressed={selected}
+              onClick={() => onChange(option.id)}
+              className={cn(
+                "rounded-full border px-3 py-1.5 text-xs font-semibold transition-all",
+                selected
+                  ? "border-primary bg-accent text-primary"
+                  : "border-border text-muted-foreground hover:border-secondary",
+              )}
+            >
+              {option.icon} {option.id === "iphone" ? "iPhone" : "Android"}
+            </button>
+          );
+        }
         return (
           <button
             key={option.id}

@@ -51,12 +51,9 @@ export function DevicePanel({ panel, parentPhone }: { panel: PanelData; parentPh
       </button>
 
       {!collapsed && (
-        <div className="grid grid-cols-1 gap-6 border-t border-border p-6 md:grid-cols-2">
+        <div className="flex flex-col gap-6 border-t border-border p-6">
           {visibleSections.map((section, sectionIndex) => (
-            <div
-              key={sectionIndex}
-              className={cn("flex flex-col gap-3", section.fullWidth && "md:col-span-2")}
-            >
+            <div key={sectionIndex} className="flex flex-col gap-3">
               <h4 className="border-b-2 border-border pb-1.5 font-heading text-sm font-bold text-foreground">
                 {section.heading}
               </h4>
