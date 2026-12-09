@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { cn } from "@/lib/utils";
 import { ALL_DEVICES, type DeviceId, type ParentPhone, DEVICE_PANELS } from "@/lib/tools/tech-safety-tool-data";
 import { ParentPhonePicker } from "./parent-phone-picker";
 import { DevicePickerGrid } from "./device-picker-grid";
@@ -9,31 +10,28 @@ import { WifiPanel } from "./wifi-panel";
 import { WorkaroundsList } from "./workarounds-list";
 import { ChecklistSection } from "./checklist-section";
 import { ConsequenceFramework } from "./consequence-framework";
+import { CollapsibleSection } from "./collapsible-section";
 
-function StepLabel({ number, title, description }: { number: number; title: string; description: string }) {
-  return (
-    <div className="mb-4.5 mt-8 flex items-center gap-3.5 first:mt-0">
-      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary font-heading text-lg font-bold text-primary-foreground">
-        {number}
-      </div>
-      <div>
-        <h2 className="font-heading text-lg font-bold text-foreground">{title}</h2>
-        <p className="text-sm text-muted-foreground">{description}</p>
-      </div>
-    </div>
-  );
-}
+const STAGES = ["Pick devices", "Lock them down", "Know the workarounds", "Checklist"];
 
-function SectionBanner({ number, title, subtitle, className }: { number: number; title: string; subtitle: string; className: string }) {
+function ProgressStrip({ activeIndex }: { activeIndex: number }) {
   return (
-    <div className={`mt-9 mb-4 flex items-center gap-3.5 rounded-xl px-6 py-4 text-white ${className}`}>
-      <div className="flex h-9.5 w-9.5 shrink-0 items-center justify-center rounded-full bg-white/20 font-heading text-sm font-extrabold">
-        {number}
-      </div>
-      <div>
-        <h2 className="font-heading text-base font-bold">{title}</h2>
-        <p className="text-xs opacity-75">{subtitle}</p>
-      </div>
+    <div className="mb-8 flex flex-wrap gap-2 print:hidden">
+      {STAGES.map((stage, i) => (
+        <div
+          key={stage}
+          className={cn(
+            "rounded-full border px-3.5 py-1.5 text-xs font-semibold",
+            i === activeIndex
+              ? "border-primary bg-accent text-primary"
+              : i < activeIndex
+                ? "border-border bg-muted text-muted-foreground"
+                : "border-border text-muted-foreground",
+          )}
+        >
+          {i + 1}. {stage}
+        </div>
+      ))}
     </div>
   );
 }
@@ -55,79 +53,98 @@ export function TechSafetyToolGuide() {
   const clearAll = () => setSelected(new Set());
 
   const selectedDevices = ALL_DEVICES.filter((id) => selected.has(id));
+  const hasDevices = selectedDevices.length > 0;
 
   return (
     <div>
-      <StepLabel number={1} title="Tell us about your setup" description="Your answers customize the instructions below." />
+      <ProgressStrip activeIndex={hasDevices ? 1 : 0} />
 
-      <div className="flex flex-col gap-6 print:hidden">
-        <div>
-          <p className="mb-3 font-heading text-sm font-semibold text-muted-foreground">
-            Which phone do <em>you</em> use?
-          </p>
-          <ParentPhonePicker value={parentPhone} onChange={setParentPhone} />
-        </div>
+      <div className="mb-6 rounded-r-lg border-l-4 border-primary bg-card px-5 py-4 print:hidden">
+        <p className="font-subtitle text-sm italic leading-relaxed text-muted-foreground">
+          A note from me: this tool isn&apos;t meant to take technology away from your kid. It&apos;s
+          meant to give <em>you</em> &mdash; the parent &mdash; real control over how access to
+          technology gets used, so you can use it as a tool to curb behavior you don&apos;t want to
+          see. Please don&apos;t abuse that control to isolate or over-restrict your child. The goal
+          is structure, not punishment.
+        </p>
+        <p className="mt-2 text-xs text-muted-foreground/70">
+          &mdash; Bobby{" "}
+          <span className="italic">(placeholder copy — swap in your exact wording)</span>
+        </p>
+      </div>
 
-        <div>
-          <p className="mb-3 font-heading text-sm font-semibold text-muted-foreground">
-            Which devices does your child use?{" "}
-            <span className="font-normal">(select all that apply)</span>
+      <div className="print:hidden">
+        <h1 className="mb-3 font-heading text-xl font-bold text-foreground">
+          Which devices does your child use?
+        </h1>
+        <p className="mb-4 text-sm text-muted-foreground">
+          Pick one or more — your setup guide appears below, built just for your family.
+        </p>
+        <DevicePickerGrid
+          selected={selected}
+          onToggle={toggleDevice}
+          onSelectAll={selectAll}
+          onClearAll={clearAll}
+        />
+
+        <div className="mt-5 flex items-center gap-3">
+          <p className="shrink-0 text-xs font-semibold text-muted-foreground">
+            Quick optional question — which phone do <em>you</em> use?
           </p>
-          <DevicePickerGrid
-            selected={selected}
-            onToggle={toggleDevice}
-            onSelectAll={selectAll}
-            onClearAll={clearAll}
-          />
+          <ParentPhonePicker value={parentPhone} onChange={setParentPhone} compact />
         </div>
       </div>
 
-      <SectionBanner
-        number={2}
-        title="Applying It as a Consequence"
-        subtitle="The technical setup is only half the picture — read this before you lock anything down"
-        className="bg-amber-800"
-      />
-      <ConsequenceFramework />
+      {hasDevices && (
+        <div className="mt-6">
+          <ConsequenceFramework />
+        </div>
+      )}
 
-      <StepLabel
-        number={3}
-        title="Your Device Setup Guide"
-        description="Full step-by-step for each device. Steps 1–3 get you set up. Steps 4–6 lock it down and apply consequences."
-      />
-
-      {selectedDevices.length === 0 && (
-        <div className="rounded-2xl border-2 border-dashed border-border bg-card px-8 py-12 text-center print:hidden">
+      {!hasDevices && (
+        <div className="mt-6 rounded-2xl border-2 border-dashed border-border bg-card px-8 py-12 text-center print:hidden">
           <div className="mb-3 text-4xl">☝️</div>
           <p className="text-base text-muted-foreground">
-            Select your phone and your child&apos;s devices above — your personalized guide appears here.
-            The Wi-Fi/Router section is always included at the bottom.
+            Select your child&apos;s devices above — your personalized setup guide (and a quick
+            consequences &amp; rewards primer) appears here. The Wi-Fi/Router section is always
+            included once you do.
           </p>
         </div>
       )}
 
-      <div className="flex flex-col gap-5">
-        {selectedDevices.map((id) => (
-          <DevicePanel key={id} panel={DEVICE_PANELS[id]} parentPhone={parentPhone} />
-        ))}
-        <WifiPanel />
-      </div>
+      {hasDevices && (
+        <div className="mt-6 flex flex-col gap-5">
+          <h2 className="font-heading text-lg font-bold text-foreground">Your Device Setup Guide</h2>
+          {selectedDevices.map((id) => (
+            <DevicePanel key={id} panel={DEVICE_PANELS[id]} parentPhone={parentPhone} />
+          ))}
+          <WifiPanel />
+        </div>
+      )}
 
-      <SectionBanner
-        number={4}
-        title="Know Their Workarounds"
-        subtitle="Tailored to your selected devices — close these gaps before they happen"
-        className="bg-violet-700"
-      />
-      <WorkaroundsList selected={selected} />
+      {hasDevices && (
+        <CollapsibleSection
+          icon="3"
+          title="Know Their Workarounds"
+          subtitle="Tailored to your selected devices — close these gaps before they happen"
+          teaser="Tailored to your selected devices — close these gaps before they happen"
+          className="bg-violet-700"
+        >
+          <WorkaroundsList selected={selected} />
+        </CollapsibleSection>
+      )}
 
-      <SectionBanner
-        number={5}
-        title="Your Setup Checklist"
-        subtitle="Run through once, check quarterly"
-        className="bg-primary"
-      />
-      <ChecklistSection selected={selected} />
+      {hasDevices && (
+        <CollapsibleSection
+          icon="4"
+          title="Your Setup Checklist"
+          subtitle="Run through once, check quarterly"
+          teaser="Run through once, check quarterly"
+          className="bg-primary"
+        >
+          <ChecklistSection selected={selected} />
+        </CollapsibleSection>
+      )}
     </div>
   );
 }

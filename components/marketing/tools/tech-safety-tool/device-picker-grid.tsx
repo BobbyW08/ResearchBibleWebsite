@@ -27,7 +27,7 @@ export function DevicePickerGrid({
         </Button>
         <PrintButton />
       </div>
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+      <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-6">
         {ALL_DEVICES.map((id) => {
           const meta = DEVICE_PICKER.find((d) => d.id === id)!;
           const isSelected = selected.has(id);
@@ -38,17 +38,19 @@ export function DevicePickerGrid({
               aria-pressed={isSelected}
               onClick={() => onToggle(id)}
               className={cn(
-                "select-none rounded-xl border-2 bg-card px-3 py-4 text-center transition-all",
+                "relative min-h-16 select-none rounded-xl border-2 bg-card px-2 py-2.5 text-center transition-all",
                 isSelected
                   ? "border-primary bg-accent shadow-md"
                   : "border-border hover:border-secondary hover:shadow-sm",
               )}
             >
-              <span className="mb-2 block text-2xl">{meta.icon}</span>
-              <span className="text-xs font-semibold leading-tight text-foreground">{meta.label}</span>
+              <span className="block text-3xl leading-none">{meta.icon}</span>
+              <span className="mt-1 block text-[11px] font-semibold leading-tight text-foreground">
+                {meta.label}
+              </span>
               <span
                 className={cn(
-                  "mx-auto mt-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-primary text-xs text-primary-foreground transition-opacity",
+                  "absolute right-1.5 top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-primary text-[10px] text-primary-foreground transition-opacity",
                   isSelected ? "opacity-100" : "opacity-0",
                 )}
               >

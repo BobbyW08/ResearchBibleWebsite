@@ -1,25 +1,19 @@
-const PRINCIPLES = [
-  {
-    title: "Set rules in advance",
-    body: "Your child should know before any incident what behaviors lead to tech removal, for how long, and what they need to do to earn it back. Surprise consequences feel arbitrary and breed resentment.",
-  },
-  {
-    title: "Immediate beats delayed",
-    body: "With everything set up in advance, you can pause internet or lock a device in under 60 seconds. The sooner the consequence follows, the clearer the connection in your child's mind.",
-  },
-  {
-    title: "Proportional matters",
-    body: "“Tonight's Wi-Fi is off” is easier to follow through on than “grounded from tech for a month.” Start small. A consequence you actually enforce is worth ten you announce but don't follow through on.",
-  },
-  {
-    title: "Don't negotiate mid-consequence",
-    body: "State it once, stay calm, walk away. Negotiating teaches your child that persistence pays off. The conversation about what happened comes later — after, not during.",
-  },
+"use client";
+
+import { useState } from "react";
+import { ChevronDown } from "lucide-react";
+import { cn } from "@/lib/utils";
+
+const CHIPS = [
+  { tone: "do" as const, text: "Set the rule before the incident, not during it" },
+  { tone: "do" as const, text: "Let them earn access back by showing the behavior you want" },
+  { tone: "dont" as const, text: "Negotiate once the consequence has started" },
+  { tone: "dont" as const, text: "Announce a punishment you won't actually enforce" },
 ];
 
 const SCRIPTS = [
   {
-    label: "Applying the consequence:",
+    label: "Applying it:",
     text: "I'm turning off your internet right now because [specific behavior]. It comes back when [specific condition]. I'm not going to argue about this.",
   },
   {
@@ -37,29 +31,56 @@ const SCRIPTS = [
 ];
 
 export function ConsequenceFramework() {
+  const [open, setOpen] = useState(false);
+
   return (
-    <div className="rounded-2xl border border-border bg-card p-6 shadow-sm sm:p-7">
-      <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
-        {PRINCIPLES.map((principle) => (
-          <div key={principle.title}>
-            <h4 className="mb-1.5 font-heading text-sm font-bold text-amber-800 dark:text-amber-400">
-              {principle.title}
-            </h4>
-            <p className="text-sm leading-relaxed text-muted-foreground">{principle.body}</p>
+    <div className="rounded-2xl border border-amber-200 bg-card p-5 shadow-sm sm:p-6">
+      <div className="mb-3">
+        <h2 className="font-heading text-base font-bold text-foreground">
+          Using This as a Consequence &mdash; and a Reward
+        </h2>
+        <p className="mt-0.5 text-xs text-muted-foreground">
+          The 60-second version. Read the scripts below if you want more.
+        </p>
+      </div>
+
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+        {CHIPS.map((chip) => (
+          <div
+            key={chip.text}
+            className={cn(
+              "rounded-lg border px-3 py-2 text-xs",
+              chip.tone === "do"
+                ? "border-emerald-200 bg-emerald-50 text-emerald-900 dark:border-emerald-800/60 dark:bg-emerald-950/30 dark:text-emerald-100"
+                : "border-red-200 bg-red-50 text-red-900 dark:border-red-800/60 dark:bg-red-950/30 dark:text-red-100",
+            )}
+          >
+            <b className="font-semibold">{chip.tone === "do" ? "DO" : "DON'T"}</b> &mdash; {chip.text}
           </div>
         ))}
       </div>
-      <h3 className="mb-2.5 font-heading text-base font-bold text-foreground">Scripts</h3>
-      <div className="flex flex-col gap-3">
-        {SCRIPTS.map((script) => (
-          <div key={script.label}>
-            <p className="mb-1 text-sm font-semibold text-foreground">{script.label}</p>
-            <div className="rounded-r-md border-l-4 border-secondary bg-accent px-3.5 py-2.5 text-sm italic text-foreground">
-              &ldquo;{script.text}&rdquo;
+
+      <button
+        type="button"
+        onClick={() => setOpen((prev) => !prev)}
+        className="mt-3 flex items-center gap-1 text-xs font-semibold text-primary"
+      >
+        {open ? "Hide the word-for-word scripts" : "See the word-for-word scripts"}
+        <ChevronDown className={cn("h-3.5 w-3.5 transition-transform", open && "rotate-180")} />
+      </button>
+
+      {open && (
+        <div className="mt-3 flex flex-col gap-3 border-t border-border pt-3">
+          {SCRIPTS.map((script) => (
+            <div key={script.label}>
+              <p className="mb-1 text-xs font-semibold text-foreground">{script.label}</p>
+              <div className="rounded-r-md border-l-4 border-secondary bg-accent px-3 py-2 text-xs italic text-foreground">
+                &ldquo;{script.text}&rdquo;
+              </div>
             </div>
-          </div>
-        ))}
-      </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
