@@ -6,6 +6,8 @@ import Header from "@/components/marketing/header";
 import Footer from "@/components/marketing/footer";
 import { PageContainer } from "@/components/layout/page-container";
 import { getPayloadClient } from "@/lib/payload-client";
+import DeepDiveGate from "@/components/marketing/deep-dive-gate";
+import { OPEN_TEASER_DEEP_DIVE_SLUGS } from "@/lib/deep-dive-gate";
 
 type DeepDiveDoc = {
   id: string;
@@ -114,11 +116,13 @@ export default async function DeepDivePage({ params }: PageProps) {
               )}
 
               <article className="prose prose-neutral mt-8 max-w-none dark:prose-invert">
-                {doc.body ? (
-                  <RichText data={doc.body as Parameters<typeof RichText>[0]["data"]} />
-                ) : (
-                  <p className="text-muted-foreground">Content coming soon.</p>
-                )}
+                <DeepDiveGate slug={doc.slug} isOpenTeaser={OPEN_TEASER_DEEP_DIVE_SLUGS.includes(doc.slug)}>
+                  {doc.body ? (
+                    <RichText data={doc.body as Parameters<typeof RichText>[0]["data"]} />
+                  ) : (
+                    <p className="text-muted-foreground">Content coming soon.</p>
+                  )}
+                </DeepDiveGate>
               </article>
             </div>
 

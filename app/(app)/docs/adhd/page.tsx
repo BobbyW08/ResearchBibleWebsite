@@ -6,6 +6,8 @@ import Header from "@/components/marketing/header";
 import Footer from "@/components/marketing/footer";
 import { PageContainer } from "@/components/layout/page-container";
 import { getPayloadClient } from "@/lib/payload-client";
+import DeepDiveGate from "@/components/marketing/deep-dive-gate";
+import { OPEN_TEASER_DEEP_DIVE_SLUGS } from "@/lib/deep-dive-gate";
 import {
   DualPathwayDiagram,
   DelayAversionSlider,
@@ -117,25 +119,27 @@ export default async function AdhhdPage() {
               </h1>
 
               <article className="prose prose-neutral mt-8 max-w-none dark:prose-invert">
-                {processedBody ? (
-                  <RichText
-                    data={processedBody as Parameters<typeof RichText>[0]["data"]}
-                    converters={{
-                      "adhd-component-marker": ({ node }: { node: { markerKey?: string; injectionIndex?: number } }) => {
-                        const injection = node.injectionIndex !== undefined
-                          ? injections[node.injectionIndex]
-                          : undefined;
-                        if (!injection) return null;
-                        const Component = injection.Component;
-                        return <Component key={injection.key} />;
-                      },
-                    }}
-                  />
-                ) : (
-                  <p className="text-muted-foreground">
-                    ADHD deep dive content is being migrated. Check back soon.
-                  </p>
-                )}
+                <DeepDiveGate slug="adhd" isOpenTeaser={OPEN_TEASER_DEEP_DIVE_SLUGS.includes("adhd")}>
+                  {processedBody ? (
+                    <RichText
+                      data={processedBody as Parameters<typeof RichText>[0]["data"]}
+                      converters={{
+                        "adhd-component-marker": ({ node }: { node: { markerKey?: string; injectionIndex?: number } }) => {
+                          const injection = node.injectionIndex !== undefined
+                            ? injections[node.injectionIndex]
+                            : undefined;
+                          if (!injection) return null;
+                          const Component = injection.Component;
+                          return <Component key={injection.key} />;
+                        },
+                      }}
+                    />
+                  ) : (
+                    <p className="text-muted-foreground">
+                      ADHD deep dive content is being migrated. Check back soon.
+                    </p>
+                  )}
+                </DeepDiveGate>
               </article>
             </div>
 
