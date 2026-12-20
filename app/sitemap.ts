@@ -13,6 +13,7 @@ const STATIC_ROUTES = [
   "/tech-safety",
   "/docs",
   "/legal",
+  "/faq",
 ];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
