@@ -20,7 +20,7 @@ export default function TechSafetyToolPage() {
             <div className="relative z-10 max-w-2xl">
               <p className="mb-3.5 flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-primary-foreground/70">
                 <span className="h-px w-6 bg-primary-foreground/70" />
-                Bobby Washburn Parenting Support
+                Peer Parent Support
               </p>
               <h1 className="font-heading text-3xl font-bold tracking-tight sm:text-4xl">
                 Tech Safety &amp; Consequence Setup
@@ -40,7 +40,7 @@ export default function TechSafetyToolPage() {
           <TechSafetyToolGuide />
 
           <div className="mt-10 border-t border-border pt-4 text-center text-xs text-muted-foreground print:mt-6">
-            <strong className="text-foreground">Bobby Washburn Parenting Support</strong> ·{" "}
+            <strong className="text-foreground">Peer Parent Support</strong> ·{" "}
             <a href="https://www.peerparentsupport.org" className="text-muted-foreground hover:underline">
               www.peerparentsupport.org
             </a>

@@ -18,7 +18,7 @@ import {
 } from "@/components/mdx/adhd";
 
 export const metadata: Metadata = {
-  title: "Understanding ADHD | Bobby Washburn Parent Support",
+  title: "Understanding ADHD | Peer Parent Support",
   description:
     "A research-backed deep dive into ADHD — how it works, what the evidence says, and practical strategies for parents.",
   alternates: { canonical: "/docs/adhd" },

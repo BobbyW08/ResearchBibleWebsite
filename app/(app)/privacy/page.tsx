@@ -5,7 +5,7 @@ import { PageContainer } from "@/components/layout/page-container";
 
 export const metadata: Metadata = {
   title: "Privacy Policy",
-  description: "How Bobby Washburn Parent Support collects, uses, and retains your information.",
+  description: "How Peer Parent Support collects, uses, and retains your information.",
   alternates: {
     canonical: "/privacy",
   },

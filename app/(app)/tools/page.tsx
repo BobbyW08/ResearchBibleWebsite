@@ -36,7 +36,7 @@ export default function ToolsPage() {
           <div className="mb-10 max-w-2xl">
             <p className="mb-3.5 flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-muted-foreground">
               <span className="h-px w-6 bg-border" />
-              Bobby Washburn Parenting Support
+              Peer Parent Support
             </p>
             <h1 className="font-heading text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
               Tools

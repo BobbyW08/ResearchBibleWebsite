@@ -5,7 +5,7 @@ import Footer from "@/components/marketing/footer";
 import { getPayloadClient } from "@/lib/payload-client";
 
 export const metadata: Metadata = {
-  title: "Deep Dives | Bobby Washburn Parent Support",
+  title: "Deep Dives | Peer Parent Support",
   description:
     "Research-backed deep dives on parenting topics — organized across four pillars.",
   alternates: { canonical: "/docs" },
