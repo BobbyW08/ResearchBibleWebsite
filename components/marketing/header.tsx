@@ -120,7 +120,7 @@ const Header = ({ logoAnimatesIn = false }: HeaderProps) => {
         )}
       >
         <div>
-          <Link href="/" aria-label="Bobby Washburn Parenting Support">
+          <Link href="/" aria-label="Peer Parent Support">
             <Logo onDark={onHeroField} />
           </Link>
         </div>
@@ -203,7 +203,7 @@ const Header = ({ logoAnimatesIn = false }: HeaderProps) => {
                 className="w-full sm:w-96 p-0 border-l-0"
               >
                 <div className="flex items-center justify-between p-6">
-                  <Link href="/" aria-label="Bobby Washburn Parenting Support">
+                  <Link href="/" aria-label="Peer Parent Support">
                     <Logo />
                   </Link>
                   <SheetClose id="mobile-menu-close">
@@ -279,7 +279,7 @@ const Header = ({ logoAnimatesIn = false }: HeaderProps) => {
                     </div>
 
                     <p className="text-sm text-muted-foreground">
-                      © 2026 Bobby Washburn
+                      © 2026 Peer Parent Support
                     </p>
                   </div>
                 </div>
