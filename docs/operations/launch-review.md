@@ -44,7 +44,7 @@ Open findings from the pre-launch review of security, privacy, mobile, performan
 
 | Severity | Area | Finding | Action |
 |---|---|---|---|
-| High | Redirect chain | `bobby-washburn.com` and `www.bobby-washburn.com` redirect to each other before serving, costing about 1.6 s per load. See `docs/operations/lighthouse.md`. | **BLOCKED-ON-BOBBY:** in Vercel domain settings, pick one canonical host with a single 301 from the other |
+| High | Redirect chain | `peerparentsupport.org` and `www.peerparentsupport.org` redirect to each other before serving, costing about 1.6 s per load. See `docs/operations/lighthouse.md`. | **BLOCKED-ON-BOBBY:** in Vercel domain settings, pick one canonical host with a single 301 from the other |
 | Low | Recharts bundle | Recharts adds about 150 KB to `/docs/adhd`. | Lazy-load with `next/dynamic` if needed |
 | Low | `text-primary` contrast | Lighthouse flagged `#9F0000` small text on some surfaces. | Audit surfaces and adjust small text |
 

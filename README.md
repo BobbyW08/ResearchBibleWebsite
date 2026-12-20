@@ -1,4 +1,4 @@
-# bobby-washburn.com
+# peerparentsupport.org
 
 Parenting education and peer-support site for Bobby Washburn's practice. Next.js 16 (App Router) with Payload CMS 3 on Neon Postgres, hosted on Vercel.
 

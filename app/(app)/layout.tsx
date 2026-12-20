@@ -34,7 +34,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://bobby-washburn.com"),
+  metadataBase: new URL("https://peerparentsupport.org"),
   title: {
     default: "Bobby Washburn | Parenting Support",
     template: "%s | Bobby Washburn",
@@ -49,7 +49,7 @@ export const metadata: Metadata = {
     description:
       "You've tried everything. Something still isn't working. That's exactly where I come in.",
     type: "website",
-    url: "https://bobby-washburn.com",
+    url: "https://peerparentsupport.org",
   },
 };
 
@@ -59,7 +59,7 @@ const personJsonLd = {
   "@context": "https://schema.org",
   "@type": "Person",
   name: "Bobby Washburn",
-  url: "https://bobby-washburn.com",
+  url: "https://peerparentsupport.org",
   jobTitle: "Certified Peer Recovery Specialist (CPRS)",
   description:
     "Peer educator with lived experience in mental health and substance use recovery. Helping parents at their wits' end find a way through.",

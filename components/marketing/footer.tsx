@@ -8,7 +8,7 @@ import ComingSoonTrigger from "@/components/marketing/coming-soon-trigger";
 import { getFooter } from "@/lib/payload-globals";
 
 const FALLBACK_TAGLINE = "Parenting support from someone who's been there.";
-const FALLBACK_CONTACT_EMAIL = "bobbywashburn0@gmail.com";
+const FALLBACK_CONTACT_EMAIL = "bobby@peerparentsupport.org";
 const FALLBACK_COPYRIGHT =
   "© 2026 Bobby Washburn Parent Support, LLC. Peer support and parenting education, not therapy, diagnosis, or medical advice. CPRS certified through the Rhode Island Certification Board. Registered and insured. Peer support and parenting education only. Not a clinical, peer recovery support, or mandated service. Not a substitute for therapy, clinical case management, or crisis intervention.";
 

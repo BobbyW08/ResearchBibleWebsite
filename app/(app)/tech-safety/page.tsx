@@ -41,8 +41,8 @@ export default function TechSafetyToolPage() {
 
           <div className="mt-10 border-t border-border pt-4 text-center text-xs text-muted-foreground print:mt-6">
             <strong className="text-foreground">Bobby Washburn Parenting Support</strong> ·{" "}
-            <a href="https://www.bobby-washburn.com" className="text-muted-foreground hover:underline">
-              www.bobby-washburn.com
+            <a href="https://www.peerparentsupport.org" className="text-muted-foreground hover:underline">
+              www.peerparentsupport.org
             </a>
             <br />
             This is an educational resource. Parental control interfaces update frequently — verify steps

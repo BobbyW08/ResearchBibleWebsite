@@ -1,9 +1,8 @@
 import type { MetadataRoute } from "next";
 import { getAllHelpEntries } from "@/lib/pain-points-reader";
-import { getAllResearchBibles } from "@/lib/research-bibles-reader";
 import { getPayloadClient } from "@/lib/payload-client";
 
-const SITE_URL = "https://bobby-washburn.com";
+const SITE_URL = "https://peerparentsupport.org";
 
 const STATIC_ROUTES = [
   "/",
@@ -13,7 +12,6 @@ const STATIC_ROUTES = [
   "/common-pain-points",
   "/tech-safety",
   "/docs",
-  "/research",
   "/legal",
 ];
 
@@ -32,10 +30,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       ).docs
     : [];
 
-  const [helpEntries, bibles] = await Promise.all([
-    getAllHelpEntries(),
-    getAllResearchBibles(),
-  ]);
+  const helpEntries = await getAllHelpEntries();
 
   const staticEntries: MetadataRoute.Sitemap = STATIC_ROUTES.map((route) => ({
     url: `${SITE_URL}${route}`,
@@ -51,12 +46,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     url: `${SITE_URL}/common-pain-points/${entry.slug}`,
   }));
 
-  const researchEntries: MetadataRoute.Sitemap = bibles
-    .filter((bible) => !bible.noindex)
-    .map((bible) => ({
-      url: `${SITE_URL}/research/${bible.slug}`,
-      lastModified: bible.lastUpdated ?? undefined,
-    }));
-
-  return [...staticEntries, ...docsEntries, ...helpEntriesSitemap, ...researchEntries];
+  return [...staticEntries, ...docsEntries, ...helpEntriesSitemap];
 }

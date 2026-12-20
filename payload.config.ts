@@ -9,7 +9,6 @@ import { Media } from "./src/payload/collections/Media";
 import { Testimonials } from "./src/payload/collections/Testimonials";
 import { PainPoints } from "./src/payload/collections/PainPoints";
 import { AwarenessModules } from "./src/payload/collections/AwarenessModules";
-import { ResearchBibles } from "./src/payload/collections/ResearchBibles";
 import { DeepDives } from "./src/payload/collections/DeepDives";
 import { Courses } from "./src/payload/collections/Courses";
 import { Lessons } from "./src/payload/collections/Lessons";
@@ -49,7 +48,6 @@ export default buildConfig({
     Testimonials,
     PainPoints,
     AwarenessModules,
-    ResearchBibles,
     DeepDives,
     Courses,
     Lessons,

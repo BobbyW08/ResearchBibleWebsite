@@ -23,12 +23,12 @@ No other transactional email is in scope at launch. Password reset and auth emai
 **BLOCKED-ON-BOBBY:**
 
 1. Create a Resend account at resend.com.
-2. Add and verify a sender domain (e.g. `notifications@bobby-washburn.com`).
+2. Add and verify a sender domain (e.g. `notifications@peerparentsupport.org`).
 3. Create an API key with Send permission only.
 4. Set `RESEND_API_KEY` in Vercel Production and Preview scopes.
 5. Set `NOTIFY_EMAIL` to the address that should receive report notifications.
 
-The sender is hardcoded as `notifications@bobby-washburn.com` in `app/api/community/report/route.ts`. Verify that domain in Resend, or change the `from` address to match the domain that is verified.
+The sender is hardcoded as `notifications@peerparentsupport.org` in `app/api/community/report/route.ts`. Verify that domain in Resend, or change the `from` address to match the domain that is verified.
 
 ## Env vars required
 

@@ -1,7 +1,7 @@
 # Lighthouse Measurements
 
 Measured via `npx lighthouse` (CLI v13.5.0) in headless Chrome against the
-live production site (`bobby-washburn.com`). All scores are desktop simulated.
+live production site (`peerparentsupport.org`). All scores are desktop simulated.
 Date: 2026-10-13.
 
 ---
@@ -28,11 +28,11 @@ Date: 2026-10-13.
 ### Root cause: LCP 7.5 s
 
 **Primary issue: redirect chain.** Lighthouse traced two unnecessary hops:
-`bobby-washburn.com` → `www.bobby-washburn.com` → `bobby-washburn.com`.
+`peerparentsupport.org` → `www.peerparentsupport.org` → `peerparentsupport.org`.
 This wastes ~1.6 s before a byte of HTML loads.
 
 **BLOCKED-ON-BOBBY:** In the Vercel domain settings, choose one canonical
-host (either `bobby-washburn.com` or `www.bobby-washburn.com`) and ensure
+host (either `peerparentsupport.org` or `www.peerparentsupport.org`) and ensure
 the other does a single 301 redirect with no bounce-back. This alone is
 expected to bring LCP from 7.5 s to ~5.5-6 s.
 

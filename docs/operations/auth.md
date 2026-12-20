@@ -80,6 +80,6 @@ Before auth flows are testable end-to-end, Bobby must confirm in the Neon Auth c
 - Email sender is configured and delivers
 - Google OAuth credentials are set
 - Allowed redirect URLs include:
-  - `https://www.bobby-washburn.com/api/auth/callback`
-  - `https://bobby-washburn.com/api/auth/callback`
+  - `https://www.peerparentsupport.org/api/auth/callback`
+  - `https://peerparentsupport.org/api/auth/callback`
   - `http://localhost:3000/api/auth/callback`

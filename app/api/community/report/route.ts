@@ -65,7 +65,7 @@ export async function POST(request: Request) {
       const { Resend } = await import("resend");
       const resend = new Resend(process.env.RESEND_API_KEY);
       await resend.emails.send({
-        from: "notifications@bobby-washburn.com",
+        from: "notifications@peerparentsupport.org",
         to: process.env.NOTIFY_EMAIL,
         subject: `Community report: ${targetType} ${targetId}`,
         text: `A new community report has been filed.\n\nType: ${targetType}\nTarget ID: ${targetId}\nReason: ${reason}\nNote: ${noteText || "—"}\n\nReview at /admin/collections/reports`,

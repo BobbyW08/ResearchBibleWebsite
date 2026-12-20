@@ -60,6 +60,6 @@ export default function robots(): MetadataRoute.Robots {
         disallow: [...PRIVATE_PATHS, "/docs/", "/common-pain-points/"],
       },
     ],
-    sitemap: "https://bobby-washburn.com/sitemap.xml",
+    sitemap: "https://peerparentsupport.org/sitemap.xml",
   };
 }

@@ -11,7 +11,7 @@ const personJsonLd = {
   "@context": "https://schema.org",
   "@type": "Person",
   name: "Bobby Washburn",
-  url: "https://bobby-washburn.com/about-bobby",
+  url: "https://peerparentsupport.org/about-bobby",
   jobTitle: "Certified Peer Recovery Specialist (CPRS)",
   description:
     "Certified Peer Recovery Specialist and Peer Parent Consultant, working with families navigating the child welfare and behavioral health system in Rhode Island.",
@@ -47,7 +47,7 @@ export const metadata: Metadata = {
     title: "About Bobby",
     description: "Peer support to help you handle this, and whatever's next.",
     type: "profile",
-    url: "https://bobby-washburn.com/about-bobby",
+    url: "https://peerparentsupport.org/about-bobby",
   },
 };
 

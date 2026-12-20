@@ -65,10 +65,10 @@ export default function PrivacyPage() {
                 Account data is retained while your account is active. You can request deletion
                 by emailing{" "}
                 <a
-                  href="mailto:bobbywashburn0@gmail.com"
+                  href="mailto:bobby@peerparentsupport.org"
                   className="font-medium text-foreground underline underline-offset-2 hover:text-primary"
                 >
-                  bobbywashburn0@gmail.com
+                  bobby@peerparentsupport.org
                 </a>
                 .
               </p>
@@ -81,10 +81,10 @@ export default function PrivacyPage() {
               <p className="text-base font-normal leading-relaxed text-muted-foreground">
                 Contact{" "}
                 <a
-                  href="mailto:bobbywashburn0@gmail.com"
+                  href="mailto:bobby@peerparentsupport.org"
                   className="font-medium text-foreground underline underline-offset-2 hover:text-primary"
                 >
-                  bobbywashburn0@gmail.com
+                  bobby@peerparentsupport.org
                 </a>
                 .
               </p>

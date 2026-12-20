@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getAllResearchBibles } from "@/lib/research-bibles-reader";
 import { getAllPainPoints, getAllAwarenessModules } from "@/lib/pain-points-reader";
 import { getPayloadClient } from "@/lib/payload-client";
 
@@ -17,7 +16,6 @@ const ONE_OFF_ROUTES = [
   { label: "Common pain points index", href: "/common-pain-points" },
   { label: "Docs gallery", href: "/docs" },
   { label: "Dashboard", href: "/dashboard" },
-  { label: "Research bibles index", href: "/research" },
   { label: "Tech Safety & Consequence Setup", href: "/tech-safety" },
   { label: "Tools", href: "/tools" },
   { label: "Admin (Payload)", href: "/admin" },
@@ -33,17 +31,12 @@ async function getRegistrySections() {
       ).docs
     : [];
 
-  const [researchBibles, painPoints, awarenessModules] = await Promise.all([
-    getAllResearchBibles(),
+  const [painPoints, awarenessModules] = await Promise.all([
     getAllPainPoints(),
     getAllAwarenessModules(),
   ]);
 
   return [
-    {
-      label: "Research Bibles",
-      entries: researchBibles.map((b) => ({ label: b.slug, href: `/research/${b.slug}` })),
-    },
     {
       label: "Pain Points",
       entries: painPoints.map(({ slug }) => ({ label: slug, href: `/common-pain-points/${slug}` })),

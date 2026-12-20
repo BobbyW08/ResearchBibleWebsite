@@ -4,7 +4,7 @@
 
 | Environment | Neon branch | URL | Vercel scope |
 |---|---|---|---|
-| Production | `main` (production branch) | `bobby-washburn.com` | Production env vars |
+| Production | `main` (production branch) | `peerparentsupport.org` | Production env vars |
 | Preview | `preview` (long-lived branch copied from production) | Vercel preview URL per deploy | Preview-scoped env vars |
 | Local | `preview` (or a personal dev branch) | `localhost:3000` | `.env.local` |
 
@@ -71,7 +71,7 @@ Matches `.env.example` and every `process.env.*` reference in live code.
 
 ## Post-deploy smoke test (after pushing to `main`)
 
-1. **Homepage**: `bobby-washburn.com` returns 200, hero renders.
+1. **Homepage**: `peerparentsupport.org` returns 200, hero renders.
 2. **Admin**: `/admin` shows the Payload login screen (not a 500).
 3. **Content**: spot-check `/docs/adhd` and `/common-pain-points/meltdowns`.
 4. **Research**: `/research` lists entries or shows the empty state.

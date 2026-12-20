@@ -40,7 +40,7 @@ webhook itself 400s on any filename that isn't `PainPoint_*.md` or `Module_*.md`
 const CONFIG = {
   // content/sync-config.json -> parentFacingContent.driveFolderId
   driveFolderId: "111KCplYo8z-HccO-tnRRGr0apxtxQUeq",
-  webhookUrl: "https://www.bobby-washburn.com/api/webhooks/parent-content-sync",
+  webhookUrl: "https://www.peerparentsupport.org/api/webhooks/parent-content-sync",
   // Must match the PARENT_CONTENT_WEBHOOK_SECRET env var on Vercel exactly.
   // NOT the same value as the bible pipeline's WEBHOOK_SECRET.
   webhookSecret: "REPLACE_WITH_PARENT_CONTENT_WEBHOOK_SECRET",

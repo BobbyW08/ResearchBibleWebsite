@@ -23,7 +23,7 @@ This file states current facts only - what the site is, what's live, what's in p
 
 ## What This Project Is
 
-**bobby-washburn.com** - a parenting education / peer-support site for Bobby Washburn's private practice.
+**peerparentsupport.org** - a parenting education / peer-support site for Bobby Washburn's private practice.
 - Positions Bobby as a Certified Peer Recovery Specialist (CPRS) - peer support, not clinical treatment
 - Connects visitors to booking (Cal.com `/intro-call`), newsletter modal (Substack embed), social (LinkedIn; Instagram disabled)
 - Free, ungated parent-facing content: Pain Point pages (triage) and Deep Dive pages (research-backed)
@@ -103,8 +103,6 @@ Do NOT use: Framer, Aceternity UI, Magic UI Pro, Supabase, self-hosted better-au
 | `/dashboard/[slug]` | Quick-reference dashboard for any topic with a JSON file in `content/data/` | Live for `adhd` only (the only data file) |
 | `/tools` | Tools index (unlisted) | Live |
 | `/tech-safety` | Tech Safety wizard | Live, unlisted. `/tools/tech-safety-tool` and `/tech-consequences` 301 here |
-| `/research` | Research Bible Library index | Live, unlisted. Entries appear once a synced draft is published in `/admin` |
-| `/research/[slug]` | Individual research bible | Live, unlisted |
 | `/legal` | Legal & Disclaimers | Live, static |
 | `/privacy` | Privacy policy | Live |
 | `/community-guidelines` | Community guidelines | Built, public, not linked. BLOCKED-ON-BOBBY: text review |
@@ -219,25 +217,9 @@ Custom layout - not Fumadocs. All 10 slugs + 2 modules render via `PainPointSide
 
 ---
 
-## Research Bible Ingestion Pipeline
-
-**Flow:** `research-bible-refinement` skill updates a Drive-synced bible → the Apps Script time trigger (every 15 minutes, posts to the `www` URL) calls the webhook → `app/api/webhooks/drive-content-sync/route.ts` parses the file and writes to Payload as `_status: 'draft'` → Bobby reviews and publishes at `/admin` → live at `/research/[slug]`.
-
-**Built:** `lib/research-bibles/parse.ts`, `lib/research-bibles/frontmatter.ts`, `lib/research-bibles-reader.ts`, `lib/google/drive.ts`, webhook route, `drive_content_sync_setup.md` (Apps Script reference).
-
-**Auth:** `X-Webhook-Secret` header against `WEBHOOK_SECRET`. A real value of that secret is in git history, so it must be rotated in Vercel and the Apps Script `CONFIG` (BLOCKED-ON-BOBBY).
-
-**Outstanding:**
-- Apps Script trigger is installed; first live sync result needs confirming (HTTP 200 in Apps Script Executions, draft visible in `/admin`)
-- Only files named `RB_*.md` are handled. The Drive folder also holds same-named Google Doc copies of some bibles, which are ignored
-
-**Bible metadata rules:** `version` and `tags` are site-owned, never sourced from Drive. `version` auto-increments on each sync. `tags` Bobby sets manually via `/admin`.
-
----
-
 ## Parent Content Sync Pipeline
 
-Manual-only Drive to Payload pipeline for Pain Point and Awareness Module content. Same pattern as the bible pipeline but separate code, endpoint, secret and Apps Script project. Never add an automatic trigger.
+Manual-only Drive to Payload pipeline for Pain Point and Awareness Module content. Separate code, endpoint, secret and Apps Script project from the parent-content-builder skill. Never add an automatic trigger.
 
 **Flow:** `parent-content-builder` skill writes `PainPoint_[Name].md` / `Module_[Name].md` to the `Parent Facing Content` Drive folder (`content/sync-config.json`) → Bobby manually runs `syncParentFacingContent()` from its own Apps Script project → `app/api/webhooks/parent-content-sync/route.ts` validates, dedups, and saves a draft in the Payload `pain-points` or `awareness-modules` collection → Bobby publishes at `/admin`. The site-owned `featured` flag is never touched by a sync.
 
@@ -251,7 +233,7 @@ Manual-only Drive to Payload pipeline for Pain Point and Awareness Module conten
 
 ## Payload CMS
 
-**Collections (17):** `Users`, `Media`, `Testimonials`, `PainPoints`, `AwarenessModules`, `ResearchBibles`, `DeepDives`, `Courses`, `Lessons`, `VisitorProfiles`, `Posts`, `Comments`, `Reports`, `LessonProgress`, `Entitlements`, `InterestSignups`, `Enrollments`
+**Collections (16):** `Users`, `Media`, `Testimonials`, `PainPoints`, `AwarenessModules`, `DeepDives`, `Courses`, `Lessons`, `VisitorProfiles`, `Posts`, `Comments`, `Reports`, `LessonProgress`, `Entitlements`, `InterestSignups`, `Enrollments`
 
 **Globals (4):** `FAQ`, `Footer`, `SiteSettings`, `About`
 
@@ -373,7 +355,7 @@ node -e "const fs=require('fs'); const d=JSON.parse(fs.readFileSync('file.json')
 ## Skills in This Project
 
 - `research-bible-builder` - builds research bibles from source documents
-- `research-bible-refinement` - updates bibles from new research; drives the ingestion pipeline; intentionally unaware of git/GitHub/website infra
+- `research-bible-refinement` - updates bibles from new research; bibles are internal source documents only, no longer published to the site
 - `parent-content-builder` - transforms research bibles into parent-facing Pain Point/Module files for the Parent Content Sync Pipeline
 - `content-development-from-trends` - content packages from trend reports
 - `video-script-format` - video scripts
@@ -402,7 +384,6 @@ node -e "const fs=require('fs'); const d=JSON.parse(fs.readFileSync('file.json')
 - **Media uploads ephemeral** - Payload writes to `media/`; Vercel wipes the filesystem on deploy. A persistent storage adapter needs Bobby's approval before uploading images through `/admin`. See `docs/operations/storage.md`
 - **`paths-loop.mp4` Chrome decode failure** - video renders as black box on Services hero; Bobby needs to re-export with `-movflags +faststart`
 - **Community/courses platform** - routes built; Neon Auth console settings (verification, reset, sender, Google credentials, redirect URLs) need Bobby's confirmation; not tested end-to-end
-- **Research Bible Pipeline** - first live sync result unconfirmed (check Apps Script Executions for HTTP 200, then check `/admin` for a draft); rotate `WEBHOOK_SECRET`
 - **Parent Content Sync Pipeline** - not exercised end-to-end; Apps Script project not created; `PARENT_CONTENT_WEBHOOK_SECRET` not set in Vercel Production
 - **Start Here Row 2 photos** - temp Unsplash stock; swap `ROW_TWO_PANELS` URL constants when real photos arrive
 - **`siteSettings` global** - not wired to `lib/links.ts` or Cal.com URLs (hardcoded)
@@ -428,14 +409,14 @@ node -e "const fs=require('fs'); const d=JSON.parse(fs.readFileSync('file.json')
 | Dashboard UI | `components/dashboard/`; data in `content/data/`, loaded by `lib/dashboard-data.ts` |
 | Pain point components | `components/pain-points/teen-route/` (Teen mosaic, unwired) |
 | Payload schema | `payload.config.ts` (root), collections/globals in `src/payload/`, admin branding in `src/payload/admin/` |
-| Payload readers | `lib/payload-client.ts`, `lib/payload-globals.ts`, `lib/payload-courses.ts`, `lib/pain-points-reader.ts`, `lib/research-bibles-reader.ts` |
+| Payload readers | `lib/payload-client.ts`, `lib/payload-globals.ts`, `lib/payload-courses.ts`, `lib/pain-points-reader.ts` |
 | Auth helpers | `lib/auth/server.ts` (Neon Auth client), `lib/auth/require.ts` (requireSession, requireProfile; not called) |
 | Rate limiting | `lib/rate-limit.ts` (in-memory sliding window) |
-| Shared logic | `lib/google/`, `lib/research-bibles/`, `lib/parent-content/`, `lib/tools/`, `hooks/` |
+| Shared logic | `lib/google/`, `lib/parent-content/`, `lib/tools/`, `hooks/` |
 | Source assets (photos, logo) | `assets/` |
 | Stripe (backlogged) | `graveyard/stripe/` - revival instructions in `graveyard/stripe/README.md` |
 | Operations docs | `docs/operations/` - auth, auth-audit, backups, database, dependencies, deployment, email, environments, launch-review, lighthouse, migrations, moderation, roles-and-permissions, storage |
-| Apps Script references | `drive_content_sync_setup.md`, `parent_content_sync_setup.md` |
+| Apps Script references | `parent_content_sync_setup.md` |
 | Reference content (docs MDX, dashboard data, sync config) | `content/docs/`, `content/data/`, `content/sync-config.json` |
 | Middleware | `middleware.ts` |
 | Env template | `.env.example` |
