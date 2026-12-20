@@ -7,6 +7,7 @@ import Footer from "@/components/marketing/footer";
 import { PageContainer } from "@/components/layout/page-container";
 import { getPayloadClient } from "@/lib/payload-client";
 import DeepDiveGate from "@/components/marketing/deep-dive-gate";
+import DeepDiveActions from "@/components/marketing/deep-dive-actions";
 import { OPEN_TEASER_DEEP_DIVE_SLUGS } from "@/lib/deep-dive-gate";
 
 type DeepDiveDoc = {
@@ -108,9 +109,12 @@ export default async function DeepDivePage({ params }: PageProps) {
                 <span>{doc.title}</span>
               </nav>
 
-              <h1 className="font-heading text-3xl font-medium tracking-tight sm:text-4xl">
-                {doc.title}
-              </h1>
+              <div className="flex items-start justify-between gap-4">
+                <h1 className="font-heading text-3xl font-medium tracking-tight sm:text-4xl">
+                  {doc.title}
+                </h1>
+                <DeepDiveActions title={doc.title} />
+              </div>
               {doc.description && (
                 <p className="mt-3 text-base text-muted-foreground">{doc.description}</p>
               )}

@@ -7,6 +7,7 @@ import Footer from "@/components/marketing/footer";
 import { PageContainer } from "@/components/layout/page-container";
 import { getPayloadClient } from "@/lib/payload-client";
 import DeepDiveGate from "@/components/marketing/deep-dive-gate";
+import DeepDiveActions from "@/components/marketing/deep-dive-actions";
 import { OPEN_TEASER_DEEP_DIVE_SLUGS } from "@/lib/deep-dive-gate";
 import {
   DualPathwayDiagram,
@@ -114,9 +115,12 @@ export default async function AdhhdPage() {
                 <span>{docTitle}</span>
               </nav>
 
-              <h1 className="font-heading text-3xl font-medium tracking-tight sm:text-4xl">
-                {docTitle}
-              </h1>
+              <div className="flex items-start justify-between gap-4">
+                <h1 className="font-heading text-3xl font-medium tracking-tight sm:text-4xl">
+                  {docTitle}
+                </h1>
+                <DeepDiveActions title={docTitle} />
+              </div>
 
               <article className="prose prose-neutral mt-8 max-w-none dark:prose-invert">
                 <DeepDiveGate slug="adhd" isOpenTeaser={OPEN_TEASER_DEEP_DIVE_SLUGS.includes("adhd")}>
