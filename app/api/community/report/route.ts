@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth/server";
 import { getPayloadClient } from "@/lib/payload-client";
 import { checkRateLimit } from "@/lib/rate-limit";
+import { sendNotificationEmail } from "@/lib/notify";
 
 const VALID_REASONS = ["harassment", "hate_speech", "spam", "privacy", "misinformation", "other"];
 
@@ -9,8 +10,10 @@ const VALID_REASONS = ["harassment", "hate_speech", "spam", "privacy", "misinfor
  * POST /api/community/report
  * Body: { targetType: 'post' | 'comment'; targetId: string; reason: string; note?: string }
  *
- * Creates a report and emails Bobby (non-fatal on email failure).
- * BLOCKED-ON-BOBBY: RESEND_API_KEY, verified sending domain, NOTIFY_EMAIL.
+ * Creates a report and emails bobby@peerparentsupport.org (non-fatal on
+ * email failure). Still BLOCKED-ON-BOBBY until RESEND_API_KEY is set and the
+ * peerparentsupport.org sending domain is verified in Resend — the
+ * recipient address itself is confirmed live (see lib/notify.ts).
  */
 export async function POST(request: Request) {
   const { data: session } = await auth.getSession();
@@ -59,21 +62,10 @@ export async function POST(request: Request) {
     },
   });
 
-  // Email notification (non-fatal) — BLOCKED-ON-BOBBY: set RESEND_API_KEY and NOTIFY_EMAIL
-  if (process.env.RESEND_API_KEY && process.env.NOTIFY_EMAIL) {
-    try {
-      const { Resend } = await import("resend");
-      const resend = new Resend(process.env.RESEND_API_KEY);
-      await resend.emails.send({
-        from: "notifications@peerparentsupport.org",
-        to: process.env.NOTIFY_EMAIL,
-        subject: `Community report: ${targetType} ${targetId}`,
-        text: `A new community report has been filed.\n\nType: ${targetType}\nTarget ID: ${targetId}\nReason: ${reason}\nNote: ${noteText || "—"}\n\nReview at /admin/collections/reports`,
-      });
-    } catch {
-      // Non-fatal
-    }
-  }
+  await sendNotificationEmail({
+    subject: `Community report: ${targetType} ${targetId}`,
+    text: `A new community report has been filed.\n\nType: ${targetType}\nTarget ID: ${targetId}\nReason: ${reason}\nNote: ${noteText || "—"}\n\nReview at /admin/collections/reports`,
+  });
 
   return NextResponse.json({ ok: true });
 }

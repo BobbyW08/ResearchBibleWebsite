@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { appendSheetRow } from "@/lib/google/sheets";
+import { sendNotificationEmail } from "@/lib/notify";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const SHEET_TAB = "OrgInquiries";
@@ -32,6 +33,11 @@ export async function POST(request: Request) {
       console.error("Failed to append org inquiry to Google Sheet:", error);
     }
   }
+
+  await sendNotificationEmail({
+    subject: `New organization inquiry: ${orgName}`,
+    text: `${orgName} (${role}) submitted an inquiry.\n\nEmail: ${email}\nFamilies served: ${families}\nGap: ${gap}`,
+  });
 
   return NextResponse.json({ ok: true });
 }

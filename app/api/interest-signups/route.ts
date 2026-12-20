@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getPayloadClient } from "@/lib/payload-client";
 import { appendSheetRow } from "@/lib/google/sheets";
+import { sendNotificationEmail } from "@/lib/notify";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const SHEET_TAB = "Signups";
@@ -49,6 +50,11 @@ export async function POST(request: Request) {
       console.error("Failed to mirror interest signup to Google Sheet:", error);
     }
   }
+
+  await sendNotificationEmail({
+    subject: `New interest signup: ${source}`,
+    text: `${email} signed up for interest list "${source}".`,
+  });
 
   return NextResponse.json({ ok: true });
 }
