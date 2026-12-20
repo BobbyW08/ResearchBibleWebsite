@@ -2,7 +2,8 @@ import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import FadeInView from "@/components/marketing/fade-in-view";
-import { getAllPainPoints } from "@/lib/pain-points-reader";
+import { getFeaturedPainPoints } from "@/lib/pain-points-reader";
+import PainPointCard from "@/components/marketing/pain-point-card";
 
 // Row 2 panels — per homepage-redesign-v3.md Section 2: Parents lands at the
 // top of /services (the page's own hero, not an anchor); Groups deep-links
@@ -32,7 +33,7 @@ const ROW_TWO_PANELS = [
 ];
 
 async function StartHere() {
-  const painPoints = await getAllPainPoints();
+  const featuredPainPoints = await getFeaturedPainPoints();
 
   return (
     <section id="start-here" className="scroll-mt-24 border-t border-border">
@@ -72,35 +73,35 @@ async function StartHere() {
           </Link>
 
           <div className="flex h-[34rem] flex-col overflow-hidden rounded-lg border border-border bg-card lg:col-span-2">
-            <div className="shrink-0 bg-primary px-6 py-4">
-              <h3 className="font-heading text-lg font-medium text-brand-offwhite">Common Pain Points</h3>
-              <p className="mt-1 text-sm font-normal text-brand-offwhite/85">
-                Find what&apos;s going on at your house.
-              </p>
+            <div className="flex shrink-0 items-center justify-between gap-3 bg-primary px-6 py-4">
+              <div>
+                <h3 className="font-heading text-lg font-medium text-brand-offwhite">Common Pain Points</h3>
+                <p className="mt-1 text-sm font-normal text-brand-offwhite/85">
+                  Find what&apos;s going on at your house.
+                </p>
+              </div>
+              <Link
+                href="/common-pain-points"
+                className="group hidden shrink-0 items-center gap-1 text-sm font-medium text-brand-offwhite/90 transition hover:text-brand-offwhite sm:inline-flex"
+              >
+                See all 10
+                <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
+              </Link>
             </div>
-            <ul className="flex-1 overflow-y-auto">
-              {painPoints.map((topic) => (
-                <li key={topic.slug}>
-                  <Link
-                    href={`/common-pain-points/${topic.slug}`}
-                    className="group flex items-center gap-4 border-b border-border px-6 py-5 transition-colors hover:bg-muted/60"
-                  >
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
-                      <topic.icon className="h-5 w-5" />
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block font-heading text-base font-medium text-foreground">
-                        {topic.title}
-                      </span>
-                      <span className="block truncate text-sm font-normal text-muted-foreground">
-                        {topic.cardTeaser}
-                      </span>
-                    </span>
-                    <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground transition group-hover:translate-x-0.5 group-hover:text-foreground" />
-                  </Link>
-                </li>
-              ))}
-            </ul>
+            <div className="flex-1 overflow-y-auto p-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                {featuredPainPoints.map((topic) => (
+                  <PainPointCard key={topic.slug} entry={topic} />
+                ))}
+              </div>
+              <Link
+                href="/common-pain-points"
+                className="group mt-4 flex items-center justify-center gap-1 text-sm font-medium text-primary transition hover:gap-2 sm:hidden"
+              >
+                See all 10 Pain Points
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+            </div>
           </div>
         </div>
 
