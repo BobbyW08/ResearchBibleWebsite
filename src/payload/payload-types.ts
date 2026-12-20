@@ -72,7 +72,6 @@ export interface Config {
     testimonials: Testimonial;
     'pain-points': PainPoint;
     'awareness-modules': AwarenessModule;
-    'research-bibles': ResearchBible;
     'deep-dives': DeepDive;
     courses: Course;
     lessons: Lesson;
@@ -84,6 +83,7 @@ export interface Config {
     entitlements: Entitlement;
     'interest-signups': InterestSignup;
     enrollments: Enrollment;
+    'guide-feedback': GuideFeedback;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -96,7 +96,6 @@ export interface Config {
     testimonials: TestimonialsSelect<false> | TestimonialsSelect<true>;
     'pain-points': PainPointsSelect<false> | PainPointsSelect<true>;
     'awareness-modules': AwarenessModulesSelect<false> | AwarenessModulesSelect<true>;
-    'research-bibles': ResearchBiblesSelect<false> | ResearchBiblesSelect<true>;
     'deep-dives': DeepDivesSelect<false> | DeepDivesSelect<true>;
     courses: CoursesSelect<false> | CoursesSelect<true>;
     lessons: LessonsSelect<false> | LessonsSelect<true>;
@@ -108,6 +107,7 @@ export interface Config {
     entitlements: EntitlementsSelect<false> | EntitlementsSelect<true>;
     'interest-signups': InterestSignupsSelect<false> | InterestSignupsSelect<true>;
     enrollments: EnrollmentsSelect<false> | EnrollmentsSelect<true>;
+    'guide-feedback': GuideFeedbackSelect<false> | GuideFeedbackSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -353,93 +353,6 @@ export interface AwarenessModule {
         id?: string | null;
       }[]
     | null;
-  updatedAt: string;
-  createdAt: string;
-  _status?: ('draft' | 'published') | null;
-}
-/**
- * Draft = awaiting Bobby review. Published = live at /research/[slug].
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "research-bibles".
- */
-export interface ResearchBible {
-  id: number;
-  /**
-   * Set by sync webhook on first ingest. Never edit manually after that.
-   */
-  slug: string;
-  title: string;
-  /**
-   * Managed by sync webhook. Do not edit manually.
-   */
-  version: string;
-  lastUpdated?: string | null;
-  /**
-   * Site-owned. Bobby assigns manually. Sync webhook never touches this.
-   */
-  tags?:
-    | {
-        tag: string;
-        id?: string | null;
-      }[]
-    | null;
-  noindex?: boolean | null;
-  /**
-   * Prepended by sync webhook. Do not manually reorder existing entries.
-   */
-  changelog?:
-    | {
-        date: string;
-        summary: string;
-        /**
-         * No longer populated. Kept for records migrated from the old GitHub PR flow.
-         */
-        prUrl?: string | null;
-        id?: string | null;
-      }[]
-    | null;
-  body: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  };
-  /**
-   * Managed by the Drive sync webhook. Only acceptDriveVersion is editable here.
-   */
-  syncState?: {
-    /**
-     * sha256 of the Drive markdown the last sync wrote.
-     */
-    lastSyncedSourceHash?: string | null;
-    /**
-     * Normalized sha256 of the Lexical body written by the last sync.
-     */
-    lastSyncedBodyFingerprint?: string | null;
-    lastSyncedAt?: string | null;
-    /**
-     * Set when a sync detects that the body was edited in admin after the last sync.
-     */
-    conflictDetectedAt?: string | null;
-    /**
-     * Drive source hash of the sync that detected the conflict.
-     */
-    conflictSourceHash?: string | null;
-    /**
-     * Tick this and save to let the next sync overwrite the current body with the Drive version. The conflict fields are cleared automatically.
-     */
-    acceptDriveVersion?: boolean | null;
-  };
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -737,6 +650,30 @@ export interface Enrollment {
   createdAt: string;
 }
 /**
+ * 2-question feedback from the Deep Dive / Long Guide widget. No visitor account is attached (the gate is cookie-only, not accounts) — joined by guide slug, not a user.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "guide-feedback".
+ */
+export interface GuideFeedback {
+  id: number;
+  /**
+   * The Deep Dive's slug this feedback is about.
+   */
+  slug: string;
+  /**
+   * "Did this guide match what you needed?" 1-5.
+   */
+  matchScore: number;
+  /**
+   * "How likely are you to recommend this?" 1-5.
+   */
+  npsScore: number;
+  comment?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
@@ -781,10 +718,6 @@ export interface PayloadLockedDocument {
         value: number | AwarenessModule;
       } | null)
     | ({
-        relationTo: 'research-bibles';
-        value: number | ResearchBible;
-      } | null)
-    | ({
         relationTo: 'deep-dives';
         value: number | DeepDive;
       } | null)
@@ -827,6 +760,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'enrollments';
         value: number | Enrollment;
+      } | null)
+    | ({
+        relationTo: 'guide-feedback';
+        value: number | GuideFeedback;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -1010,45 +947,6 @@ export interface AwarenessModulesSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "research-bibles_select".
- */
-export interface ResearchBiblesSelect<T extends boolean = true> {
-  slug?: T;
-  title?: T;
-  version?: T;
-  lastUpdated?: T;
-  tags?:
-    | T
-    | {
-        tag?: T;
-        id?: T;
-      };
-  noindex?: T;
-  changelog?:
-    | T
-    | {
-        date?: T;
-        summary?: T;
-        prUrl?: T;
-        id?: T;
-      };
-  body?: T;
-  syncState?:
-    | T
-    | {
-        lastSyncedSourceHash?: T;
-        lastSyncedBodyFingerprint?: T;
-        lastSyncedAt?: T;
-        conflictDetectedAt?: T;
-        conflictSourceHash?: T;
-        acceptDriveVersion?: T;
-      };
-  updatedAt?: T;
-  createdAt?: T;
-  _status?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "deep-dives_select".
  */
 export interface DeepDivesSelect<T extends boolean = true> {
@@ -1188,6 +1086,18 @@ export interface EnrollmentsSelect<T extends boolean = true> {
   userId?: T;
   courseSlug?: T;
   source?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "guide-feedback_select".
+ */
+export interface GuideFeedbackSelect<T extends boolean = true> {
+  slug?: T;
+  matchScore?: T;
+  npsScore?: T;
+  comment?: T;
   updatedAt?: T;
   createdAt?: T;
 }

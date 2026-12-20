@@ -8,6 +8,7 @@ import { PageContainer } from "@/components/layout/page-container";
 import { getPayloadClient } from "@/lib/payload-client";
 import DeepDiveGate from "@/components/marketing/deep-dive-gate";
 import DeepDiveActions from "@/components/marketing/deep-dive-actions";
+import DeepDiveFeedback from "@/components/marketing/deep-dive-feedback";
 import { OPEN_TEASER_DEEP_DIVE_SLUGS } from "@/lib/deep-dive-gate";
 
 type DeepDiveDoc = {
@@ -128,6 +129,8 @@ export default async function DeepDivePage({ params }: PageProps) {
                   )}
                 </DeepDiveGate>
               </article>
+
+              <DeepDiveFeedback slug={doc.slug} />
             </div>
 
             {/* Sidebar */}
