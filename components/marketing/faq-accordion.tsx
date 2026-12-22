@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 export type FaqItem = {
   question: string;
   answer: string;
+  category?: string | null;
 };
 
 function FaqAccordionItem({ item, index }: { item: FaqItem; index: number }) {

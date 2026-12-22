@@ -3,7 +3,7 @@ import Header from "@/components/marketing/header";
 import Footer from "@/components/marketing/footer";
 import { PageContainer } from "@/components/layout/page-container";
 import { Badge } from "@/components/ui/badge";
-import FaqAccordion from "@/components/marketing/faq-accordion";
+import FaqAccordion, { type FaqItem } from "@/components/marketing/faq-accordion";
 import { getFaq } from "@/lib/payload-globals";
 import { CAL_COM_INTRO_CALL_URL } from "@/lib/links";
 
@@ -23,9 +23,34 @@ const PRICING = [
   { label: "Cohorts", value: "$400" },
 ];
 
+// Matches the `category` select options on the Payload FAQ global
+// (src/payload/globals/FAQ.ts). Order here is the display order.
+const CATEGORY_GROUPS: { value: string; label: string }[] = [
+  { value: "what-this-is", label: "What this is" },
+  { value: "cost-scheduling", label: "Cost & scheduling" },
+  { value: "safety-boundaries", label: "Safety & boundaries" },
+  { value: "organizations", label: "Organizations" },
+];
+
+function groupByCategory(items: FaqItem[]) {
+  const groups = CATEGORY_GROUPS.map((group) => ({
+    ...group,
+    items: items.filter((item) => item.category === group.value),
+  })).filter((group) => group.items.length > 0);
+
+  const uncategorized = items.filter(
+    (item) => !CATEGORY_GROUPS.some((group) => group.value === item.category),
+  );
+  if (uncategorized.length > 0) {
+    groups.push({ value: "other", label: "Other", items: uncategorized });
+  }
+  return groups;
+}
+
 export default async function FaqPage() {
   const data = await getFaq().catch(() => null);
-  const items = (data?.items as { question: string; answer: string }[] | undefined) ?? [];
+  const items = (data?.items as FaqItem[] | undefined) ?? [];
+  const groups = groupByCategory(items);
 
   const faqJsonLd = {
     "@context": "https://schema.org",
@@ -57,7 +82,20 @@ export default async function FaqPage() {
           </h1>
 
           <div className="mt-10 grid grid-cols-1 gap-10 lg:grid-cols-[1fr_20rem]">
-            <FaqAccordion items={items} />
+            <div className="flex flex-col gap-10">
+              {groups.length > 0 ? (
+                groups.map((group) => (
+                  <section key={group.value}>
+                    <h2 className="font-heading text-lg font-medium text-foreground">
+                      {group.label}
+                    </h2>
+                    <FaqAccordion items={group.items} />
+                  </section>
+                ))
+              ) : (
+                <FaqAccordion items={items} />
+              )}
+            </div>
 
             <aside className="flex flex-col gap-6">
               <section className="rounded-lg border border-border bg-card p-6">

@@ -13,6 +13,20 @@ export const FAQ: GlobalConfig = {
       fields: [
         { name: "question", type: "text", required: true },
         { name: "answer", type: "textarea", required: true },
+        {
+          name: "category",
+          type: "select",
+          options: [
+            { label: "What this is", value: "what-this-is" },
+            { label: "Cost & scheduling", value: "cost-scheduling" },
+            { label: "Safety & boundaries", value: "safety-boundaries" },
+            { label: "Organizations", value: "organizations" },
+          ],
+          admin: {
+            description:
+              "Groups this question on the standalone /faq page. Leave blank and it falls under \"Other\".",
+          },
+        },
       ],
     },
   ],

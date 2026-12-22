@@ -1153,6 +1153,10 @@ export interface Faq {
     | {
         question: string;
         answer: string;
+        /**
+         * Groups this question on the standalone /faq page. Leave blank and it falls under "Other".
+         */
+        category?: ('what-this-is' | 'cost-scheduling' | 'safety-boundaries' | 'organizations') | null;
         id?: string | null;
       }[]
     | null;
@@ -1234,6 +1238,7 @@ export interface FaqSelect<T extends boolean = true> {
     | {
         question?: T;
         answer?: T;
+        category?: T;
         id?: T;
       };
   updatedAt?: T;
