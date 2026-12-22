@@ -5,6 +5,8 @@ import { DashboardShell } from "@/components/dashboard/shell";
 import { StatCard } from "@/components/dashboard/stat-card";
 import { ConsensusChart } from "@/components/dashboard/consensus-chart";
 import { DisagreementTable } from "@/components/dashboard/disagreement-table";
+import { LookalikesTable } from "@/components/dashboard/lookalikes-table";
+import { DecisionTree } from "@/components/dashboard/decision-tree";
 import { getDashboardData, getDashboardSlugs } from "@/lib/dashboard-data";
 import { ArrowUpRight } from "lucide-react";
 
@@ -94,6 +96,27 @@ export default async function DashboardTopicPage(props: {
           </p>
           <DisagreementTable rows={data.whereExpertsDisagree.rows} />
         </div>
+
+        {data.lookalikesComparison ? (
+          <div className="flex flex-col gap-2">
+            <h2 className="text-lg font-medium">{data.lookalikesComparison.title}</h2>
+            <p className="text-sm text-muted-foreground">
+              {data.lookalikesComparison.description}
+            </p>
+            <LookalikesTable items={data.lookalikesComparison.items} />
+          </div>
+        ) : null}
+
+        {data.decisionTree ? (
+          <div className="flex flex-col gap-2">
+            <h2 className="text-lg font-medium">{data.decisionTree.title}</h2>
+            <p className="text-sm text-muted-foreground">{data.decisionTree.description}</p>
+            <DecisionTree
+              startNodeId={data.decisionTree.startNodeId}
+              nodes={data.decisionTree.nodes}
+            />
+          </div>
+        ) : null}
       </div>
     </DashboardShell>
   );

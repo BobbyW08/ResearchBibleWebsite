@@ -35,6 +35,27 @@ export interface DisagreementRow {
   flaggedForReview?: boolean;
 }
 
+export interface LookalikeItem {
+  label: string;
+  howItLooksSimilar: string;
+  keyDifference: string;
+  citationId?: string;
+}
+
+export interface DecisionTreeBranch {
+  label: string;
+  /** Shown as the outcome if this branch has no `next` node. */
+  result?: string;
+  /** Id of the next node to show, if this branch continues the tree. */
+  next?: string;
+}
+
+export interface DecisionTreeNode {
+  id: string;
+  question: string;
+  branches: DecisionTreeBranch[];
+}
+
 export interface DashboardData {
   topic: DashboardTopic;
   heroStat: DashboardStat;
@@ -48,6 +69,19 @@ export interface DashboardData {
     title: string;
     description: string;
     rows: DisagreementRow[];
+  };
+  /** "What looks like this but isn't" comparison — optional, renders only when present. */
+  lookalikesComparison?: {
+    title: string;
+    description: string;
+    items: LookalikeItem[];
+  };
+  /** "When to get more help" branching guide — optional, renders only when present. */
+  decisionTree?: {
+    title: string;
+    description: string;
+    startNodeId: string;
+    nodes: DecisionTreeNode[];
   };
 }
 
