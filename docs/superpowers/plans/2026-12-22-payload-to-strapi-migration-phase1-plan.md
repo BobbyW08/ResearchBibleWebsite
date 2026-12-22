@@ -170,8 +170,8 @@ git commit -m "Configure Strapi for Neon Postgres (strapi schema), SQLite fallba
 - Test: `lib/migration/lexical-to-strapi-blocks.test.ts`
 
 **Interfaces:**
-- Produces: `lexicalToStrapiBlocks(lexical: unknown): StrapiBlocksNode[]` — converts a Payload Lexical `root.children` tree into Strapi's Blocks JSON array, handling exactly the two node kinds the current renderer already supports (paragraph, unordered list), with any other node kind degrading to a plain paragraph of its concatenated text (matching `lexicalToContentBlocks`'s existing fallback behavior in `lib/pain-points-reader.ts`).
-- Consumed by: Task 8's migration script, and by Task 7's marker-injection rewrite (both need the same Blocks shape).
+- Produces `lexicalToStrapiBlocks(lexical: unknown): StrapiBlocksNode[]` and the `StrapiBlocksNode` type it returns, both exported from this file. `lexicalToStrapiBlocks` converts a Payload Lexical `root.children` tree into Strapi's Blocks JSON array, handling exactly the two node kinds the current renderer already supports (paragraph, unordered list), with any other node kind degrading to a plain paragraph of its concatenated text (matching `lexicalToContentBlocks`'s existing fallback behavior in `lib/pain-points-reader.ts`).
+- Consumed by: Task 6's migration script (the one-time conversion of existing Payload data). Task 7 and Task 9 import only the `StrapiBlocksNode` type from this file — each writes its own small converter against a *different*, differently-shaped `ContentBlock` type already in the codebase (see each task's own Interfaces block for why: `lib/pain-points.ts`'s `ContentBlock` — `{kind: "p"|"stat"|"list", html|items}` — is not the same type as `lib/parent-content/frontmatter.ts`'s `ContentBlock` — `{discriminant: "p"|"stat"|"list", value}` — despite the shared name, so a single shared converter would silently target the wrong one at one of the two call sites).
 
 - [ ] **Step 1: Write the failing tests**
 
@@ -219,7 +219,7 @@ test("falls back to a plain paragraph for an unhandled node kind", () => {
 Run: `node --experimental-strip-types --test lib/migration/lexical-to-strapi-blocks.test.ts`
 Expected: FAIL with "lexicalToStrapiBlocks is not defined" (or module-not-found).
 
-- [ ] **Step 3: Implement `lexicalToStrapiBlocks`** in `lib/migration/lexical-to-strapi-blocks.ts`, adapting the existing traversal in `lib/pain-points-reader.ts`'s `lexicalToContentBlocks` to emit Strapi's Blocks node shapes instead of the app's internal `ContentBlock` shape.
+- [ ] **Step 3: Implement `lexicalToStrapiBlocks` and export the `StrapiBlocksNode` type** in `lib/migration/lexical-to-strapi-blocks.ts`, adapting the existing traversal in `lib/pain-points-reader.ts`'s `lexicalToContentBlocks` to emit Strapi's Blocks node shapes instead of the app's internal `ContentBlock` shape.
 - [ ] **Step 4: Run to verify they pass**
 
 Run: `node --experimental-strip-types --test lib/migration/lexical-to-strapi-blocks.test.ts`
@@ -301,14 +301,15 @@ git commit -m "Add Payload-to-Strapi data migration script"
 
 - [ ] **Step 1: Write `lib/strapi-client.ts`**'s `getStrapiClient()` with `find`/`findOne`, each throwing a typed error the callers already catch (matching the existing `.catch(() => null)` / `try { } catch { return [] }` patterns at every call site, so error handling doesn't need to change).
 - [ ] **Step 2: Write `lib/strapi-globals.ts`** mirroring `lib/payload-globals.ts`'s four exports, reading from Strapi's single-type endpoints (`/api/faq`, `/api/footer`, `/api/site-setting`, `/api/about`) with `populate=*` so nested components come back in one call.
-- [ ] **Step 3: Rewrite `lib/pain-points-reader.ts`**'s internals to call `getStrapiClient().find("pain-points", ...)` / `"awareness-modules"` instead of `payload.find(...)`, keeping `mapPainPoint`/`mapAwarenessModule`'s existing output shape (the app's `PainPointTopic`/`AwarenessModule` types don't change) but reading Strapi's Blocks format for `whatHappening`/`sections[].body` instead of Lexical (see Task 8 for the renderer-side change this implies).
-- [ ] **Step 4: Update the 6 modified call sites' imports** from `@/lib/payload-client` / `@/lib/payload-globals` to `@/lib/strapi-client` / `@/lib/strapi-globals`, with no change to how each site uses the returned data beyond what Task 8 requires for rich text.
-- [ ] **Step 5: Run the full check suite**
+- [ ] **Step 3: Write `strapiBlocksToContentBlocks(blocks: StrapiBlocksNode[]): ContentBlock[]`** in `lib/pain-points-reader.ts` (`ContentBlock` here is `lib/pain-points.ts`'s type — `{kind: "p"|"stat"|"list", html|items}` — not `lib/parent-content/frontmatter.ts`'s differently-shaped type of the same name; import `StrapiBlocksNode` from `lib/migration/lexical-to-strapi-blocks.ts`). Converts a Strapi `paragraph` block to `{kind: "p", html}` and a `list` block to `{kind: "list", items}`; any other Blocks node type degrades to `{kind: "p", html: <concatenated text>}`, the same fallback `lexicalToContentBlocks` already uses. This replaces `lexicalToContentBlocks` entirely — it has no more callers once this step lands.
+- [ ] **Step 4: Rewrite `lib/pain-points-reader.ts`**'s internals to call `getStrapiClient().find("pain-points", ...)` / `"awareness-modules"` instead of `payload.find(...)`, keeping `mapPainPoint`/`mapAwarenessModule`'s existing output shape (the app's `PainPointTopic`/`AwarenessModule` types don't change) but feeding `whatHappening`/`sections[].body` through `strapiBlocksToContentBlocks` instead of `lexicalToContentBlocks`.
+- [ ] **Step 5: Update the 6 modified call sites' imports** from `@/lib/payload-client` / `@/lib/payload-globals` to `@/lib/strapi-client` / `@/lib/strapi-globals`, with no change to how each site uses the returned data beyond what Task 8 requires for rich text.
+- [ ] **Step 6: Run the full check suite**
 
 Run: `npx tsc --noEmit && npm run lint`
 Expected: no new errors or warnings beyond this repo's existing baseline (use the stash-based normalized-diff method already established for this repo, not a raw count).
 
-- [ ] **Step 6: Commit**
+- [ ] **Step 7: Commit**
 
 ```bash
 git add lib/strapi-client.ts lib/strapi-globals.ts lib/pain-points-reader.ts components/marketing/hero.tsx components/marketing/footer.tsx "app/(app)/docs/page.tsx" "app/(app)/about-bobby/page.tsx" "app/(app)/faq/page.tsx" app/sitemap.ts "app/(app)/internal/pages/page.tsx"
@@ -325,7 +326,7 @@ git commit -m "Rewire Next.js readers from Payload's local API to Strapi's REST 
 - Modify: `package.json` (new dependency: `@strapi/blocks-react-renderer`, pending Bobby's one-line sign-off flagged in Global Constraints)
 
 **Interfaces:**
-- Consumes: `lexicalToStrapiBlocks`'s output shape (Task 5) as the data `DeepDive.body` and Pain Point/Awareness Module rich text fields now carry end to end.
+- Consumes: the `StrapiBlocksNode` type (Task 5, import only) as the shape `DeepDive.body` now carries end to end — Deep Dives only; Pain Points and Awareness Modules keep rendering through their existing bespoke `ContentBlock[]`-based components via Task 7's `strapiBlocksToContentBlocks`, untouched by this task.
 - Produces: `injectAdhComponents(blocks: StrapiBlocksNode[]): { data: StrapiBlocksNode[], injections: ... }` — same return shape and same marker-matching behavior as today, just walking Blocks nodes instead of Lexical nodes.
 
 - [ ] **Step 1: Read the current `injectAdhComponents` implementation in full** to confirm its exact marker-matching logic before porting it.
@@ -352,19 +353,49 @@ git commit -m "Replace Lexical rich text renderer with Strapi Blocks renderer"
 - Modify: `app/api/webhooks/parent-content-sync/route.ts`
 
 **Interfaces:**
-- Consumes: `getStrapiClient()` (Task 7), `lexicalToStrapiBlocks` is not needed here since this route already receives plain Markdown-ish source text from the Drive sync pipeline and currently converts it to Lexical itself before writing — that conversion step gets redirected to produce Strapi Blocks instead, reusing the same traversal logic as `lexicalToStrapiBlocks` where it overlaps.
-- Produces: the same dedup/validation behavior the route has today (per the Review Focus item above), now writing drafts into Strapi's `pain-point` / `awareness-module` content types instead of Payload's.
+- Consumes: `StrapiBlocksNode` type (Task 5, import only — not `lexicalToStrapiBlocks` itself, which converts from Lexical, not from this route's actual input shape).
+- Today this route builds `ContentBlock[]` (via `lib/parent-content/parse.ts`'s `toParagraphBlocks`, where `ContentBlock` is `lib/parent-content/frontmatter.ts`'s type — `{discriminant: "p"|"stat"|"list", value}` — a *different*, differently-shaped type from `lib/pain-points.ts`'s type of the same name that Task 7 targets), then calls `blocksToMarkdown` and Payload's markdown-to-Lexical conversion (`editorConfigFactory`) before writing. That two-step (`ContentBlock[]` → Markdown → Lexical) is replaced by one direct conversion.
+- Produces: `contentBlocksToStrapiBlocks(blocks: ContentBlock[]): StrapiBlocksNode[]` (this route's own local function, `ContentBlock` imported from `lib/parent-content/frontmatter.ts` — not the Task 7 one), converting a `discriminant: "p"` block to a Blocks `paragraph`, a `discriminant: "list"` block to a Blocks `list`, and a `discriminant: "stat"` block to a plain Blocks `paragraph` (the same lossy fallback `lexicalToStrapiBlocks` uses for anything it can't represent natively — `stat` has no Strapi Blocks equivalent).
+- Produces: the same dedup/validation behavior the route has today (per the Review Focus item above), now writing drafts into Strapi's `pain-point` / `awareness-module` content types instead of Payload's, via direct `fetch` calls to Strapi's REST API (this route does not import `lib/strapi-client.ts` — that file is written in Task 7 for read paths; this is a server-side write path with its own API token, kept separate deliberately, same separation Task 6's migration script has from Task 7).
 
-- [ ] **Step 1: Write the failing test for duplicate-slug dedup against the Strapi-backed route** (reuse the pattern of this route's existing tests, if any exist, or add the first one) — assert a second webhook call with a slug that already exists as a Strapi draft creates no second entry.
-- [ ] **Step 2: Run to verify it fails.**
-- [ ] **Step 3: Rewrite the route's Payload write calls to Strapi REST creates**, keeping its existing validation and the explicit note that the site-owned `featured` flag is never touched by a sync (same rule as today, now enforced by simply never including that field in the sync payload).
-- [ ] **Step 4: Run to verify it passes.**
-- [ ] **Step 5: Run the full check suite**
+- [ ] **Step 1: Write the failing tests for `contentBlocksToStrapiBlocks`**
+
+```ts
+test("converts a paragraph block to a Strapi Blocks paragraph", () => {
+  assert.deepEqual(contentBlocksToStrapiBlocks([{ discriminant: "p", value: "Hello" }]), [
+    { type: "paragraph", children: [{ type: "text", text: "Hello" }] },
+  ]);
+});
+
+test("converts a list block to a Strapi Blocks list", () => {
+  assert.deepEqual(contentBlocksToStrapiBlocks([{ discriminant: "list", value: ["First", "Second"] }]), [
+    { type: "list", format: "unordered", children: [
+      { type: "list-item", children: [{ type: "text", text: "First" }] },
+      { type: "list-item", children: [{ type: "text", text: "Second" }] },
+    ] },
+  ]);
+});
+
+test("converts a stat block to a plain Strapi Blocks paragraph (lossy, no Strapi equivalent)", () => {
+  assert.deepEqual(contentBlocksToStrapiBlocks([{ discriminant: "stat", value: "92%" }]), [
+    { type: "paragraph", children: [{ type: "text", text: "92%" }] },
+  ]);
+});
+```
+
+- [ ] **Step 2: Run to verify they fail.**
+- [ ] **Step 3: Implement `contentBlocksToStrapiBlocks`.**
+- [ ] **Step 4: Run to verify they pass.**
+- [ ] **Step 5: Write the failing test for duplicate-slug dedup against the Strapi-backed route**: assert a second webhook call with a slug that already exists as a Strapi draft creates no second entry.
+- [ ] **Step 6: Run to verify it fails.**
+- [ ] **Step 7: Rewrite the route's Payload write calls to Strapi REST creates**, keeping its existing validation and the explicit note that the site-owned `featured` flag is never touched by a sync (same rule as today, now enforced by simply never including that field in the sync payload).
+- [ ] **Step 8: Run to verify it passes.**
+- [ ] **Step 9: Run the full check suite**
 
 Run: `npx tsc --noEmit && npm run lint`
 Expected: no new errors or warnings beyond baseline.
 
-- [ ] **Step 6: Commit**
+- [ ] **Step 10: Commit**
 
 ```bash
 git add app/api/webhooks/parent-content-sync/route.ts
