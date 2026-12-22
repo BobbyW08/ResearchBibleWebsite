@@ -2,6 +2,7 @@ import * as migration_20261013_000000_init_community_collections from './2026101
 import * as migration_20261019_000000_research_bibles_sync_state from './20261019_000000_research_bibles_sync_state';
 import * as migration_20261220_000000_guide_feedback from './20261220_000000_guide_feedback';
 import * as migration_20261222_000000_faq_category from './20261222_000000_faq_category';
+import * as migration_20261222_000100_visitor_profiles_read_slugs from './20261222_000100_visitor_profiles_read_slugs';
 
 export const migrations = [
   {
@@ -23,5 +24,10 @@ export const migrations = [
     up: migration_20261222_000000_faq_category.up,
     down: migration_20261222_000000_faq_category.down,
     name: '20261222_000000_faq_category',
+  },
+  {
+    up: migration_20261222_000100_visitor_profiles_read_slugs.up,
+    down: migration_20261222_000100_visitor_profiles_read_slugs.down,
+    name: '20261222_000100_visitor_profiles_read_slugs',
   },
 ];

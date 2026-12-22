@@ -10,6 +10,7 @@ import DeepDiveGate from "@/components/marketing/deep-dive-gate";
 import DeepDiveActions from "@/components/marketing/deep-dive-actions";
 import DeepDiveFeedback from "@/components/marketing/deep-dive-feedback";
 import { OPEN_TEASER_DEEP_DIVE_SLUGS } from "@/lib/deep-dive-gate";
+import { checkFullAccessAndMarkRead } from "@/lib/library-access";
 
 type DeepDiveDoc = {
   id: string;
@@ -94,6 +95,8 @@ export default async function DeepDivePage({ params }: PageProps) {
 
   if (!doc) notFound();
 
+  const hasFullAccess = await checkFullAccessAndMarkRead(doc.slug);
+
   return (
     <div className="flex flex-1 flex-col">
       <Header />
@@ -121,7 +124,11 @@ export default async function DeepDivePage({ params }: PageProps) {
               )}
 
               <article className="prose prose-neutral mt-8 max-w-none dark:prose-invert">
-                <DeepDiveGate slug={doc.slug} isOpenTeaser={OPEN_TEASER_DEEP_DIVE_SLUGS.includes(doc.slug)}>
+                <DeepDiveGate
+                  slug={doc.slug}
+                  isOpenTeaser={OPEN_TEASER_DEEP_DIVE_SLUGS.includes(doc.slug)}
+                  hasFullAccess={hasFullAccess}
+                >
                   {doc.body ? (
                     <RichText data={doc.body as Parameters<typeof RichText>[0]["data"]} />
                   ) : (

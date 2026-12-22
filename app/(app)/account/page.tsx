@@ -6,6 +6,7 @@ import { getAllCourses, getLessonsForCourse } from "@/lib/payload-courses";
 import Header from "@/components/marketing/header";
 import Footer from "@/components/marketing/footer";
 import { PageContainer } from "@/components/layout/page-container";
+import Link from "next/link";
 import AccountProfileForm from "./account-profile-form";
 import SignOutButton from "./sign-out-button";
 
@@ -95,7 +96,13 @@ export default async function AccountPage({
                 />
               </section>
 
-              <div className="pt-2">
+              <div className="flex flex-col gap-3 pt-2">
+                <Link
+                  href="/account/library"
+                  className="text-sm font-medium text-secondary hover:underline"
+                >
+                  My Library &rarr;
+                </Link>
                 <SignOutButton />
               </div>
             </div>

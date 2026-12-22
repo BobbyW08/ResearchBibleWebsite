@@ -11,6 +11,7 @@ import DeepDiveActions from "@/components/marketing/deep-dive-actions";
 import DeepDiveFeedback from "@/components/marketing/deep-dive-feedback";
 import { OPEN_TEASER_DEEP_DIVE_SLUGS } from "@/lib/deep-dive-gate";
 import { injectAdhComponents } from "@/lib/adhd-content";
+import { checkFullAccessAndMarkRead } from "@/lib/library-access";
 
 export const metadata: Metadata = {
   title: "Understanding ADHD | Peer Parent Support",
@@ -41,6 +42,7 @@ export default async function AdhhdPage() {
   }
 
   const { data: processedBody, injections } = injectAdhComponents(rawBody);
+  const hasFullAccess = await checkFullAccessAndMarkRead("adhd");
 
   return (
     <div className="flex flex-1 flex-col">
@@ -65,7 +67,11 @@ export default async function AdhhdPage() {
               </div>
 
               <article className="prose prose-neutral mt-8 max-w-none dark:prose-invert">
-                <DeepDiveGate slug="adhd" isOpenTeaser={OPEN_TEASER_DEEP_DIVE_SLUGS.includes("adhd")}>
+                <DeepDiveGate
+                  slug="adhd"
+                  isOpenTeaser={OPEN_TEASER_DEEP_DIVE_SLUGS.includes("adhd")}
+                  hasFullAccess={hasFullAccess}
+                >
                   {processedBody ? (
                     <RichText
                       data={processedBody as Parameters<typeof RichText>[0]["data"]}

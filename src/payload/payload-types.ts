@@ -487,6 +487,15 @@ export interface VisitorProfile {
    * Suspended profiles are blocked from posting and accessing community and courses.
    */
   status: 'active' | 'suspended';
+  /**
+   * Deep Dive slugs this visitor has opened while signed in. Backs the Member Library page. Not user-editable.
+   */
+  readSlugs?:
+    | {
+        slug: string;
+        id?: string | null;
+      }[]
+    | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -1002,6 +1011,12 @@ export interface VisitorProfilesSelect<T extends boolean = true> {
   displayName?: T;
   bio?: T;
   status?: T;
+  readSlugs?:
+    | T
+    | {
+        slug?: T;
+        id?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
 }

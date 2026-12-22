@@ -66,5 +66,15 @@ export const VisitorProfiles: CollectionConfig = {
           "Suspended profiles are blocked from posting and accessing community and courses.",
       },
     },
+    {
+      name: "readSlugs",
+      type: "array",
+      admin: {
+        description:
+          "Deep Dive slugs this visitor has opened while signed in. Backs the Member Library page. Not user-editable.",
+      },
+      access: { update: isAdmin },
+      fields: [{ name: "slug", type: "text", required: true }],
+    },
   ],
 };
