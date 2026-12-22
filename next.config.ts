@@ -4,6 +4,10 @@ import path from "path";
 
 const nextConfig: NextConfig = {
   transpilePackages: ["@payloadcms/next", "@payloadcms/ui"],
+  // @sparticuz/chromium and puppeteer-core (Deep Dive PDF generation, see
+  // app/api/docs/[slug]/pdf/route.ts) ship native binaries and dynamic
+  // requires that don't bundle well — keep them external instead.
+  serverExternalPackages: ["@sparticuz/chromium", "puppeteer-core"],
   turbopack: {
     resolveAlias: {
       "@payload-config": "./payload.config.ts",

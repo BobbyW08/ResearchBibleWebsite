@@ -114,7 +114,7 @@ export default async function DeepDivePage({ params }: PageProps) {
                 <h1 className="font-heading text-3xl font-medium tracking-tight sm:text-4xl">
                   {doc.title}
                 </h1>
-                <DeepDiveActions title={doc.title} />
+                <DeepDiveActions title={doc.title} slug={doc.slug} />
               </div>
               {doc.description && (
                 <p className="mt-3 text-base text-muted-foreground">{doc.description}</p>
