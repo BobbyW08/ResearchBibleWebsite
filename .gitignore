@@ -64,3 +64,6 @@ graveyard/HANDOFF-round2.md
 content/Claude outputs/
 Claude outputs/
 claude-code-handoff-v*.md
+
+# superpowers subagent-driven-development workspace (scratch, per-plan)
+.superpowers/
