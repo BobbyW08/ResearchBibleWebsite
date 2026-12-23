@@ -71,7 +71,7 @@ All tokens are CSS custom properties in `app/globals.css`. One deliberate light 
 - **Animation:** Motion
 - **Booking:** Cal.com - direct outbound links to `intro-call` (not embedded). The only Cal popup is in the unwired Teen mosaic.
 - **Newsletter:** Substack embed in `components/marketing/newsletter-dialog.tsx`. Subdomain in `lib/links.ts`
-- **CMS:** Payload CMS 3.90.2 is what the live production site reads from today. Admin at `/admin`. 17 collections, 4 globals. Config in `payload.config.ts` (repo root). Collections and globals source in `src/payload/`. Admin styling comes from `@payloadcms/next/css` plus brand overrides in `src/payload/admin/custom.css` (brand red) and `src/payload/admin/Logo.tsx`, both wired in `app/(payload)/admin/[[...segments]]/layout.tsx` and `payload.config.ts`. A Strapi v5 CMS also exists in the repo (`cms/`), code-complete and committed on `migrate/payload-to-strapi` for a subset of content types, but not yet deployed or cut over - see "Strapi CMS" below.
+- **CMS:** Payload CMS 3.90.2 is what the live production site reads from today. Admin at `/admin`. 17 collections, 4 globals. Config in `payload.config.ts` (repo root). Collections and globals source in `src/payload/`. Admin styling comes from `@payloadcms/next/css` plus brand overrides in `src/payload/admin/custom.css` (brand red) and `src/payload/admin/Logo.tsx`, both wired in `app/(payload)/admin/[[...segments]]/layout.tsx` and `payload.config.ts`. A Strapi v5 CMS also exists in the repo (`cms/`), code-complete and committed on `migrate/payload-to-strapi`. That branch's code reads Testimonials, Pain Points, Awareness Modules, Deep Dives and the 4 globals from Strapi; it is not deployed or cut over, so the live site still reads all of them from Payload - see "Strapi CMS" below.
 - **Payments:** none at launch. Stripe code lives in `graveyard/stripe/`, with revival instructions in `graveyard/stripe/README.md`.
 - **Email:** Resend (`resend` package) for community report notifications. **Not configured:** requires `RESEND_API_KEY`, a verified sender domain, and `NOTIFY_EMAIL` in Vercel (BLOCKED-ON-BOBBY).
 - **Database:** Neon Postgres. `neon_auth` schema (Neon Auth), `payload_cms` schema (Payload), `public` schema (orphaned legacy tables; no code reads them).
@@ -152,10 +152,10 @@ Payload's REST API lives at `app/(payload)/api/[...slug]`.
 Section order in `app/(app)/page.tsx` (content wrapped in `<main>`):
 
 1. **Header** (`components/marketing/header.tsx`) - nav: About, Start Here (`/#start-here`), Parents (`/services`), Organizations, Courses and Community (both non-links with a "Coming soon" hover tooltip), FAQs (`/#faq`). On the homepage only, header is transparent over the hero and renders light-on-dark.
-2. **Hero - "Proof Wall"** (`hero.tsx` + `proof-wall-hero.tsx`) - flat `bg-brand-black` field. Five tilted testimonial cards (cursor-parallax) around a two-tone headline. Cards sourced from Payload `testimonials` collection with hardcoded fallback. Mobile uses `MobileTestimonialCarousel` (horizontal scroll-snap, auto-advance). CTA links to Cal.com intro-call.
+2. **Hero - "Proof Wall"** (`hero.tsx` + `proof-wall-hero.tsx`) - flat `bg-brand-black` field. Five tilted testimonial cards (cursor-parallax) around a two-tone headline. Cards sourced from the `testimonials` collection (Payload on the live site, Strapi in this branch's code) with hardcoded fallback. Mobile uses `MobileTestimonialCarousel` (horizontal scroll-snap, auto-advance). CTA links to Cal.com intro-call.
 3. **Start Here** (`start-here.tsx`) - Row 1: Tech Safety tool tile (video) + Common Pain Points scrollable list. Row 2: three equal panels - Parents → `/services#one-on-one`, Groups → `/services#weekly-group`, Organizations → `/services/organizations`. Row 2 uses temp Unsplash stock photos.
 4. **Quick Credential** (`quick-credential.tsx`) - Bobby's photo + 5 credential lines + "Learn more" → `/about-bobby`.
-5. **FAQ** - 6 Q&As from Payload `faq` global with hardcoded fallback.
+5. **FAQ** - 6 Q&As from the `faq` global (Payload on the live site, Strapi in this branch's code).
 6. **Footer** - left: sitemap (About, Start Here, Parents, Organizations, FAQs), right: Connect (Cal.com, newsletter, email, LinkedIn). Set in Arvo (`font-subtitle`).
 
 ---
@@ -174,7 +174,7 @@ Section order in `app/(app)/page.tsx` (content wrapped in `<main>`):
 
 ## Pain Point Pages
 
-Custom layout - not Fumadocs. All 10 slugs + 2 modules render via `PainPointSidebarLayout` (`components/marketing/pain-point-sidebar-layout.tsx`). Data from Payload `pain-points` and `awareness-modules` collections via `lib/pain-points-reader.ts` (try/catch fallback to `[]`).
+Custom layout - not Fumadocs. All 10 slugs + 2 modules render via `PainPointSidebarLayout` (`components/marketing/pain-point-sidebar-layout.tsx`). Data from the `pain-points` and `awareness-modules` collections via `lib/pain-points-reader.ts` (logs and falls back to `[]` on error). The live site reads them from Payload; this branch's code reads them from Strapi.
 
 | Slug | Topic | Deep-dive link |
 |---|---|---|
@@ -191,7 +191,7 @@ Custom layout - not Fumadocs. All 10 slugs + 2 modules render via `PainPointSide
 | `modern` (module) | Why modern parenting is so hard | - |
 | `mentalhealth` (module) | Children's mental health in the U.S. | - |
 
-**Icon name strings** are resolved via `lib/pain-point-icons.ts` - keep in sync with the Payload `PainPoints` collection's `APPROVED_ICONS` list.
+**Icon name strings** are resolved via `lib/pain-point-icons.ts` - keep in sync with the Payload `PainPoints` collection's `APPROVED_ICONS` list and the `icon` enum in `cms/src/api/pain-point/content-types/pain-point/schema.json`.
 
 ---
 
@@ -203,7 +203,9 @@ Custom layout - not Fumadocs. All 10 slugs + 2 modules render via `PainPointSide
 
 ## Deep Dive Topics (`/docs/[slug]`)
 
-36 topics in 4 pillars, rendered via Payload `deep-dives` collection. `app/(app)/docs/[slug]/page.tsx` renders Lexical `body` via `@payloadcms/richtext-lexical/react`'s `<RichText>`. `app/(app)/docs/adhd/page.tsx` intercepts `[COMPONENT: X]` markers and injects the real components from `components/mdx/adhd/index.ts`.
+36 topics in 4 pillars, in the `deep-dives` collection. The live site reads it from Payload; this branch's code reads it from Strapi through `lib/deep-dives-reader.ts`.
+
+In this branch, `app/(app)/docs/[slug]/page.tsx` renders the Strapi Blocks `body` with `<BlocksRenderer>` from `@strapi/blocks-react-renderer`. It is `force-dynamic` because it reads the visitor's session. `app/(app)/docs/adhd/page.tsx` renders through `components/marketing/adhd-blocks.tsx`, a client component that swaps `[COMPONENT: X]` markers for the real components from `components/mdx/adhd/index.ts`. `app/(app)/docs/[slug]/print/page.tsx` is the print version that `/api/docs/[slug]/pdf` turns into a PDF.
 
 **🔴 Stabilize (9):** What Do You Want · De-Escalation · Parent Emotional Regulation · Structure & Routine · Understanding Behavior · **Understanding ADHD** · Understanding Autism Spectrum Disorder · Understanding Anxiety & Depression · Trauma Informed Parenting
 
@@ -235,7 +237,7 @@ Schema source: `src/payload/collections/` and `src/payload/globals/`. Config: `p
 
 **Media:** `Media` uses Payload's default upload directory, `media/` at the project root, which is not durable on Vercel. See `docs/operations/storage.md`.
 
-**`siteSettings` global** (`substackSubdomain`, `calComUrl`) - nothing reads from it. `lib/links.ts` and Cal.com URLs are hardcoded.
+**`siteSettings` global** (`substackSubdomain`, `calComUrl`) - nothing on the site uses its values. `lib/links.ts` and Cal.com URLs are hardcoded.
 
 **Content:** 5 testimonials, 6 FAQ items, 10 pain points, 2 awareness modules, 36 deep dives, footer, site settings and about global are in Payload. `PAYLOAD_SECRET` and `DATABASE_URI` are set in Vercel Production.
 
@@ -251,9 +253,9 @@ A Strapi v5 (TypeScript) app lives in `cms/` - its own subfolder with its own `p
 
 **Components (reusable field groups, `cms/src/components/`):** `about/paragraph`, `awareness-module/section`, `faq/item`, `pain-point/backfire`, `pain-point/try`, `shared/deep-dive` ("Deep Dive Link"), `shared/related-link`.
 
-**Rich text:** Strapi's native Blocks field (not Markdown). Frontend renders it with `@strapi/blocks-react-renderer`, replacing the Lexical `<RichText>` renderer used for Payload content. `lib/migration/lexical-to-strapi-blocks.ts` converts existing Lexical bodies to Blocks JSON for the one-time data migration.
+**Rich text:** Strapi's native Blocks field (not Markdown). Frontend renders it with `@strapi/blocks-react-renderer`, replacing the Lexical `<RichText>` renderer used for Payload content. `lib/migration/lexical-to-strapi-blocks.ts` converts existing Lexical bodies to Blocks JSON for the one-time data migration: headings, text formatting, links, ordered and nested lists, quotes and line breaks. It reports anything Blocks cannot hold (such as divider lines), and the migration script logs it.
 
-**Frontend readers:** `lib/strapi-client.ts` and `lib/strapi-globals.ts`. Some routes (e.g. `app/(app)/about-bobby/`, `app/(app)/faq/`, `app/(app)/docs/page.tsx`, `app/sitemap.ts`) already import these; others (e.g. `app/(app)/docs/[slug]/page.tsx`, `app/(app)/docs/adhd/page.tsx`) still import `lib/payload-client.ts` for Deep Dive data - reader rewiring is not uniformly complete across every route yet, even though the code exists.
+**Frontend readers (this branch's code, not deployed):** `lib/strapi-client.ts` (fetch wrapper: 60-second revalidate, 10-second timeout), `lib/strapi-globals.ts` (4 globals), `lib/pain-points-reader.ts` (Pain Points, Awareness Modules) and `lib/deep-dives-reader.ts` (Deep Dives, including the PDF route and Member Library). Every read of the migrated content goes to Strapi. Readers log failures with a `[strapi]` prefix and return `null` or `[]`. Lists sort by `createdAt:desc`. They need `STRAPI_URL` and `STRAPI_API_TOKEN`; `next.config.ts` also reads `STRAPI_URL` at build time to allow Strapi's images. `lib/payload-globals.ts` is unused and kept for rollback.
 
 **Data migration:** `scripts/migrate-payload-to-strapi.ts` (one-time, re-runnable without duplicating entries) reads `payload_cms` tables via raw SQL and POSTs into Strapi's content-manager REST API. Not yet run against real data.
 
@@ -261,7 +263,7 @@ A Strapi v5 (TypeScript) app lives in `cms/` - its own subfolder with its own `p
 
 **Database:** intended `strapi` schema in the same Neon Postgres project as `payload_cms`. Not yet live, since Strapi itself hasn't been deployed. Local verification during development uses Strapi's SQLite dev mode, never the real Neon connection string.
 
-**Status:** Phase 1 (Tasks 1-9 of the migration plan) is code-complete and committed on `migrate/payload-to-strapi`. Task 11 (Bobby's hands-on deploy, data migration run, and cutover) has not happened. Until that is confirmed, Strapi is not live and this section describes code that exists, not a running system.
+**Status:** Phase 1 is code-complete and committed on `migrate/payload-to-strapi`: Tasks 1-8 and 10 of the migration plan, plus Task 7b (Deep Dive page reads moved to Strapi). The parent-content sync pipeline (webhook, `lib/parent-content/`, skill) is removed from the branch at Bobby's request, in place of the plan's Task 9. Task 11 (Bobby's hands-on deploy, data migration run, and cutover; steps in `docs/superpowers/plans/2026-12-22-payload-to-strapi-migration-phase1-plan.md`) has not happened. Until it is confirmed, Strapi is not live, Payload is the production CMS, and this section describes code that exists, not a running system.
 
 ---
 
@@ -294,7 +296,7 @@ Middleware (`middleware.ts`) redirects requests without a Neon Auth session cook
 - `payload_cms` - all Payload CMS tables
 - `public` - 17 orphaned legacy tables (listed in `docs/operations/database.md`). No code reads them
 
-`DATABASE_URI` is the only database connection variable.
+`DATABASE_URI` is the site's only database connection variable. (The undeployed Strapi app in `cms/` has its own, `DATABASE_URL`.)
 
 **Migrations:** schema changes ship as files in `src/migrations/`; `payload.config.ts` sets `migrationDir` and has no migration code in the adapter. `payload migrate` applies them once per deploy, before the build, through the `ci` script (`payload migrate && next build`), which is the Vercel Build Command. The `build` script is `next build`. `package.json` sets `"type": "module"` because the Payload config is ESM, and the Payload CLI needs it. Vercel's Node.js Version is 20.x; to match it locally use `npx -y node@20 node_modules/payload/bin.js <command>` against the `preview` Neon branch only. Procedure, cutover steps, and per-environment status are in `docs/operations/migrations.md`.
 
@@ -391,6 +393,8 @@ node -e "const fs=require('fs'); const d=JSON.parse(fs.readFileSync('file.json')
 
 ## Open Items
 
+- **`next build` fails its type check** - 29 errors in `app/(app)/account`, `community` and `courses` pages and their API routes (`number` ids cast to `string`). A Vercel build of this branch fails until they are fixed, which blocks Task 11's Preview deployment
+- **Strapi cutover (Task 11)** - BLOCKED-ON-BOBBY. Includes confirming that production Strapi may use its own `strapi` schema on the production Neon branch
 - **Production migration status** - migration `20261013_000000_init_community_collections` is applied to Production (batch 1, 2026-10-16 18:03 UTC, confirmed in Neon; deployment 22233d0 Ready and Current). See `docs/operations/migrations.md`.
 - **Payload role checks** - `Users` has no `access` block and every collection except `VisitorProfiles` treats any Payload user as admin. Fix before creating moderator accounts
 - **Suspension and verification helpers unused** - wire `requireProfile()` into gated pages and community, course and account routes
@@ -424,8 +428,8 @@ node -e "const fs=require('fs'); const d=JSON.parse(fs.readFileSync('file.json')
 | Pain point components | `components/pain-points/teen-route/` (Teen mosaic, unwired) |
 | Payload schema | `payload.config.ts` (root), collections/globals in `src/payload/`, admin branding in `src/payload/admin/` |
 | Strapi schema | `cms/` - separate Strapi v5 app, own `package.json`/`node_modules`; content types in `cms/src/api/`, components in `cms/src/components/`. Code-complete, not deployed |
-| Payload readers | `lib/payload-client.ts`, `lib/payload-globals.ts`, `lib/payload-courses.ts`, `lib/pain-points-reader.ts` |
-| Strapi readers | `lib/strapi-client.ts`, `lib/strapi-globals.ts` |
+| Payload readers | `lib/payload-client.ts`, `lib/payload-globals.ts` (unused, kept for rollback), `lib/payload-courses.ts` |
+| Strapi readers | `lib/strapi-client.ts`, `lib/strapi-globals.ts`, `lib/pain-points-reader.ts`, `lib/deep-dives-reader.ts` (this branch's code, not deployed) |
 | Payload-to-Strapi data migration | `scripts/migrate-payload-to-strapi.ts` (one-time, re-runnable script; not yet run against real data) |
 | Auth helpers | `lib/auth/server.ts` (Neon Auth client), `lib/auth/require.ts` (requireSession, requireProfile; not called) |
 | Rate limiting | `lib/rate-limit.ts` (in-memory sliding window) |
