@@ -422,16 +422,57 @@ git commit -m "Update CLAUDE.md for the Strapi migration (Phase 1 complete)"
 
 ## Task 11: Deploy, migrate, and cut over (Bobby's hands-on steps)
 
-This task has no code for the sandbox to write — it's the sequence Bobby runs himself once Tasks 1-10 are committed, following this repo's established pattern (same discipline as the Payload migrations: preview branch first, production only once verified). Each step below is written so it can be handed to Bobby verbatim, in order:
+This task has no code for the sandbox to write. It is the sequence Bobby runs himself once Tasks 1-10 are committed: a full rehearsal on the `preview` Neon branch first, production only once that is verified. Payload stays the live production CMS until step 16. Each step can be handed to Bobby verbatim, in order.
 
-1. **Create the Railway project.** Railway dashboard → New Project → Deploy from GitHub repo → select this repo → set the service's root directory to `cms/`.
-2. **Attach a persistent volume for Strapi's media uploads**, before the first deploy. Railway dashboard, the new service → Volumes → New Volume → mount path `/app/public/uploads` (Strapi's default local-upload path — confirm the exact path for the scaffolded version via Context7 at execution time). Without this, uploaded media is lost on every redeploy, the same ephemeral-storage problem Payload has on Vercel today (`docs/operations/storage.md`) — a volume avoids introducing a second unsolved instance of it rather than fixing the first.
-3. **Set Strapi's env vars in Railway.** Variables tab → add `DATABASE_URL` (the `preview` Neon branch's connection string, with the `strapi` schema option Task 4 wired up), `DATABASE_SSL=true`, and freshly generated values for `APP_KEYS`, `API_TOKEN_SALT`, `ADMIN_JWT_SECRET`, `TRANSFER_TOKEN_SALT` (Strapi's own docs command for generating these — confirm via Context7 at execution time). Don't paste the generated secret values into chat.
-4. **Deploy and wait for the build to go green**, then open the deployed Strapi admin URL Railway gives you and create the first admin user.
-5. **Create a Strapi API token** for the migration script: Strapi admin → Settings → API Tokens → Create new API Token, type "Full access", copy the token value somewhere local (not into chat).
-6. **Run the data migration script** from PowerShell, pointed at the `preview` Neon branch and the Railway-hosted Strapi: set `DATABASE_URL` (Payload's preview connection string, read-only here), `STRAPI_URL` (the Railway URL), `STRAPI_API_TOKEN` (from step 5) as local environment variables for that shell session only, then run `npx tsx scripts/migrate-payload-to-strapi.ts --dry-run` first and read its output before running it again without `--dry-run`.
-7. **Spot-check the migrated content** in the Strapi admin against the live site — a few Pain Points, a Deep Dive with a list in its body, the About page's photo (confirm it actually opens — this is the volume from step 2 being exercised for real).
-8. **Set the frontend's env vars in Vercel** (Preview environment first): `STRAPI_URL`, `STRAPI_API_TOKEN` (a separate, read-only API token — Strapi admin → Settings → API Tokens → Create new, type "Read-only").
-9. **Open a PR from `migrate/payload-to-strapi` and let the Preview deployment build**, then click through the Preview URL's `/`, `/docs`, a Pain Point page, `/faq`, `/about-bobby` and confirm they're reading from Strapi (not showing stale fallback content).
-10. **Merge to `main`**, then repeat step 8 for the Production environment in Vercel once satisfied, and wait for `Ready` on the Deployments tab.
-11. **Only after Production has been serving correctly from Strapi for a few days**, come back for the follow-up task that removes Payload's `/admin` route and the now-unused `payload`/`@payloadcms/*` dependencies for the 5 migrated collections — not part of this plan, a deliberate separate cutover-cleanup step per the design doc's anti-goal against a rushed, hard-to-reverse removal.
+**Before you start, two things to know:**
+
+- **The build must pass first.** `next build` currently stops at its type check on 29 errors in the community, courses and account code. They are older than this migration, but Vercel will not produce a Preview deployment until they are fixed. Ask Claude Code to fix them in their own commit before step 12.
+- **Use Neon's direct connection string for Strapi, never the pooled one.** Strapi sets its schema (`search_path`) once per connection, and Neon's pooler does not keep that setting. In the Neon dashboard, open Connect and turn **Connection pooling** off. The right string has no `-pooler` in its host name.
+
+### Part A: rehearsal on the `preview` branch
+
+1. **Push the branch.** PowerShell, in `C:\dev\ResearchBibleWebsite`: `git push -u origin migrate/payload-to-strapi`.
+2. **Create the Postgres schema.** Neon dashboard → SQL Editor → select the `preview` branch → run `CREATE SCHEMA IF NOT EXISTS strapi;`. Strapi creates its own tables but not the schema, so without this its first boot fails with `schema "strapi" does not exist`.
+3. **Create the Railway project.** Railway dashboard → New Project → Deploy from GitHub repo → select this repo. In the service's Settings, set the root directory to `cms/` and the deploy branch to `migrate/payload-to-strapi` (`cms/` is not on `main` yet). A first deploy that fails here is expected, because the variables are not set yet.
+4. **Attach a persistent volume for Strapi's media uploads**, before the first working deploy. Railway dashboard, the new service → Volumes → New Volume → mount path `/app/public/uploads` (Strapi's default local-upload path; confirm the exact path for the scaffolded version via Context7 at execution time). Without this, uploaded media is lost on every redeploy.
+5. **Set Strapi's env vars in Railway.** Variables tab. This is the full list in `cms/.env.example`, plus `NODE_ENV`:
+   - `NODE_ENV` = `production`
+   - `HOST` = `0.0.0.0`
+   - `PORT` = `1337`
+   - `DATABASE_URL` = the `preview` branch's **direct** connection string (see above)
+   - `DATABASE_SSL` = `true`
+   - `APP_KEYS` = two generated values, separated by a comma
+   - `API_TOKEN_SALT`, `ADMIN_JWT_SECRET`, `TRANSFER_TOKEN_SALT`, `JWT_SECRET`, `ENCRYPTION_KEY` = one generated value each. With `NODE_ENV=production`, Strapi will not start without `JWT_SECRET`.
+
+   Generate each value in PowerShell with `node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"`, running it again for every value. Don't paste the values or the connection string into chat. Keep them unchanged between deploys.
+6. **Deploy and create the admin user.** Wait for the deploy to go green. In Settings → Networking, generate a public domain (port 1337). Open that address followed by `/admin` and create the first admin user.
+7. **Create two API tokens.** Strapi admin → Settings → API Tokens → Create new API Token: one of type "Full access" for the migration script, one of type "Read-only" for the website. Copy each value somewhere local, not into chat.
+8. **Check where Payload's media files are.** Open `/admin` on the live site → Media. If the list is empty, there is nothing to do. For each file listed, open it. Payload's uploads are not kept across Vercel deploys (`docs/operations/storage.md`), so a file may be listed but gone. For any that don't open, put the original image at `C:\dev\ResearchBibleWebsite\media\` under exactly the file name Payload shows. The script looks there first, then at the live site.
+9. **Run the data migration script** from PowerShell, in `C:\dev\ResearchBibleWebsite`. These variables last only for that window:
+
+   ```powershell
+   $env:DATABASE_URI = "<Payload's preview connection string>"
+   $env:PAYLOAD_SECRET = "<the value in .env.local>"
+   $env:PAYLOAD_MEDIA_BASE_URL = "https://www.peerparentsupport.org"
+   $env:STRAPI_URL = "<the Railway URL, no trailing slash>"
+   $env:STRAPI_API_TOKEN = "<the Full access token>"
+   npx tsx scripts/migrate-payload-to-strapi.ts --dry-run
+   ```
+
+   The name is `DATABASE_URI` here, which is what Payload reads; `DATABASE_URL` is Strapi's. The script only reads from this database. Read the dry run's output, then run the same command without `--dry-run`. The last lines must say `Migration complete, no failures.` If anything failed, fix the cause and run it again; finished items are skipped. `[rich text]` lines list formatting Strapi cannot hold. Expect divider lines in most Deep Dives, and one numbered list in the school assistance guide that will restart at 1.
+10. **Spot-check the migrated content** in the Strapi admin against the live site: a few Pain Points, a Deep Dive with headings, bold text and a list in its body, the school assistance guide's numbered list, and the About page's photo if there is one. Then redeploy the Railway service once and confirm the photo still opens, which proves the volume from step 4 works.
+11. **Set the frontend's env vars in Vercel, Preview environment only.** Vercel, this project, Settings → Environment Variables: `STRAPI_URL` (the Railway URL, no trailing slash) and `STRAPI_API_TOKEN` (the Read-only token).
+12. **Open a PR from `migrate/payload-to-strapi`** and wait for the Preview deployment to show `Ready`. If it was built before step 11, redeploy it, because `STRAPI_URL` is also read during the build. On the Preview URL, click through `/`, `/docs`, a Deep Dive, `/docs/adhd` (including its interactive parts), a Deep Dive's PDF download, a Pain Point page, `/faq` and `/about-bobby`. To prove a page reads from Strapi, edit one word in Strapi, wait a minute, and reload the page twice.
+
+### Part B: production
+
+**Confirm this before starting Part B.** The design doc does not say which Neon branch production Strapi uses. These steps take the safer reading: production Strapi gets its own Railway service on the production Neon branch, and the `preview` one stays as staging. The `preview` branch is a copy that can be reset from production, which would erase Strapi's content, and its Payload content may be out of date. This does make production Strapi a second thing that writes to the production database, in its own `strapi` schema only, which is an exception to the rule in CLAUDE.md that only the Vercel build changes it. Say yes to that first.
+
+13. **Stand up production Strapi.** Repeat steps 2 to 7 with these differences: run the `CREATE SCHEMA` on the production Neon branch (`main`), create a second Railway service with its own volume, use the production branch's **direct** connection string for `DATABASE_URL`, and generate a new set of secrets and tokens. Set the production connection string only in Railway, never on your computer.
+14. **Migrate the current production content.** From here until step 16 is done, don't edit content in Payload.
+    - Neon dashboard → Branches → New Branch, named `strapi-migration-source`, from the production branch. It is an exact copy, so the production connection string never has to be on your computer.
+    - Repeat step 9 in a new PowerShell window, with `DATABASE_URI` set to that branch's connection string, and `STRAPI_URL` and `STRAPI_API_TOKEN` set to the production Strapi's URL and Full access token.
+    - Repeat step 10 against production Strapi, then delete the `strapi-migration-source` branch.
+15. **Set the Production env vars in Vercel, before merging.** Same screen as step 11, Production environment: `STRAPI_URL` and `STRAPI_API_TOKEN` (the production Strapi's Read-only token). Confirm both are listed for Production. Merging without them would publish a site with no Deep Dives or Pain Points. The site that is live now does not read them, so setting them early is safe.
+16. **Merge to `main`** and wait for `Ready` on the Deployments tab. Repeat step 12's click-through on the live site. If anything is wrong, use Instant Rollback on the previous deployment in Vercel; Payload and its content are untouched. Once it is good, change the production Railway service's deploy branch to `main`.
+17. **Only after Production has been serving correctly from Strapi for a few days**, come back for the follow-up task that removes Payload's content for the migrated collections and globals. Payload itself has to stay while visitor profiles, community and courses still use it. That is not part of this plan; it is a deliberate separate cleanup step per the design doc's anti-goal against a rushed, hard-to-reverse removal.
