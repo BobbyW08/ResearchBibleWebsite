@@ -5,7 +5,7 @@ import { buttonVariants } from "@/components/ui/button";
 import Header from "@/components/marketing/header";
 import Footer from "@/components/marketing/footer";
 import PlaceholderPhoto from "@/components/marketing/placeholder-photo";
-import { getAbout } from "@/lib/payload-globals";
+import { getAbout } from "@/lib/strapi-globals";
 
 const personJsonLd = {
   "@context": "https://schema.org",

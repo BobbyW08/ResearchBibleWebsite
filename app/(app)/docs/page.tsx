@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Header from "@/components/marketing/header";
 import Footer from "@/components/marketing/footer";
-import { getPayloadClient } from "@/lib/payload-client";
+import { getStrapiClient } from "@/lib/strapi-client";
 
 export const metadata: Metadata = {
   title: "Deep Dives | Peer Parent Support",
@@ -37,12 +37,9 @@ export default async function DocsPage() {
   const grouped: Record<string, DeepDiveDoc[]> = {};
 
   try {
-    const payload = await getPayloadClient();
-    const { docs } = await payload.find({
-      collection: "deep-dives",
-      where: { _status: { equals: "published" } },
-      limit: 200,
-      depth: 0,
+    const docs = await getStrapiClient().find("deep-dives", {
+      status: "published",
+      pagination: { pageSize: 200 },
     });
     for (const doc of docs) {
       const d = doc as unknown as DeepDiveDoc;
@@ -50,7 +47,7 @@ export default async function DocsPage() {
       grouped[d.pillar].push(d);
     }
   } catch {
-    // Payload not ready — show empty state
+    // Strapi not ready — show empty state
   }
 
   return (

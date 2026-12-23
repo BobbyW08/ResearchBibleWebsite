@@ -1,4 +1,4 @@
-import { getPayloadClient } from "@/lib/payload-client";
+import { getStrapiClient } from "@/lib/strapi-client";
 import ProofWallHero, { type Testimonial } from "@/components/marketing/proof-wall-hero";
 
 const FALLBACK_TESTIMONIALS: Testimonial[] = [
@@ -31,8 +31,9 @@ const FALLBACK_TESTIMONIALS: Testimonial[] = [
 async function Hero() {
   let testimonials: Testimonial[] = FALLBACK_TESTIMONIALS;
   try {
-    const payload = await getPayloadClient();
-    const { docs } = await payload.find({ collection: "testimonials", limit: 20, depth: 0 });
+    const docs = await getStrapiClient().find("testimonials", {
+      pagination: { pageSize: 20 },
+    });
     if (docs.length > 0) {
       testimonials = docs.map((doc) => {
         const d = doc as unknown as { quote: string; attribution: string };
@@ -40,7 +41,7 @@ async function Hero() {
       });
     }
   } catch {
-    // Payload not ready yet — use fallback
+    // Strapi not ready yet — use fallback
   }
 
   return <ProofWallHero testimonials={testimonials} />;

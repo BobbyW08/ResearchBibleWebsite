@@ -4,7 +4,7 @@ import Footer from "@/components/marketing/footer";
 import { PageContainer } from "@/components/layout/page-container";
 import { Badge } from "@/components/ui/badge";
 import FaqAccordion, { type FaqItem } from "@/components/marketing/faq-accordion";
-import { getFaq } from "@/lib/payload-globals";
+import { getFaq } from "@/lib/strapi-globals";
 import { CAL_COM_INTRO_CALL_URL } from "@/lib/links";
 
 export const metadata: Metadata = {

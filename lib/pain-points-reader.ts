@@ -1,5 +1,6 @@
-import { getPayloadClient } from "@/lib/payload-client";
+import { getStrapiClient } from "@/lib/strapi-client";
 import { resolvePainPointIcon } from "@/lib/pain-point-icons";
+import type { StrapiBlocksNode } from "@/lib/migration/lexical-to-strapi-blocks";
 import type {
   AwarenessModule,
   ContentBlock,
@@ -7,29 +8,46 @@ import type {
   PainPointTopic,
 } from "@/lib/pain-points";
 
-// Convert Payload Lexical richText JSON to the ContentBlock[] shape expected
-// by the existing rendering components. Handles paragraphs and bullet lists;
-// everything else is emitted as a plain paragraph.
-function lexicalToContentBlocks(lexical: unknown): ContentBlock[] {
-  const root = (lexical as { root?: { children?: unknown[] } })?.root;
-  if (!root?.children) return [];
+// Convert Strapi Blocks-format rich text into the ContentBlock[] shape
+// expected by the existing rendering components (lib/pain-points.ts's
+// ContentBlock - {kind: "p"|"stat"|"list", html|items} - not
+// lib/parent-content/frontmatter.ts's differently-shaped type of the same
+// name). Replaces the old lexicalToContentBlocks, which had no callers left
+// once pain-points-reader.ts stopped reading Payload's Lexical JSON.
+//
+// Handles the "paragraph" and "list" node types Strapi's Blocks editor
+// produces for this content (the same two kinds
+// lib/migration/lexical-to-strapi-blocks.ts converts into from Payload's
+// Lexical JSON); any other node type degrades to a single paragraph made of
+// its concatenated text, the same fallback the old converter used for
+// unrecognized Lexical node types.
+export function strapiBlocksToContentBlocks(
+  blocks: StrapiBlocksNode[] | null | undefined,
+): ContentBlock[] {
+  if (!blocks || !Array.isArray(blocks)) return [];
 
-  const blocks: ContentBlock[] = [];
-  for (const node of root.children as { type?: string; children?: unknown[] }[]) {
+  const result: ContentBlock[] = [];
+  for (const node of blocks as (StrapiBlocksNode | { type?: string; children?: unknown[] })[]) {
     if (node.type === "list") {
-      const items = (node.children ?? []).map((li) => {
-        const listItem = li as { children?: { text?: string }[] };
-        return (listItem.children ?? []).map((t) => t.text ?? "").join("");
-      });
+      const listNode = node as Extract<StrapiBlocksNode, { type: "list" }>;
+      const items = (listNode.children ?? []).map((li) =>
+        (li.children ?? []).map((t) => t.text ?? "").join(""),
+      );
       const nonEmpty = items.filter((s) => s.length > 0);
-      if (nonEmpty.length > 0) blocks.push({ kind: "list", items: nonEmpty });
+      if (nonEmpty.length > 0) result.push({ kind: "list", items: nonEmpty });
+    } else if (node.type === "paragraph") {
+      const paragraphNode = node as Extract<StrapiBlocksNode, { type: "paragraph" }>;
+      const html = (paragraphNode.children ?? []).map((c) => c.text ?? "").join("");
+      if (html.length > 0) result.push({ kind: "p", html });
     } else {
+      // Fallback for any other Blocks node type: concatenate whatever text
+      // its children carry into a single paragraph.
       const children = (node.children ?? []) as { text?: string }[];
       const html = children.map((c) => c.text ?? "").join("");
-      if (html.length > 0) blocks.push({ kind: "p", html });
+      if (html.length > 0) result.push({ kind: "p", html });
     }
   }
-  return blocks;
+  return result;
 }
 
 function resolveIconSafe(name: unknown): ReturnType<typeof resolvePainPointIcon> {
@@ -49,7 +67,7 @@ function mapPainPoint(doc: any): PainPointTopic {
     intro: doc.intro ?? "",
     featured: doc.featured ?? false,
     exampleScenario: doc.exampleScenario || undefined,
-    whatHappening: lexicalToContentBlocks(doc.whatHappening),
+    whatHappening: strapiBlocksToContentBlocks(doc.whatHappening),
     backfires: (doc.backfires ?? []).map((b: { title: string; body: string }) => ({
       title: b.title ?? "",
       body: b.body ?? "",
@@ -84,7 +102,7 @@ function mapAwarenessModule(doc: any): AwarenessModule {
     intro: doc.intro ?? "",
     sections: (doc.sections ?? []).map((s: { heading: string; body: unknown }) => ({
       heading: s.heading ?? "",
-      body: lexicalToContentBlocks(s.body),
+      body: strapiBlocksToContentBlocks(s.body as StrapiBlocksNode[] | null | undefined),
     })),
     crisis: doc.crisis ?? false,
     related: (doc.related ?? []).map((r: { label: string; href: string }) => ({
@@ -96,12 +114,10 @@ function mapAwarenessModule(doc: any): AwarenessModule {
 
 export async function getAllPainPoints(): Promise<PainPointTopic[]> {
   try {
-    const payload = await getPayloadClient();
-    const { docs } = await payload.find({
-      collection: "pain-points",
-      where: { _status: { equals: "published" } },
-      limit: 100,
-      depth: 0,
+    const docs = await getStrapiClient().find("pain-points", {
+      status: "published",
+      pagination: { pageSize: 100 },
+      populate: "*",
     });
     return docs.map(mapPainPoint);
   } catch {
@@ -111,12 +127,10 @@ export async function getAllPainPoints(): Promise<PainPointTopic[]> {
 
 export async function getAllAwarenessModules(): Promise<AwarenessModule[]> {
   try {
-    const payload = await getPayloadClient();
-    const { docs } = await payload.find({
-      collection: "awareness-modules",
-      where: { _status: { equals: "published" } },
-      limit: 50,
-      depth: 0,
+    const docs = await getStrapiClient().find("awareness-modules", {
+      status: "published",
+      pagination: { pageSize: 50 },
+      populate: "*",
     });
     return docs.map(mapAwarenessModule);
   } catch {
@@ -139,25 +153,19 @@ export async function getFeaturedPainPoints(): Promise<PainPointTopic[]> {
 
 export async function getHelpEntry(slug: string): Promise<HelpEntry | undefined> {
   try {
-    const payload = await getPayloadClient();
-
-    const { docs: ppDocs } = await payload.find({
-      collection: "pain-points",
-      where: {
-        and: [{ slug: { equals: slug } }, { _status: { equals: "published" } }],
-      },
-      limit: 1,
-      depth: 0,
+    const ppDocs = await getStrapiClient().find("pain-points", {
+      status: "published",
+      filters: { slug: { $eq: slug } },
+      pagination: { pageSize: 1 },
+      populate: "*",
     });
     if (ppDocs.length > 0) return mapPainPoint(ppDocs[0]);
 
-    const { docs: modDocs } = await payload.find({
-      collection: "awareness-modules",
-      where: {
-        and: [{ slug: { equals: slug } }, { _status: { equals: "published" } }],
-      },
-      limit: 1,
-      depth: 0,
+    const modDocs = await getStrapiClient().find("awareness-modules", {
+      status: "published",
+      filters: { slug: { $eq: slug } },
+      pagination: { pageSize: 1 },
+      populate: "*",
     });
     if (modDocs.length > 0) return mapAwarenessModule(modDocs[0]);
 

@@ -5,7 +5,7 @@ import { Separator } from "@/components/ui/separator";
 import { InstagramIcon, LinkedinIcon, SubstackIcon } from "@/components/marketing/social-icons";
 import NewsletterDialog from "@/components/marketing/newsletter-dialog";
 import ComingSoonTrigger from "@/components/marketing/coming-soon-trigger";
-import { getFooter } from "@/lib/payload-globals";
+import { getFooter } from "@/lib/strapi-globals";
 
 const FALLBACK_TAGLINE = "Parenting support from someone who's been there.";
 const FALLBACK_CONTACT_EMAIL = "bobby@peerparentsupport.org";

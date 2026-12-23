@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getAllPainPoints, getAllAwarenessModules } from "@/lib/pain-points-reader";
-import { getPayloadClient } from "@/lib/payload-client";
+import { getStrapiClient } from "@/lib/strapi-client";
 
 export const metadata: Metadata = {
   title: "Page Registry",
@@ -22,14 +22,14 @@ const ONE_OFF_ROUTES = [
 ];
 
 async function getRegistrySections() {
-  const payload = await getPayloadClient().catch(() => null);
-  const testimonialDocs = payload
-    ? (
-        await payload
-          .find({ collection: "testimonials", limit: 100, depth: 0 })
-          .catch(() => ({ docs: [] }))
-      ).docs
-    : [];
+  let testimonialDocs: unknown[] = [];
+  try {
+    testimonialDocs = await getStrapiClient().find("testimonials", {
+      pagination: { pageSize: 100 },
+    });
+  } catch {
+    // Strapi not ready — fall back to an empty list
+  }
 
   const [painPoints, awarenessModules] = await Promise.all([
     getAllPainPoints(),

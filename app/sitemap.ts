@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import { getAllHelpEntries } from "@/lib/pain-points-reader";
-import { getPayloadClient } from "@/lib/payload-client";
+import { getStrapiClient } from "@/lib/strapi-client";
 
 const SITE_URL = "https://peerparentsupport.org";
 
@@ -17,19 +17,15 @@ const STATIC_ROUTES = [
 ];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const payload = await getPayloadClient().catch(() => null);
-  const deepDiveDocs = payload
-    ? (
-        await payload
-          .find({
-            collection: "deep-dives",
-            where: { _status: { equals: "published" } },
-            limit: 200,
-            depth: 0,
-          })
-          .catch(() => ({ docs: [] }))
-      ).docs
-    : [];
+  let deepDiveDocs: unknown[] = [];
+  try {
+    deepDiveDocs = await getStrapiClient().find("deep-dives", {
+      status: "published",
+      pagination: { pageSize: 200 },
+    });
+  } catch {
+    // Strapi not ready — fall back to an empty list
+  }
 
   const helpEntries = await getAllHelpEntries();
 
