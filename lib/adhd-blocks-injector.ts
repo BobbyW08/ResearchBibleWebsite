@@ -11,8 +11,8 @@ import type { StrapiBlocksNode } from "@/lib/migration/lexical-to-strapi-blocks"
 
 // A Strapi Blocks node synthesized in place of a "[COMPONENT: X]" marker
 // paragraph. Not part of StrapiBlocksNode itself (that type is deliberately
-// limited to the two real Strapi Blocks shapes the converter emits) - this
-// is a third, local shape recognized only by the custom `blocks` renderer
+// limited to the real Strapi Blocks shapes the converter emits) - this is a
+// separate, local shape recognized only by the custom `blocks` renderer
 // passed to <BlocksRenderer> on the two Deep Dive pages that use it.
 export type AdhdMarkerNode = {
   type: "adhd-component-marker";
@@ -29,7 +29,9 @@ const MARKER_RE = /^\[COMPONENT:\s*(\w+)\]$/;
 
 function paragraphText(node: StrapiBlocksNode): string | null {
   if (node.type !== "paragraph") return null;
-  return node.children.map((c) => c.text ?? "").join("").trim();
+  // A marker is plain text. A paragraph holding a link is real content.
+  if (node.children.some((c) => c.type !== "text")) return null;
+  return node.children.map((c) => (c.type === "text" ? c.text : "")).join("").trim();
 }
 
 /**
