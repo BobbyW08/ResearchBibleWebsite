@@ -23,16 +23,26 @@ export default async function HelpIndexPage() {
       <main className="flex-1">
         <div className="mx-auto max-w-6xl px-4 py-12 sm:px-8 lg:py-16">
           <div className="flex flex-col items-center gap-4 text-center">
-            <h1 className="font-heading text-3xl font-medium tracking-tight sm:text-4xl">
+            <p className="font-subtitle text-sm font-semibold uppercase tracking-widest text-primary">
+              Common Pain Points
+            </p>
+            <h1 className="font-title text-3xl font-bold tracking-tight sm:text-4xl">
               Where can you use support today?
             </h1>
-            <p className="max-w-xl text-base font-normal text-muted-foreground">
+            <p className="max-w-xl font-subtitle text-base leading-relaxed text-muted-foreground">
               Choose what&apos;s happening in your home right now. We&apos;ll
               take you straight to what&apos;s most useful.
             </p>
           </div>
 
-          <p className="mt-12 mb-4 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+          {/*
+            The Parent Situation Router plan inserts
+            <SituationRouterWidget variant="fallback" /> here, between the
+            intro above and the grid below (its own "Don't see it here?"
+            box). That insertion is owned by that plan, not this one.
+          */}
+
+          <p className="mt-12 mb-4 text-xs font-semibold uppercase tracking-wide text-primary">
             Common situations
           </p>
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3">
@@ -41,7 +51,7 @@ export default async function HelpIndexPage() {
             ))}
           </div>
 
-          <p className="mt-12 mb-4 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+          <p className="mt-12 mb-4 text-xs font-semibold uppercase tracking-wide text-primary">
             Big picture
           </p>
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
