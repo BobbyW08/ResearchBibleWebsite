@@ -123,19 +123,29 @@ function TopCenterCard({
   );
 }
 
-// CTA button — hard offset red shadow, sharp corners, that tucks flush into
-// the button on hover (a "pressed in" effect) rather than a color inversion.
+// CTA row — primary button keeps the hard offset red shadow / "pressed in"
+// hover effect; the second, wireframe-added ghost button is a plain
+// bordered link (no shadow) so the pair reads as primary + secondary, not
+// two competing primaries.
 function HeroCTA() {
   return (
-    <Link
-      href="https://cal.com/bobby-washburn/intro-call"
-      target="_blank"
-      rel="noopener noreferrer"
-      className="group inline-flex items-center gap-3 rounded-sm bg-brand-offwhite px-10 py-5 text-base font-semibold uppercase tracking-wide text-brand-black shadow-[6px_6px_0_0_var(--primary)] transition-all duration-200 hover:translate-x-[6px] hover:translate-y-[6px] hover:shadow-[0px_0px_0_0_var(--primary)]"
-    >
-      Tell Me What&apos;s Happening
-      <ArrowRight className="h-5 w-5 transition-transform duration-300 group-hover:translate-x-1" />
-    </Link>
+    <div className="flex flex-col items-center gap-4 sm:flex-row">
+      <Link
+        href="https://cal.com/bobby-washburn/intro-call"
+        target="_blank"
+        rel="noopener noreferrer"
+        className="group inline-flex items-center gap-3 rounded-sm bg-brand-offwhite px-10 py-5 text-base font-semibold uppercase tracking-wide text-brand-black shadow-[6px_6px_0_0_var(--primary)] transition-all duration-200 hover:translate-x-[6px] hover:translate-y-[6px] hover:shadow-[0px_0px_0_0_var(--primary)]"
+      >
+        Book a free 30-min call
+        <ArrowRight className="h-5 w-5 transition-transform duration-300 group-hover:translate-x-1" />
+      </Link>
+      <Link
+        href="/#start-here"
+        className="inline-flex items-center gap-2 rounded-sm border border-white/45 bg-transparent px-10 py-5 text-base font-semibold uppercase tracking-wide text-white transition-colors duration-200 hover:border-white/80"
+      >
+        Browse the free guides
+      </Link>
+    </div>
   );
 }
 
@@ -156,6 +166,16 @@ function HeroStatement({ nonInteractive = false }: { nonInteractive?: boolean })
 
   return (
     <>
+      <motion.p
+        initial={{ opacity: 0, y: 16 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true }}
+        transition={{ duration: 0.9, ease: "easeOut" }}
+        className={`font-subtitle text-sm font-bold uppercase tracking-[0.2em] text-primary ${textClass}`}
+      >
+        Peer Parent Support &middot; CPRS
+      </motion.p>
+
       <motion.h1
         initial={{ opacity: 0, y: 24 }}
         whileInView={{ opacity: 1, y: 0 }}
@@ -163,9 +183,11 @@ function HeroStatement({ nonInteractive = false }: { nonInteractive?: boolean })
         transition={{ duration: 0.9, ease: "easeOut" }}
         className={`text-center font-title text-4xl font-extrabold leading-tight tracking-tight text-brand-offwhite sm:text-5xl md:text-6xl lg:whitespace-nowrap lg:text-6xl xl:text-7xl ${textClass}`}
       >
-        Parenting is <span className="text-primary">hard</span> for everyone.
+        We build
         <br />
-        We shouldn&apos;t do it alone.
+        <span className="text-primary">your path</span>
+        <br />
+        together.
       </motion.h1>
 
       <motion.p
@@ -175,9 +197,9 @@ function HeroStatement({ nonInteractive = false }: { nonInteractive?: boolean })
         transition={{ duration: 0.9, delay: 0.1, ease: "easeOut" }}
         className={`max-w-2xl text-center text-lg font-normal leading-relaxed text-brand-offwhite/85 md:text-xl ${textClass}`}
       >
-        You&apos;ve got more parenting advice than you know what to do with.
-        You don&apos;t need more information. You need someone to help you
-        use it.
+        Parenting is hard for everyone. You don&apos;t have to white-knuckle
+        it alone - a Certified Peer Recovery Specialist who&apos;s lived it,
+        not a clinician reading from a textbook.
       </motion.p>
 
       <motion.p
@@ -185,10 +207,10 @@ function HeroStatement({ nonInteractive = false }: { nonInteractive?: boolean })
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true }}
         transition={{ duration: 0.9, delay: 0.2, ease: "easeOut" }}
-        className={`max-w-xl text-center font-quote text-xl leading-snug text-brand-offwhite/70 md:text-2xl ${textClass}`}
+        className={`max-w-xl text-center font-subtitle text-sm font-medium uppercase tracking-wide text-brand-offwhite/70 md:text-base ${textClass}`}
       >
-        Father. Husband. Army veteran. Lived experience on every side of the
-        system.
+        CPRS Certified &middot; US Army Veteran &middot; Private pay - serves
+        parents nationwide
       </motion.p>
     </>
   );
