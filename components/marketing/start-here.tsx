@@ -40,10 +40,17 @@ async function StartHere() {
       <div className="mx-auto max-w-[110rem] px-4 py-16 sm:px-8 lg:py-24">
         <FadeInView className="mx-auto flex max-w-lg flex-col items-center justify-center gap-4 text-center md:max-w-none">
           <p className="font-subtitle text-sm font-semibold uppercase tracking-widest text-primary">Start Here</p>
-          <h2 className="font-heading text-3xl font-medium tracking-tight md:whitespace-nowrap md:text-4xl">
+          <h2 className="font-title text-3xl font-bold tracking-tight md:whitespace-nowrap md:text-4xl">
             Where can you use support today?
           </h2>
         </FadeInView>
+
+        {/*
+          The Parent Situation Router plan (docs/superpowers/plans/2026-12-23-parent-situation-router-plan.md,
+          Task 6) inserts <SituationRouterWidget variant="primary" /> as a new lead
+          element at the top of this section, ahead of/alongside Row 1 below.
+          That insertion is owned by that plan, not this one - do not add it here.
+        */}
 
         {/* Row 1 — left third Tech Safety Tool, right two-thirds Common Pain Points list. */}
         <div className="mt-12 grid grid-cols-1 gap-6 lg:grid-cols-3">
@@ -73,22 +80,22 @@ async function StartHere() {
           </Link>
 
           <div className="flex h-[34rem] flex-col overflow-hidden rounded-lg border border-border bg-card lg:col-span-2">
-            <div className="flex shrink-0 items-center justify-between gap-3 bg-primary px-6 py-4">
+            <div className="flex shrink-0 items-center justify-between gap-3 px-6 py-5">
               <div>
-                <h3 className="font-heading text-lg font-medium text-brand-offwhite">Common Pain Points</h3>
-                <p className="mt-1 text-sm font-normal text-brand-offwhite/85">
+                <h3 className="font-title text-lg font-bold text-foreground">Common Pain Points</h3>
+                <p className="mt-1 text-sm font-normal text-muted-foreground">
                   Find what&apos;s going on at your house.
                 </p>
               </div>
               <Link
                 href="/common-pain-points"
-                className="group hidden shrink-0 items-center gap-1 text-sm font-medium text-brand-offwhite/90 transition hover:text-brand-offwhite sm:inline-flex"
+                className="group hidden shrink-0 items-center gap-1 text-sm font-medium text-primary transition hover:gap-2 sm:inline-flex"
               >
                 See all 10
                 <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
               </Link>
             </div>
-            <div className="flex-1 overflow-y-auto p-4">
+            <div className="flex-1 overflow-y-auto border-t border-border p-4">
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 {featuredPainPoints.map((topic) => (
                   <PainPointCard key={topic.slug} entry={topic} />
