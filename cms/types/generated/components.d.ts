@@ -1,5 +1,16 @@
 import type { Schema, Struct } from '@strapi/strapi';
 
+export interface AboutParagraph extends Struct.ComponentSchema {
+  collectionName: 'components_about_paragraphs';
+  info: {
+    displayName: 'Paragraph';
+    icon: 'align-left';
+  };
+  attributes: {
+    paragraph: Schema.Attribute.Text & Schema.Attribute.Required;
+  };
+}
+
 export interface AwarenessModuleSection extends Struct.ComponentSchema {
   collectionName: 'components_awareness_module_sections';
   info: {
@@ -9,6 +20,21 @@ export interface AwarenessModuleSection extends Struct.ComponentSchema {
   attributes: {
     body: Schema.Attribute.Blocks;
     heading: Schema.Attribute.String & Schema.Attribute.Required;
+  };
+}
+
+export interface FaqItem extends Struct.ComponentSchema {
+  collectionName: 'components_faq_items';
+  info: {
+    displayName: 'Item';
+    icon: 'question';
+  };
+  attributes: {
+    answer: Schema.Attribute.Text & Schema.Attribute.Required;
+    category: Schema.Attribute.Enumeration<
+      ['what-this-is', 'cost-scheduling', 'safety-boundaries', 'organizations']
+    >;
+    question: Schema.Attribute.String & Schema.Attribute.Required;
   };
 }
 
@@ -63,7 +89,9 @@ export interface SharedRelatedLink extends Struct.ComponentSchema {
 declare module '@strapi/strapi' {
   export namespace Public {
     export interface ComponentSchemas {
+      'about.paragraph': AboutParagraph;
       'awareness-module.section': AwarenessModuleSection;
+      'faq.item': FaqItem;
       'pain-point.backfire': PainPointBackfire;
       'pain-point.try': PainPointTry;
       'shared.deep-dive': SharedDeepDive;

@@ -1,0 +1,20 @@
+{
+  "kind": "singleType",
+  "collectionName": "faq",
+  "info": {
+    "singularName": "faq",
+    "pluralName": "faqs",
+    "displayName": "FAQ"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "items": {
+      "type": "component",
+      "repeatable": true,
+      "component": "faq.item"
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "collectionName": "components_about_paragraphs",
+  "info": {
+    "displayName": "Paragraph",
+    "icon": "align-left"
+  },
+  "attributes": {
+    "paragraph": {
+      "type": "text",
+      "required": true
+    }
+  }
+}

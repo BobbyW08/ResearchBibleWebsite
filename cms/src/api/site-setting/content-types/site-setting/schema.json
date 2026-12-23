@@ -1,0 +1,21 @@
+{
+  "kind": "singleType",
+  "collectionName": "site_setting",
+  "info": {
+    "singularName": "site-setting",
+    "pluralName": "site-settings",
+    "displayName": "Site Setting"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "substackSubdomain": {
+      "type": "string"
+    },
+    "calComUrl": {
+      "type": "string"
+    }
+  }
+}

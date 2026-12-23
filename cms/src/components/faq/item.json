@@ -1,0 +1,26 @@
+{
+  "collectionName": "components_faq_items",
+  "info": {
+    "displayName": "Item",
+    "icon": "question"
+  },
+  "attributes": {
+    "question": {
+      "type": "string",
+      "required": true
+    },
+    "answer": {
+      "type": "text",
+      "required": true
+    },
+    "category": {
+      "type": "enumeration",
+      "enum": [
+        "what-this-is",
+        "cost-scheduling",
+        "safety-boundaries",
+        "organizations"
+      ]
+    }
+  }
+}

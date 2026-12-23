@@ -1,0 +1,46 @@
+{
+  "kind": "singleType",
+  "collectionName": "about",
+  "info": {
+    "singularName": "about",
+    "pluralName": "abouts",
+    "displayName": "About"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "heroSubhead": {
+      "type": "string"
+    },
+    "credentialBadge": {
+      "type": "string"
+    },
+    "photo": {
+      "type": "media",
+      "multiple": false,
+      "allowedTypes": ["images"]
+    },
+    "shortAboutParagraphs": {
+      "type": "component",
+      "repeatable": true,
+      "component": "about.paragraph"
+    },
+    "cprsId": {
+      "type": "string"
+    },
+    "currentRole": {
+      "type": "string"
+    },
+    "training": {
+      "type": "string"
+    },
+    "prior": {
+      "type": "string"
+    },
+    "also": {
+      "type": "string"
+    }
+  }
+}
