@@ -16,6 +16,8 @@ const eslintConfig = defineConfig([
     ".source/**",
     // Retired/unused files, excluded from the app — see CLAUDE.md's File Map.
     "graveyard/**",
+    // Strapi is a separate app with its own package.json and dependencies.
+    "cms/**",
   ]),
 ]);
 
