@@ -357,6 +357,34 @@ export function isGlobalAlreadyMigrated(existingSingleTypeData: unknown): boolea
 }
 
 // ════════════════════════════════════════════════════════════════════════════
+// Per-item outcome tracking, so one bad row (or one bad Media file) can't
+// abort the rest of a real migration run. Each section of main() below
+// processes its items in its own try/catch loop and records an Outcome per
+// item; failures are logged and skipped, never thrown past the loop. This
+// summarizer is a pure function and is covered by
+// scripts/migrate-payload-to-strapi.test.ts; the try/catch wiring around it
+// inside main() is not independently unit-testable without a live run (same
+// caveat as the rest of main()).
+// ════════════════════════════════════════════════════════════════════════════
+
+export interface Outcome {
+  label: string;
+  status: "created" | "skipped" | "failed";
+  error?: string;
+}
+
+export function summarizeOutcomes(sectionName: string, outcomes: Outcome[]): string {
+  const created = outcomes.filter((o) => o.status === "created").length;
+  const skipped = outcomes.filter((o) => o.status === "skipped").length;
+  const failed = outcomes.filter((o) => o.status === "failed");
+  let summary = `${sectionName}: ${created} created, ${skipped} already migrated, ${failed.length} failed`;
+  if (failed.length > 0) {
+    summary += `\n  Failed: ${failed.map((o) => `${o.label} (${o.error})`).join(", ")}`;
+  }
+  return summary;
+}
+
+// ════════════════════════════════════════════════════════════════════════════
 // main() - real SQL reads + real HTTP calls. Not exercised by the test suite.
 // ════════════════════════════════════════════════════════════════════════════
 
@@ -445,37 +473,45 @@ async function main(): Promise<void> {
     return rows as T[];
   }
 
+  const allSectionSummaries: string[] = [];
+
   // ── PainPoints ───────────────────────────────────────────────────────────
   {
     const { rows } = await db.execute(
       sql`SELECT * FROM payload_cms.pain_points WHERE _status = 'published'`,
     );
     const existing = await fetchExistingList("pain-points");
-    let created = 0;
-    let skipped = 0;
+    const outcomes: Outcome[] = [];
     for (const raw of rows as (PainPointRow & { id: number })[]) {
-      if (isAlreadyMigrated(existing, raw.slug)) {
-        skipped++;
-        continue;
+      try {
+        if (isAlreadyMigrated(existing, raw.slug)) {
+          outcomes.push({ label: raw.slug, status: "skipped" });
+          continue;
+        }
+        const composite: PainPointRow = {
+          ...raw,
+          backfires: await selectChildren("pain_points_backfires", raw.id),
+          tries: await selectChildren("pain_points_tries", raw.id),
+          related: await selectChildren("pain_points_related", raw.id),
+        };
+        const mapped = mapPainPointRow(composite);
+        if (dryRun) {
+          console.log(`[dry-run] would create pain-point "${mapped.slug}"`, mapped);
+        } else {
+          await strapiFetch("/api/pain-points", {
+            method: "POST",
+            body: JSON.stringify({ data: mapped }),
+          });
+        }
+        outcomes.push({ label: raw.slug, status: "created" });
+      } catch (err) {
+        console.error(`PainPoints: row "${raw.slug}" failed, continuing with the rest`, err);
+        outcomes.push({ label: raw.slug, status: "failed", error: String(err) });
       }
-      const composite: PainPointRow = {
-        ...raw,
-        backfires: await selectChildren("pain_points_backfires", raw.id),
-        tries: await selectChildren("pain_points_tries", raw.id),
-        related: await selectChildren("pain_points_related", raw.id),
-      };
-      const mapped = mapPainPointRow(composite);
-      if (dryRun) {
-        console.log(`[dry-run] would create pain-point "${mapped.slug}"`, mapped);
-      } else {
-        await strapiFetch("/api/pain-points", {
-          method: "POST",
-          body: JSON.stringify({ data: mapped }),
-        });
-      }
-      created++;
     }
-    console.log(`PainPoints: ${created} to create, ${skipped} already migrated`);
+    const summary = summarizeOutcomes("PainPoints", outcomes);
+    console.log(summary);
+    allSectionSummaries.push(summary);
   }
 
   // ── AwarenessModules ─────────────────────────────────────────────────────
@@ -484,30 +520,36 @@ async function main(): Promise<void> {
       sql`SELECT * FROM payload_cms.awareness_modules WHERE _status = 'published'`,
     );
     const existing = await fetchExistingList("awareness-modules");
-    let created = 0;
-    let skipped = 0;
+    const outcomes: Outcome[] = [];
     for (const raw of rows as (AwarenessModuleRow & { id: number })[]) {
-      if (isAlreadyMigrated(existing, raw.slug)) {
-        skipped++;
-        continue;
+      try {
+        if (isAlreadyMigrated(existing, raw.slug)) {
+          outcomes.push({ label: raw.slug, status: "skipped" });
+          continue;
+        }
+        const composite: AwarenessModuleRow = {
+          ...raw,
+          sections: await selectChildren("awareness_modules_sections", raw.id),
+          related: await selectChildren("awareness_modules_related", raw.id),
+        };
+        const mapped = mapAwarenessModuleRow(composite);
+        if (dryRun) {
+          console.log(`[dry-run] would create awareness-module "${mapped.slug}"`, mapped);
+        } else {
+          await strapiFetch("/api/awareness-modules", {
+            method: "POST",
+            body: JSON.stringify({ data: mapped }),
+          });
+        }
+        outcomes.push({ label: raw.slug, status: "created" });
+      } catch (err) {
+        console.error(`AwarenessModules: row "${raw.slug}" failed, continuing with the rest`, err);
+        outcomes.push({ label: raw.slug, status: "failed", error: String(err) });
       }
-      const composite: AwarenessModuleRow = {
-        ...raw,
-        sections: await selectChildren("awareness_modules_sections", raw.id),
-        related: await selectChildren("awareness_modules_related", raw.id),
-      };
-      const mapped = mapAwarenessModuleRow(composite);
-      if (dryRun) {
-        console.log(`[dry-run] would create awareness-module "${mapped.slug}"`, mapped);
-      } else {
-        await strapiFetch("/api/awareness-modules", {
-          method: "POST",
-          body: JSON.stringify({ data: mapped }),
-        });
-      }
-      created++;
     }
-    console.log(`AwarenessModules: ${created} to create, ${skipped} already migrated`);
+    const summary = summarizeOutcomes("AwarenessModules", outcomes);
+    console.log(summary);
+    allSectionSummaries.push(summary);
   }
 
   // ── DeepDives ────────────────────────────────────────────────────────────
@@ -516,25 +558,31 @@ async function main(): Promise<void> {
       sql`SELECT * FROM payload_cms.deep_dives WHERE _status = 'published'`,
     );
     const existing = await fetchExistingList("deep-dives");
-    let created = 0;
-    let skipped = 0;
+    const outcomes: Outcome[] = [];
     for (const raw of rows as DeepDiveRow[]) {
-      if (isAlreadyMigrated(existing, raw.slug)) {
-        skipped++;
-        continue;
+      try {
+        if (isAlreadyMigrated(existing, raw.slug)) {
+          outcomes.push({ label: raw.slug, status: "skipped" });
+          continue;
+        }
+        const mapped = mapDeepDiveRow(raw);
+        if (dryRun) {
+          console.log(`[dry-run] would create deep-dive "${mapped.slug}"`, mapped);
+        } else {
+          await strapiFetch("/api/deep-dives", {
+            method: "POST",
+            body: JSON.stringify({ data: mapped }),
+          });
+        }
+        outcomes.push({ label: raw.slug, status: "created" });
+      } catch (err) {
+        console.error(`DeepDives: row "${raw.slug}" failed, continuing with the rest`, err);
+        outcomes.push({ label: raw.slug, status: "failed", error: String(err) });
       }
-      const mapped = mapDeepDiveRow(raw);
-      if (dryRun) {
-        console.log(`[dry-run] would create deep-dive "${mapped.slug}"`, mapped);
-      } else {
-        await strapiFetch("/api/deep-dives", {
-          method: "POST",
-          body: JSON.stringify({ data: mapped }),
-        });
-      }
-      created++;
     }
-    console.log(`DeepDives: ${created} to create, ${skipped} already migrated`);
+    const summary = summarizeOutcomes("DeepDives", outcomes);
+    console.log(summary);
+    allSectionSummaries.push(summary);
   }
 
   // ── Testimonials ─────────────────────────────────────────────────────────
@@ -547,146 +595,198 @@ async function main(): Promise<void> {
           )
         ).data
       : [];
-    let created = 0;
-    let skipped = 0;
+    const outcomes: Outcome[] = [];
     for (const raw of rows as TestimonialRow[]) {
-      if (isTestimonialAlreadyMigrated(existing, raw.attribution, raw.quote)) {
-        skipped++;
-        continue;
+      const label = raw.attribution || "(no attribution)";
+      try {
+        if (isTestimonialAlreadyMigrated(existing, raw.attribution, raw.quote)) {
+          outcomes.push({ label, status: "skipped" });
+          continue;
+        }
+        const mapped = mapTestimonialRow(raw);
+        if (dryRun) {
+          console.log(`[dry-run] would create testimonial for "${mapped.attribution}"`, mapped);
+        } else {
+          await strapiFetch("/api/testimonials", {
+            method: "POST",
+            body: JSON.stringify({ data: mapped }),
+          });
+        }
+        outcomes.push({ label, status: "created" });
+      } catch (err) {
+        console.error(`Testimonials: row "${label}" failed, continuing with the rest`, err);
+        outcomes.push({ label, status: "failed", error: String(err) });
       }
-      const mapped = mapTestimonialRow(raw);
-      if (dryRun) {
-        console.log(`[dry-run] would create testimonial for "${mapped.attribution}"`, mapped);
-      } else {
-        await strapiFetch("/api/testimonials", {
-          method: "POST",
-          body: JSON.stringify({ data: mapped }),
-        });
-      }
-      created++;
     }
-    console.log(`Testimonials: ${created} to create, ${skipped} already migrated`);
+    const summary = summarizeOutcomes("Testimonials", outcomes);
+    console.log(summary);
+    allSectionSummaries.push(summary);
   }
 
   // ── Media (re-uploaded via Strapi's Upload API; old id -> new id map kept
-  // for About.photo relinking below) ──────────────────────────────────────
+  // for About.photo relinking below). A Media item failing (e.g. the file is
+  // missing from both media/ on disk and PAYLOAD_MEDIA_BASE_URL - a real
+  // possibility given media/ is wiped on every Vercel redeploy, per
+  // docs/operations/storage.md) must not prevent the unrelated Globals
+  // below from running, so each item gets its own try/catch too. ─────────
   const mediaIdMap: Record<number, number> = {};
   {
     const { rows } = await db.execute(sql`SELECT * FROM payload_cms.media`);
     const existingFiles = haveStrapiCreds
       ? await strapiFetch<{ id: number; name: string }[]>("/api/upload/files?pagination[pageSize]=500")
       : [];
-    let uploaded = 0;
-    let skipped = 0;
+    const outcomes: Outcome[] = [];
     for (const raw of rows as MediaRow[]) {
-      const match = existingFiles.find((f) => f.name === raw.filename);
-      if (match) {
-        mediaIdMap[raw.id] = match.id;
-        skipped++;
-        continue;
+      try {
+        const match = existingFiles.find((f) => f.name === raw.filename);
+        if (match) {
+          mediaIdMap[raw.id] = match.id;
+          outcomes.push({ label: raw.filename, status: "skipped" });
+          continue;
+        }
+        if (dryRun) {
+          console.log(`[dry-run] would upload media "${raw.filename}" (old id ${raw.id})`);
+          outcomes.push({ label: raw.filename, status: "created" });
+          continue;
+        }
+        const bytes = await downloadMediaBytes(raw, { fs, path, mediaBaseUrl });
+        const form = new FormData();
+        form.append(
+          "files",
+          new Blob([new Uint8Array(bytes)], { type: raw.mime_type ?? "application/octet-stream" }),
+          raw.filename,
+        );
+        form.append("fileInfo", JSON.stringify({ name: raw.filename, alternativeText: raw.alt }));
+        const uploadRes = await fetch(`${strapiUrl}/api/upload`, {
+          method: "POST",
+          headers: { Authorization: `Bearer ${strapiToken}` },
+          body: form,
+        });
+        if (!uploadRes.ok) {
+          const text = await uploadRes.text().catch(() => "");
+          throw new Error(`Media upload failed for "${raw.filename}": ${uploadRes.status} ${text}`);
+        }
+        const [uploadedFile] = (await uploadRes.json()) as { id: number }[];
+        mediaIdMap[raw.id] = uploadedFile.id;
+        outcomes.push({ label: raw.filename, status: "created" });
+      } catch (err) {
+        console.error(
+          `Media: "${raw.filename}" (old id ${raw.id}) failed, continuing with the rest. ` +
+            "Note: this file will NOT be relinked (e.g. About.photo) until it's successfully migrated on a later run.",
+          err,
+        );
+        outcomes.push({ label: raw.filename, status: "failed", error: String(err) });
       }
-      if (dryRun) {
-        console.log(`[dry-run] would upload media "${raw.filename}" (old id ${raw.id})`);
-        uploaded++;
-        continue;
-      }
-      const bytes = await downloadMediaBytes(raw, { fs, path, mediaBaseUrl });
-      const form = new FormData();
-      form.append(
-        "files",
-        new Blob([new Uint8Array(bytes)], { type: raw.mime_type ?? "application/octet-stream" }),
-        raw.filename,
-      );
-      form.append("fileInfo", JSON.stringify({ name: raw.filename, alternativeText: raw.alt }));
-      const uploadRes = await fetch(`${strapiUrl}/api/upload`, {
-        method: "POST",
-        headers: { Authorization: `Bearer ${strapiToken}` },
-        body: form,
-      });
-      if (!uploadRes.ok) {
-        const text = await uploadRes.text().catch(() => "");
-        throw new Error(`Media upload failed for "${raw.filename}": ${uploadRes.status} ${text}`);
-      }
-      const [uploadedFile] = (await uploadRes.json()) as { id: number }[];
-      mediaIdMap[raw.id] = uploadedFile.id;
-      uploaded++;
     }
-    console.log(`Media: ${uploaded} to upload, ${skipped} already migrated`);
+    const summary = summarizeOutcomes("Media", outcomes);
+    console.log(summary);
+    allSectionSummaries.push(summary);
   }
 
   // ── Globals ──────────────────────────────────────────────────────────────
+  // Each global is independent of the others (and of every collection/Media
+  // failure above) - one failing must not stop the rest from being attempted.
 
   async function migrateGlobal<Row, Attrs>(opts: {
     name: string;
     singularApiId: string;
     fetchRow: () => Promise<Row>;
     map: (row: Row) => Attrs;
-  }): Promise<void> {
-    const existing = await fetchExistingSingle<Attrs>(opts.singularApiId);
-    if (isGlobalAlreadyMigrated(existing)) {
-      console.log(`${opts.name}: already migrated, skipping`);
-      return;
+  }): Promise<Outcome> {
+    try {
+      const existing = await fetchExistingSingle<Attrs>(opts.singularApiId);
+      if (isGlobalAlreadyMigrated(existing)) {
+        console.log(`${opts.name}: already migrated, skipping`);
+        return { label: opts.name, status: "skipped" };
+      }
+      const row = await opts.fetchRow();
+      const mapped = opts.map(row);
+      if (dryRun) {
+        console.log(`[dry-run] would create ${opts.name}`, mapped);
+        return { label: opts.name, status: "created" };
+      }
+      await strapiFetch(`/api/${opts.singularApiId}`, {
+        method: "PUT",
+        body: JSON.stringify({ data: mapped }),
+      });
+      console.log(`${opts.name}: created`);
+      return { label: opts.name, status: "created" };
+    } catch (err) {
+      console.error(`${opts.name}: failed, continuing with the rest`, err);
+      return { label: opts.name, status: "failed", error: String(err) };
     }
-    const row = await opts.fetchRow();
-    const mapped = opts.map(row);
-    if (dryRun) {
-      console.log(`[dry-run] would create ${opts.name}`, mapped);
-      return;
-    }
-    await strapiFetch(`/api/${opts.singularApiId}`, {
-      method: "PUT",
-      body: JSON.stringify({ data: mapped }),
-    });
-    console.log(`${opts.name}: created`);
   }
 
-  await migrateGlobal<FaqRow, StrapiFaq>({
-    name: "FAQ",
-    singularApiId: "faq",
-    map: mapFaqRow,
-    fetchRow: async () => {
-      const { rows } = await db.execute(sql`SELECT * FROM payload_cms.faq LIMIT 1`);
-      const faqRow = rows[0] as { id: number } | undefined;
-      const items = faqRow ? await selectChildren<FaqRow["items"][number]>("faq_items", faqRow.id) : [];
-      return { items };
-    },
-  });
+  const globalOutcomes: Outcome[] = [];
 
-  await migrateGlobal<FooterRow, StrapiFooter>({
-    name: "Footer",
-    singularApiId: "footer",
-    map: mapFooterRow,
-    fetchRow: async () => {
-      const { rows } = await db.execute(sql`SELECT * FROM payload_cms.footer LIMIT 1`);
-      return rows[0] as FooterRow;
-    },
-  });
+  globalOutcomes.push(
+    await migrateGlobal<FaqRow, StrapiFaq>({
+      name: "FAQ",
+      singularApiId: "faq",
+      map: mapFaqRow,
+      fetchRow: async () => {
+        const { rows } = await db.execute(sql`SELECT * FROM payload_cms.faq LIMIT 1`);
+        const faqRow = rows[0] as { id: number } | undefined;
+        const items = faqRow ? await selectChildren<FaqRow["items"][number]>("faq_items", faqRow.id) : [];
+        return { items };
+      },
+    }),
+  );
 
-  await migrateGlobal<SiteSettingRow, StrapiSiteSetting>({
-    name: "SiteSettings",
-    singularApiId: "site-setting",
-    map: mapSiteSettingRow,
-    fetchRow: async () => {
-      const { rows } = await db.execute(sql`SELECT * FROM payload_cms.site_settings LIMIT 1`);
-      return rows[0] as SiteSettingRow;
-    },
-  });
+  globalOutcomes.push(
+    await migrateGlobal<FooterRow, StrapiFooter>({
+      name: "Footer",
+      singularApiId: "footer",
+      map: mapFooterRow,
+      fetchRow: async () => {
+        const { rows } = await db.execute(sql`SELECT * FROM payload_cms.footer LIMIT 1`);
+        return rows[0] as FooterRow;
+      },
+    }),
+  );
 
-  await migrateGlobal<AboutRow, StrapiAbout>({
-    name: "About",
-    singularApiId: "about",
-    map: (row) => mapAboutRow(row, mediaIdMap),
-    fetchRow: async () => {
-      const { rows } = await db.execute(sql`SELECT * FROM payload_cms.about LIMIT 1`);
-      const aboutRow = rows[0] as (AboutRow & { id: number }) | undefined;
-      const shortAboutParagraphs = aboutRow
-        ? await selectChildren<{ paragraph: string }>("about_short_about_paragraphs", aboutRow.id)
-        : [];
-      return { ...(aboutRow as AboutRow), short_about_paragraphs: shortAboutParagraphs };
-    },
-  });
+  globalOutcomes.push(
+    await migrateGlobal<SiteSettingRow, StrapiSiteSetting>({
+      name: "SiteSettings",
+      singularApiId: "site-setting",
+      map: mapSiteSettingRow,
+      fetchRow: async () => {
+        const { rows } = await db.execute(sql`SELECT * FROM payload_cms.site_settings LIMIT 1`);
+        return rows[0] as SiteSettingRow;
+      },
+    }),
+  );
 
-  console.log(dryRun ? "Dry run complete - no writes were made." : "Migration complete.");
+  globalOutcomes.push(
+    await migrateGlobal<AboutRow, StrapiAbout>({
+      name: "About",
+      singularApiId: "about",
+      map: (row) => mapAboutRow(row, mediaIdMap),
+      fetchRow: async () => {
+        const { rows } = await db.execute(sql`SELECT * FROM payload_cms.about LIMIT 1`);
+        const aboutRow = rows[0] as (AboutRow & { id: number }) | undefined;
+        const shortAboutParagraphs = aboutRow
+          ? await selectChildren<{ paragraph: string }>("about_short_about_paragraphs", aboutRow.id)
+          : [];
+        return { ...(aboutRow as AboutRow), short_about_paragraphs: shortAboutParagraphs };
+      },
+    }),
+  );
+
+  const globalsSummary = summarizeOutcomes("Globals", globalOutcomes);
+  console.log(globalsSummary);
+  allSectionSummaries.push(globalsSummary);
+
+  console.log("\n── Migration summary ─────────────────────────────────────");
+  for (const summary of allSectionSummaries) console.log(summary);
+  const anyFailures = allSectionSummaries.some((s) => !/, 0 failed$/.test(s.split("\n")[0] ?? ""));
+  console.log(
+    dryRun
+      ? "Dry run complete - no writes were made."
+      : anyFailures
+        ? "Migration complete, with some failures above - re-run the script to retry them (already-migrated items are skipped)."
+        : "Migration complete, no failures.",
+  );
 }
 
 /**

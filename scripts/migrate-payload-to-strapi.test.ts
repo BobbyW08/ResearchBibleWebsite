@@ -13,6 +13,7 @@ import {
   testimonialDedupeKey,
   isTestimonialAlreadyMigrated,
   isGlobalAlreadyMigrated,
+  summarizeOutcomes,
 } from "./migrate-payload-to-strapi.ts";
 import { lexicalToStrapiBlocks } from "../lib/migration/lexical-to-strapi-blocks.ts";
 
@@ -374,3 +375,31 @@ test("isGlobalAlreadyMigrated returns false for null/undefined single-type data"
   assert.equal(isGlobalAlreadyMigrated(null), false);
   assert.equal(isGlobalAlreadyMigrated(undefined), false);
 });
+
+// ── Outcome summarizing (used by main()'s per-item try/catch loops) ────────
+
+test("summarizeOutcomes counts created/skipped/failed and lists failures", () => {
+  const outcomes = [
+    { label: "meltdowns", status: "created" as const },
+    { label: "screens", status: "skipped" as const },
+    { label: "bedtime", status: "failed" as const, error: "validation error" },
+  ];
+  const summary = summarizeOutcomes("PainPoints", outcomes);
+  assert.match(summary, /^PainPoints: 1 created, 1 already migrated, 1 failed/);
+  assert.match(summary, /bedtime \(validation error\)/);
+});
+
+test("summarizeOutcomes reports zero failed with no failure line when everything succeeds", () => {
+  const outcomes = [
+    { label: "meltdowns", status: "created" as const },
+    { label: "screens", status: "skipped" as const },
+  ];
+  const summary = summarizeOutcomes("PainPoints", outcomes);
+  assert.equal(summary, "PainPoints: 1 created, 1 already migrated, 0 failed");
+});
+
+test("summarizeOutcomes handles an empty outcome list", () => {
+  const summary = summarizeOutcomes("Media", []);
+  assert.equal(summary, "Media: 0 created, 0 already migrated, 0 failed");
+});
+
