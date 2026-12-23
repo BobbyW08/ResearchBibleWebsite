@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { RichText } from "@payloadcms/richtext-lexical/react";
+import { BlocksRenderer } from "@strapi/blocks-react-renderer";
 import Header from "@/components/marketing/header";
 import Footer from "@/components/marketing/footer";
 import { PageContainer } from "@/components/layout/page-container";
@@ -19,6 +19,12 @@ export const metadata: Metadata = {
     "A research-backed deep dive into ADHD — how it works, what the evidence says, and practical strategies for parents.",
   alternates: { canonical: "/docs/adhd" },
 };
+
+// Renders the "adhd-component-marker" blocks that injectAdhComponents() swaps
+// in for "[COMPONENT: X]" marker paragraphs. Not part of @strapi/blocks-react-renderer's
+// known RootNode union, so this is wired in via its `blocks` prop (keyed by
+// a custom block type) rather than the Node["type"]-typed overrides it ships with.
+type AdhdMarkerBlockProps = { injectionIndex?: number };
 
 export default async function AdhhdPage() {
   let rawBody: unknown = null;
@@ -43,6 +49,15 @@ export default async function AdhhdPage() {
 
   const { data: processedBody, injections } = injectAdhComponents(rawBody);
   const hasFullAccess = await checkFullAccessAndMarkRead("adhd");
+
+  const blocksOverride = {
+    "adhd-component-marker": ({ injectionIndex }: AdhdMarkerBlockProps) => {
+      const injection = injectionIndex !== undefined ? injections[injectionIndex] : undefined;
+      if (!injection) return null;
+      const Component = injection.Component;
+      return <Component key={injection.key} />;
+    },
+  };
 
   return (
     <div className="flex flex-1 flex-col">
@@ -72,19 +87,10 @@ export default async function AdhhdPage() {
                   isOpenTeaser={OPEN_TEASER_DEEP_DIVE_SLUGS.includes("adhd")}
                   hasFullAccess={hasFullAccess}
                 >
-                  {processedBody ? (
-                    <RichText
-                      data={processedBody as Parameters<typeof RichText>[0]["data"]}
-                      converters={{
-                        "adhd-component-marker": ({ node }: { node: { markerKey?: string; injectionIndex?: number } }) => {
-                          const injection = node.injectionIndex !== undefined
-                            ? injections[node.injectionIndex]
-                            : undefined;
-                          if (!injection) return null;
-                          const Component = injection.Component;
-                          return <Component key={injection.key} />;
-                        },
-                      }}
+                  {processedBody.length > 0 ? (
+                    <BlocksRenderer
+                      content={processedBody as unknown as Parameters<typeof BlocksRenderer>[0]["content"]}
+                      blocks={blocksOverride as unknown as Parameters<typeof BlocksRenderer>[0]["blocks"]}
                     />
                   ) : (
                     <p className="text-muted-foreground">

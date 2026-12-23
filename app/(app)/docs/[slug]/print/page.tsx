@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { RichText } from "@payloadcms/richtext-lexical/react";
+import { BlocksRenderer } from "@strapi/blocks-react-renderer";
 import { getPayloadClient } from "@/lib/payload-client";
 import { injectAdhComponents } from "@/lib/adhd-content";
 
@@ -8,6 +8,12 @@ export const metadata = {
 };
 
 type PageProps = { params: Promise<{ slug: string }> };
+
+// Renders the "adhd-component-marker" blocks that injectAdhComponents() swaps
+// in for "[COMPONENT: X]" marker paragraphs. Not part of @strapi/blocks-react-renderer's
+// known RootNode union, so this is wired in via its `blocks` prop (keyed by
+// a custom block type) rather than the Node["type"]-typed overrides it ships with.
+type AdhdMarkerBlockProps = { injectionIndex?: number };
 
 // Print-styled rendering of a Deep Dive, with no header/footer/sidebar chrome
 // from the site's normal layout. This is the page the PDF route
@@ -55,12 +61,27 @@ export default async function DeepDivePrintPage({ params }: PageProps) {
     notFound();
   }
 
-  // The ADHD guide stores [COMPONENT: X] markers in its Lexical body that
+  // The ADHD guide stores [COMPONENT: X] markers in its Blocks body that
   // the live page replaces with real interactive components. Puppeteer
   // renders a real browser, so those components render too (in their
   // default state) rather than showing as literal marker text.
   const { data: processedBody, injections } =
-    slug === "adhd" ? injectAdhComponents(body) : { data: body, injections: [] };
+    slug === "adhd"
+      ? injectAdhComponents(body)
+      : { data: (body as unknown[] | null) ?? [], injections: [] };
+
+  const blocksOverride =
+    slug === "adhd"
+      ? {
+          "adhd-component-marker": ({ injectionIndex }: AdhdMarkerBlockProps) => {
+            const injection =
+              injectionIndex !== undefined ? injections[injectionIndex] : undefined;
+            if (!injection) return null;
+            const Component = injection.Component;
+            return <Component key={injection.key} />;
+          },
+        }
+      : undefined;
 
   return (
     <main className="print-guide mx-auto max-w-[7.5in] px-10 py-10">
@@ -77,28 +98,10 @@ export default async function DeepDivePrintPage({ params }: PageProps) {
       <h1 className="font-heading text-3xl font-medium tracking-tight">{title}</h1>
       {description && <p className="mt-2 text-base text-muted-foreground">{description}</p>}
       <article className="prose prose-neutral mt-6 max-w-none">
-        {processedBody ? (
-          <RichText
-            data={processedBody as Parameters<typeof RichText>[0]["data"]}
-            converters={
-              slug === "adhd"
-                ? {
-                    "adhd-component-marker": ({
-                      node,
-                    }: {
-                      node: { markerKey?: string; injectionIndex?: number };
-                    }) => {
-                      const injection =
-                        node.injectionIndex !== undefined
-                          ? injections[node.injectionIndex]
-                          : undefined;
-                      if (!injection) return null;
-                      const Component = injection.Component;
-                      return <Component key={injection.key} />;
-                    },
-                  }
-                : undefined
-            }
+        {processedBody && processedBody.length > 0 ? (
+          <BlocksRenderer
+            content={processedBody as unknown as Parameters<typeof BlocksRenderer>[0]["content"]}
+            blocks={blocksOverride as unknown as Parameters<typeof BlocksRenderer>[0]["blocks"]}
           />
         ) : (
           <p className="text-muted-foreground">Content coming soon.</p>

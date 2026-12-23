@@ -18,6 +18,7 @@
     "@payloadcms/next": "^3.90.2",
     "@payloadcms/richtext-lexical": "^3.90.2",
     "@sparticuz/chromium": "^147.0.2",
+    "@strapi/blocks-react-renderer": "^1.0.2",
     "@tanstack/react-table": "^8.21.3",
     "@vercel/analytics": "^2.0.1",
     "class-variance-authority": "^0.7.1",

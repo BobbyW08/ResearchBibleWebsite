@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { RichText } from "@payloadcms/richtext-lexical/react";
+import { BlocksRenderer } from "@strapi/blocks-react-renderer";
 import Header from "@/components/marketing/header";
 import Footer from "@/components/marketing/footer";
 import { PageContainer } from "@/components/layout/page-container";
@@ -130,7 +130,9 @@ export default async function DeepDivePage({ params }: PageProps) {
                   hasFullAccess={hasFullAccess}
                 >
                   {doc.body ? (
-                    <RichText data={doc.body as Parameters<typeof RichText>[0]["data"]} />
+                    <BlocksRenderer
+                      content={doc.body as unknown as Parameters<typeof BlocksRenderer>[0]["content"]}
+                    />
                   ) : (
                     <p className="text-muted-foreground">Content coming soon.</p>
                   )}
