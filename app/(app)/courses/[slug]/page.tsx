@@ -30,7 +30,7 @@ export default async function CourseOverviewPage({
   const course = await getCourse(slug);
   if (!course) notFound();
 
-  const courseLessons = await getLessonsForCourse(course.id as string);
+  const courseLessons = await getLessonsForCourse(course.id as unknown as string);
 
   const completedLessonIds = new Set(
     (
@@ -89,10 +89,10 @@ export default async function CourseOverviewPage({
                 )}
                 <ol className="flex flex-col gap-3">
                   {courseLessons.map((lesson, i) => {
-                    const completed = completedLessonIds.has(lesson.id as string);
+                    const completed = completedLessonIds.has(lesson.id as unknown as string);
                     const gate = lesson.gateType as string;
                     return (
-                      <li key={lesson.id as string}>
+                      <li key={lesson.id}>
                         <Link
                           href={`/courses/${slug}/${lesson.slug}`}
                           className="flex items-center justify-between gap-4 rounded-lg border border-border bg-background px-5 py-4 hover:border-primary transition-colors"

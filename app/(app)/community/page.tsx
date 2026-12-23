@@ -63,9 +63,9 @@ export default async function CommunityPage() {
               )}
               {feed.map((post) => (
                 <PostCard
-                  key={post.id as string}
+                  key={post.id}
                   post={{
-                    id: post.id as string,
+                    id: post.id as unknown as string,
                     content: post.content as string,
                     commentsCount: (post.commentsCount as number) ?? 0,
                     createdAt: post.createdAt as string,

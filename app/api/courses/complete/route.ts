@@ -69,7 +69,7 @@ export async function POST(request: Request) {
   }
 
   // Determine next lesson
-  const allLessons = await getLessonsForCourse(course.id as string);
+  const allLessons = await getLessonsForCourse(course.id as unknown as string);
   const currentIndex = allLessons.findIndex((l) => l.id === lessonId);
   const nextLesson = currentIndex >= 0 ? allLessons[currentIndex + 1] ?? null : null;
 

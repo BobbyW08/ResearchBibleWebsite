@@ -40,9 +40,9 @@ export async function PATCH(request: Request) {
 
   const authorId =
     typeof comment.author === "object" && comment.author !== null
-      ? (comment.author as { id: string }).id
+      ? (comment.author as unknown as { id: string }).id
       : comment.author;
-  if (authorId !== (profileDocs[0].id as string)) {
+  if (authorId !== (profileDocs[0].id as unknown as string)) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
@@ -86,9 +86,9 @@ export async function DELETE(request: Request) {
 
   const authorId =
     typeof comment.author === "object" && comment.author !== null
-      ? (comment.author as { id: string }).id
+      ? (comment.author as unknown as { id: string }).id
       : comment.author;
-  if (authorId !== (profileDocs[0].id as string)) {
+  if (authorId !== (profileDocs[0].id as unknown as string)) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 

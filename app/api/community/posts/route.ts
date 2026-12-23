@@ -71,7 +71,7 @@ export async function POST(request: Request) {
 
   const post = await payload.create({
     collection: "posts",
-    data: { author: profile.id as string, content, audience },
+    data: { author: profile.id, content, audience, status: "visible" },
   });
 
   return NextResponse.json(post, { status: 201 });

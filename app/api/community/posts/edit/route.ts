@@ -43,9 +43,9 @@ export async function PATCH(request: Request) {
   // Ownership check
   const authorId =
     typeof post.author === "object" && post.author !== null
-      ? (post.author as { id: string }).id
+      ? (post.author as unknown as { id: string }).id
       : post.author;
-  if (authorId !== (profileDocs[0].id as string)) {
+  if (authorId !== (profileDocs[0].id as unknown as string)) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
@@ -92,9 +92,9 @@ export async function DELETE(request: Request) {
 
   const authorId =
     typeof post.author === "object" && post.author !== null
-      ? (post.author as { id: string }).id
+      ? (post.author as unknown as { id: string }).id
       : post.author;
-  if (authorId !== (profileDocs[0].id as string)) {
+  if (authorId !== (profileDocs[0].id as unknown as string)) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 

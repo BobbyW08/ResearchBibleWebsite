@@ -82,14 +82,14 @@ export default async function LessonPage({
     where: {
       and: [
         { userId: { equals: session.user.id } },
-        { lessonId: { equals: lesson.id as string } },
+        { lessonId: { equals: lesson.id as unknown as string } },
       ],
     },
     limit: 1,
   });
   const isCompleted = progressDocs.length > 0;
 
-  const allLessons = await getLessonsForCourse(course.id as string);
+  const allLessons = await getLessonsForCourse(course.id as unknown as string);
   const currentIndex = allLessons.findIndex((l) => l.id === lesson.id);
   const nextLesson = currentIndex >= 0 ? allLessons[currentIndex + 1] ?? null : null;
 
@@ -133,7 +133,7 @@ export default async function LessonPage({
               <div className="mt-10 flex items-center gap-4">
                 <MarkCompleteButton
                   courseSlug={slug}
-                  lessonId={lesson.id as string}
+                  lessonId={lesson.id as unknown as string}
                   isCompleted={isCompleted}
                   nextLessonSlug={nextLesson ? (nextLesson.slug as string) : null}
                   courseSlugForNext={slug}
@@ -147,7 +147,7 @@ export default async function LessonPage({
               </p>
               <ol className="flex flex-col gap-2">
                 {allLessons.map((l, i) => (
-                  <li key={l.id as string}>
+                  <li key={l.id}>
                     <Link
                       href={`/courses/${slug}/${l.slug}`}
                       className={`block rounded px-3 py-2 text-sm transition-colors ${

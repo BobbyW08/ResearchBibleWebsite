@@ -69,7 +69,7 @@ export default async function CoursesPage() {
             <PageContainer className="py-12">
               <ul className="grid gap-6 sm:grid-cols-2">
                 {published.map((course) => (
-                  <li key={course.id as string}>
+                  <li key={course.id}>
                     <Link
                       href={`/courses/${course.slug}`}
                       className="group flex flex-col gap-3 rounded-lg border border-border p-6 transition-colors hover:border-primary"

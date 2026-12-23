@@ -45,7 +45,7 @@ export async function POST(request: Request) {
 
   const comment = await payload.create({
     collection: "comments",
-    data: { post: postId, author: profile.id as string, content },
+    data: { post: postId as unknown as number, author: profile.id, content, status: "visible" },
   });
 
   const currentCount = typeof post.commentsCount === "number" ? post.commentsCount : 0;

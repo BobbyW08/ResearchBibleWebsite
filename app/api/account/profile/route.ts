@@ -26,7 +26,7 @@ export async function PATCH(request: Request) {
 
   await payload.update({
     collection: "visitor-profiles",
-    id: docs[0].id as string,
+    id: docs[0].id as unknown as string,
     data: { displayName, bio: bio ?? "" },
   });
 

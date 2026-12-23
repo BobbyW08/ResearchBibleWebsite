@@ -40,7 +40,7 @@ export default async function AccountPage({
   const allCourses = await getAllCourses().catch(() => []);
   const progress = await Promise.all(
     allCourses.map(async (course) => {
-      const lessons = await getLessonsForCourse(course.id as string).catch(() => []);
+      const lessons = await getLessonsForCourse(course.id as unknown as string).catch(() => []);
       const { totalDocs: completed } = await payload.find({
         collection: "lesson-progress",
         where: {
@@ -48,7 +48,7 @@ export default async function AccountPage({
             { userId: { equals: session.user.id } },
             {
               lessonId: {
-                in: lessons.map((l) => l.id as string),
+                in: lessons.map((l) => l.id as unknown as string),
               },
             },
           ],
@@ -116,7 +116,7 @@ export default async function AccountPage({
                     const pct = total > 0 ? Math.round((completed / total) * 100) : 0;
                     return (
                       <div
-                        key={course.id as string}
+                        key={course.id}
                         className="rounded-lg border border-border bg-background p-4"
                       >
                         <div className="flex items-center justify-between gap-3 mb-2">

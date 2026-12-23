@@ -72,7 +72,7 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
             <div className="flex flex-col gap-4">
               {postComments.map((comment) => (
                 <div
-                  key={comment.id as string}
+                  key={comment.id}
                   className="rounded-lg border border-border bg-muted/30 px-5 py-4"
                 >
                   <p className="text-sm leading-relaxed text-foreground">{comment.content as string}</p>
