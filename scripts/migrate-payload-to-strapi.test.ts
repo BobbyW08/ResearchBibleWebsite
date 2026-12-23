@@ -1,5 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert";
+import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import {
   mapPainPointRow,
   mapAwarenessModuleRow,
@@ -14,6 +16,10 @@ import {
   isTestimonialAlreadyMigrated,
   isGlobalAlreadyMigrated,
   summarizeOutcomes,
+  hasFailures,
+  assertAboutPhotoMigrated,
+  readSingleType,
+  StrapiHttpError,
 } from "./migrate-payload-to-strapi.ts";
 import { lexicalToStrapiBlocks } from "../lib/migration/lexical-to-strapi-blocks.ts";
 
@@ -403,3 +409,99 @@ test("summarizeOutcomes handles an empty outcome list", () => {
   assert.equal(summary, "Media: 0 created, 0 already migrated, 0 failed");
 });
 
+test("hasFailures is true only when something failed", () => {
+  assert.equal(hasFailures([]), false);
+  assert.equal(
+    hasFailures([
+      { label: "a", status: "created" },
+      { label: "b", status: "skipped" },
+    ]),
+    false,
+  );
+  assert.equal(hasFailures([{ label: "a", status: "created" }, { label: "b", status: "failed" }]), true);
+});
+
+// ── Reading globals from a fresh or existing Strapi ─────────────────────────
+
+for (const singularApiId of ["faq", "footer", "site-setting", "about"]) {
+  test(`readSingleType treats a 404 for "${singularApiId}" as not migrated yet`, async () => {
+    const paths: string[] = [];
+    const existing = await readSingleType(async (path) => {
+      paths.push(path);
+      throw new StrapiHttpError("Not Found", 404);
+    }, singularApiId);
+    assert.deepEqual(paths, [`/api/${singularApiId}`]);
+    assert.equal(existing, null);
+    assert.equal(isGlobalAlreadyMigrated(existing), false);
+  });
+}
+
+test("readSingleType returns the entry when there is one", async () => {
+  const existing = await readSingleType(async () => ({ data: { id: 1 } }), "footer");
+  assert.equal(isGlobalAlreadyMigrated(existing), true);
+});
+
+test("readSingleType still throws for any other failure", async () => {
+  for (const status of [401, 403, 500]) {
+    await assert.rejects(
+      readSingleType(async () => {
+        throw new StrapiHttpError("nope", status);
+      }, "faq"),
+      { status },
+    );
+  }
+  await assert.rejects(
+    readSingleType(async () => {
+      throw new TypeError("fetch failed");
+    }, "faq"),
+    TypeError,
+  );
+});
+
+// ── About photo ─────────────────────────────────────────────────────────────
+
+test("assertAboutPhotoMigrated throws when About's photo has no Strapi file", () => {
+  assert.throws(() => assertAboutPhotoMigrated({ photo_id: 7 }, {}), /media id 7/);
+});
+
+test("assertAboutPhotoMigrated allows a migrated photo, or no photo at all", () => {
+  assert.doesNotThrow(() => assertAboutPhotoMigrated({ photo_id: 7 }, { 7: 101 }));
+  assert.doesNotThrow(() => assertAboutPhotoMigrated({ photo_id: null }, {}));
+});
+
+// ── Rich-text issues reach the caller ───────────────────────────────────────
+
+test("mappers pass rich-text conversion issues to onIssue", () => {
+  const types: string[] = [];
+  mapDeepDiveRow(
+    {
+      slug: "x",
+      title: "t",
+      pillar: "adapt",
+      description: null,
+      body: { root: { children: [{ type: "mystery", children: [{ text: "kept" }] }] } },
+      noindex: null,
+    },
+    { onIssue: (issue) => types.push(issue.type) },
+  );
+  assert.deepEqual(types, ["mystery"]);
+});
+
+// ── Entrypoint ──────────────────────────────────────────────────────────────
+
+// Runs the file the way a person does. main() stops at its env var check,
+// before touching Payload or the network, so reaching that message proves the
+// "is this the main module" guard matched. This is what broke on Windows.
+test("running the script directly calls main()", () => {
+  const env = { ...process.env };
+  delete env.STRAPI_URL;
+  delete env.STRAPI_API_TOKEN;
+  delete env.NODE_TEST_CONTEXT;
+  const result = spawnSync(
+    process.execPath,
+    ["--experimental-strip-types", fileURLToPath(new URL("./migrate-payload-to-strapi.ts", import.meta.url))],
+    { env, encoding: "utf8" },
+  );
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /STRAPI_URL and STRAPI_API_TOKEN are required/);
+});

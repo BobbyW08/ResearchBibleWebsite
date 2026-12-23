@@ -29,8 +29,14 @@
  *      triggers a DB or network connection.
  */
 
-import { lexicalToStrapiBlocks } from "../lib/migration/lexical-to-strapi-blocks.ts";
+import {
+  lexicalToStrapiBlocks,
+  summarizeIssues,
+  type ConversionIssue,
+  type ConvertOptions,
+} from "../lib/migration/lexical-to-strapi-blocks.ts";
 import { createHash } from "node:crypto";
+import { pathToFileURL } from "node:url";
 
 // ════════════════════════════════════════════════════════════════════════════
 // Row shapes read from payload_cms.* (snake_case columns, confirmed against
@@ -210,7 +216,7 @@ export interface StrapiAbout {
 // Pure mappers
 // ════════════════════════════════════════════════════════════════════════════
 
-export function mapPainPointRow(row: PainPointRow): StrapiPainPoint {
+export function mapPainPointRow(row: PainPointRow, options?: ConvertOptions): StrapiPainPoint {
   return {
     slug: row.slug,
     tag: row.tag,
@@ -221,7 +227,7 @@ export function mapPainPointRow(row: PainPointRow): StrapiPainPoint {
     featured: row.featured ?? false,
     intro: row.intro,
     exampleScenario: row.example_scenario ?? null,
-    whatHappening: lexicalToStrapiBlocks(row.what_happening),
+    whatHappening: lexicalToStrapiBlocks(row.what_happening, options),
     backfires: (row.backfires ?? []).map((b) => ({ title: b.title, body: b.body })),
     tries: (row.tries ?? []).map((t) => ({ title: t.title, details: t.details })),
     support: row.support ?? null,
@@ -233,7 +239,10 @@ export function mapPainPointRow(row: PainPointRow): StrapiPainPoint {
   };
 }
 
-export function mapAwarenessModuleRow(row: AwarenessModuleRow): StrapiAwarenessModule {
+export function mapAwarenessModuleRow(
+  row: AwarenessModuleRow,
+  options?: ConvertOptions,
+): StrapiAwarenessModule {
   return {
     slug: row.slug,
     tag: row.tag,
@@ -244,7 +253,7 @@ export function mapAwarenessModuleRow(row: AwarenessModuleRow): StrapiAwarenessM
     intro: row.intro ?? null,
     sections: (row.sections ?? []).map((s) => ({
       heading: s.heading,
-      body: lexicalToStrapiBlocks(s.body),
+      body: lexicalToStrapiBlocks(s.body, options),
     })),
     crisis: row.crisis ?? false,
     deepDive: row.deep_dive_href
@@ -254,13 +263,13 @@ export function mapAwarenessModuleRow(row: AwarenessModuleRow): StrapiAwarenessM
   };
 }
 
-export function mapDeepDiveRow(row: DeepDiveRow): StrapiDeepDive {
+export function mapDeepDiveRow(row: DeepDiveRow, options?: ConvertOptions): StrapiDeepDive {
   return {
     slug: row.slug,
     title: row.title,
     pillar: row.pillar,
     description: row.description ?? null,
-    body: lexicalToStrapiBlocks(row.body),
+    body: lexicalToStrapiBlocks(row.body, options),
     noindex: row.noindex ?? false,
   };
 }
@@ -313,6 +322,24 @@ export function mapAboutRow(row: AboutRow, mediaIdMap: Record<number, number>): 
   };
 }
 
+/**
+ * About is a single type, so once it exists a re-run skips it. Creating it
+ * without a photo that Payload does have would therefore make the missing
+ * photo permanent. Fail instead: nothing is written, and the next run retries
+ * the photo and the whole entry together.
+ */
+export function assertAboutPhotoMigrated(
+  row: Pick<AboutRow, "photo_id">,
+  mediaIdMap: Record<number, number>,
+): void {
+  if (row.photo_id != null && mediaIdMap[row.photo_id] === undefined) {
+    throw new Error(
+      `About's photo (Payload media id ${row.photo_id}) has not been migrated, so About was not created. ` +
+        "Fix the Media failure above and re-run.",
+    );
+  }
+}
+
 // ════════════════════════════════════════════════════════════════════════════
 // Idempotency checks
 // ════════════════════════════════════════════════════════════════════════════
@@ -356,6 +383,34 @@ export function isGlobalAlreadyMigrated(existingSingleTypeData: unknown): boolea
   return existingSingleTypeData !== null && existingSingleTypeData !== undefined;
 }
 
+/** A non-2xx response from Strapi, keeping the status so callers can branch on it. */
+export class StrapiHttpError extends Error {
+  readonly status: number;
+
+  constructor(message: string, status: number) {
+    super(message);
+    this.name = "StrapiHttpError";
+    this.status = status;
+  }
+}
+
+/**
+ * Reads a single type, returning null when it has no entry yet. Strapi
+ * answers 404 for an empty single type (not 200 with data: null), which on a
+ * fresh instance is every global. Any other failure still throws.
+ */
+export async function readSingleType<T>(
+  fetchJson: (path: string) => Promise<{ data: T | null }>,
+  singularApiId: string,
+): Promise<T | null> {
+  try {
+    return (await fetchJson(`/api/${singularApiId}`)).data;
+  } catch (err) {
+    if (err instanceof StrapiHttpError && err.status === 404) return null;
+    throw err;
+  }
+}
+
 // ════════════════════════════════════════════════════════════════════════════
 // Per-item outcome tracking, so one bad row (or one bad Media file) can't
 // abort the rest of a real migration run. Each section of main() below
@@ -384,6 +439,11 @@ export function summarizeOutcomes(sectionName: string, outcomes: Outcome[]): str
   return summary;
 }
 
+/** Drives the exit code: a partly failed migration must not exit 0. */
+export function hasFailures(outcomes: Outcome[]): boolean {
+  return outcomes.some((o) => o.status === "failed");
+}
+
 // ════════════════════════════════════════════════════════════════════════════
 // main() - real SQL reads + real HTTP calls. Not exercised by the test suite.
 // ════════════════════════════════════════════════════════════════════════════
@@ -400,15 +460,6 @@ interface StrapiSingleResponse<T> {
 async function main(): Promise<void> {
   const dryRun = process.argv.includes("--dry-run");
 
-  // Dynamic imports: keep the top of this module side-effect-free so tests
-  // can import the pure functions above without pulling in Payload's runtime
-  // or opening any DB/HTTP connection.
-  const { getPayload } = await import("payload");
-  const configPromise = (await import("../payload.config.ts")).default;
-  const { sql } = await import("@payloadcms/db-postgres");
-  const fs = await import("node:fs/promises");
-  const path = await import("node:path");
-
   const strapiUrl = process.env.STRAPI_URL;
   const strapiToken = process.env.STRAPI_API_TOKEN;
   const mediaBaseUrl = process.env.PAYLOAD_MEDIA_BASE_URL;
@@ -418,6 +469,15 @@ async function main(): Promise<void> {
       "STRAPI_URL and STRAPI_API_TOKEN are required for a real run. Pass --dry-run to preview without them.",
     );
   }
+
+  // Dynamic imports: keep the top of this module side-effect-free so tests
+  // can import the pure functions above without pulling in Payload's runtime
+  // or opening any DB/HTTP connection.
+  const { getPayload } = await import("payload");
+  const configPromise = (await import("../payload.config.ts")).default;
+  const { sql } = await import("@payloadcms/db-postgres");
+  const fs = await import("node:fs/promises");
+  const path = await import("node:path");
 
   const haveStrapiCreds = Boolean(strapiUrl && strapiToken);
 
@@ -437,7 +497,10 @@ async function main(): Promise<void> {
     });
     if (!res.ok) {
       const text = await res.text().catch(() => "");
-      throw new Error(`Strapi request failed: ${init?.method ?? "GET"} ${pathSuffix} -> ${res.status} ${text}`);
+      throw new StrapiHttpError(
+        `Strapi request failed: ${init?.method ?? "GET"} ${pathSuffix} -> ${res.status} ${text}`,
+        res.status,
+      );
     }
     return (await res.json()) as T;
   }
@@ -452,8 +515,7 @@ async function main(): Promise<void> {
 
   async function fetchExistingSingle<T>(singularApiId: string): Promise<T | null> {
     if (!haveStrapiCreds) return null;
-    const res = await strapiFetch<StrapiSingleResponse<T>>(`/api/${singularApiId}`);
-    return res.data;
+    return readSingleType<T>((p) => strapiFetch<StrapiSingleResponse<T>>(p), singularApiId);
   }
 
   // ── Payload DB connection (reuses payload.config.ts's existing adapter,
@@ -474,11 +536,29 @@ async function main(): Promise<void> {
   }
 
   const allSectionSummaries: string[] = [];
+  const allOutcomes: Outcome[] = [];
+
+  // Collects rich-text conversion issues for one entry, and logs them grouped.
+  function trackIssues(entryLabel: string) {
+    const issues: ConversionIssue[] = [];
+    return {
+      onIssue: (issue: ConversionIssue) => issues.push(issue),
+      log: () => {
+        for (const line of summarizeIssues(issues)) {
+          console.warn(`[rich text] ${entryLabel}: ${line}`);
+        }
+      },
+    };
+  }
+
+  // Every collection is read oldest first, so entries are created in Strapi in
+  // the order they were created in Payload. The site's readers sort by
+  // createdAt:desc, which then matches Payload's default newest-first order.
 
   // ── PainPoints ───────────────────────────────────────────────────────────
   {
     const { rows } = await db.execute(
-      sql`SELECT * FROM payload_cms.pain_points WHERE _status = 'published'`,
+      sql`SELECT * FROM payload_cms.pain_points WHERE _status = 'published' ORDER BY created_at ASC, id ASC`,
     );
     const existing = await fetchExistingList("pain-points");
     const outcomes: Outcome[] = [];
@@ -494,7 +574,9 @@ async function main(): Promise<void> {
           tries: await selectChildren("pain_points_tries", raw.id),
           related: await selectChildren("pain_points_related", raw.id),
         };
-        const mapped = mapPainPointRow(composite);
+        const tracker = trackIssues(`pain-point "${raw.slug}"`);
+        const mapped = mapPainPointRow(composite, tracker);
+        tracker.log();
         if (dryRun) {
           console.log(`[dry-run] would create pain-point "${mapped.slug}"`, mapped);
         } else {
@@ -512,12 +594,13 @@ async function main(): Promise<void> {
     const summary = summarizeOutcomes("PainPoints", outcomes);
     console.log(summary);
     allSectionSummaries.push(summary);
+    allOutcomes.push(...outcomes);
   }
 
   // ── AwarenessModules ─────────────────────────────────────────────────────
   {
     const { rows } = await db.execute(
-      sql`SELECT * FROM payload_cms.awareness_modules WHERE _status = 'published'`,
+      sql`SELECT * FROM payload_cms.awareness_modules WHERE _status = 'published' ORDER BY created_at ASC, id ASC`,
     );
     const existing = await fetchExistingList("awareness-modules");
     const outcomes: Outcome[] = [];
@@ -532,7 +615,9 @@ async function main(): Promise<void> {
           sections: await selectChildren("awareness_modules_sections", raw.id),
           related: await selectChildren("awareness_modules_related", raw.id),
         };
-        const mapped = mapAwarenessModuleRow(composite);
+        const tracker = trackIssues(`awareness-module "${raw.slug}"`);
+        const mapped = mapAwarenessModuleRow(composite, tracker);
+        tracker.log();
         if (dryRun) {
           console.log(`[dry-run] would create awareness-module "${mapped.slug}"`, mapped);
         } else {
@@ -550,12 +635,13 @@ async function main(): Promise<void> {
     const summary = summarizeOutcomes("AwarenessModules", outcomes);
     console.log(summary);
     allSectionSummaries.push(summary);
+    allOutcomes.push(...outcomes);
   }
 
   // ── DeepDives ────────────────────────────────────────────────────────────
   {
     const { rows } = await db.execute(
-      sql`SELECT * FROM payload_cms.deep_dives WHERE _status = 'published'`,
+      sql`SELECT * FROM payload_cms.deep_dives WHERE _status = 'published' ORDER BY created_at ASC, id ASC`,
     );
     const existing = await fetchExistingList("deep-dives");
     const outcomes: Outcome[] = [];
@@ -565,7 +651,9 @@ async function main(): Promise<void> {
           outcomes.push({ label: raw.slug, status: "skipped" });
           continue;
         }
-        const mapped = mapDeepDiveRow(raw);
+        const tracker = trackIssues(`deep-dive "${raw.slug}"`);
+        const mapped = mapDeepDiveRow(raw, tracker);
+        tracker.log();
         if (dryRun) {
           console.log(`[dry-run] would create deep-dive "${mapped.slug}"`, mapped);
         } else {
@@ -583,11 +671,12 @@ async function main(): Promise<void> {
     const summary = summarizeOutcomes("DeepDives", outcomes);
     console.log(summary);
     allSectionSummaries.push(summary);
+    allOutcomes.push(...outcomes);
   }
 
   // ── Testimonials ─────────────────────────────────────────────────────────
   {
-    const { rows } = await db.execute(sql`SELECT * FROM payload_cms.testimonials`);
+    const { rows } = await db.execute(sql`SELECT * FROM payload_cms.testimonials ORDER BY created_at ASC, id ASC`);
     const existing = haveStrapiCreds
       ? (
           await strapiFetch<StrapiListResponse<{ attribution?: string; quote?: string }>>(
@@ -621,6 +710,7 @@ async function main(): Promise<void> {
     const summary = summarizeOutcomes("Testimonials", outcomes);
     console.log(summary);
     allSectionSummaries.push(summary);
+    allOutcomes.push(...outcomes);
   }
 
   // ── Media (re-uploaded via Strapi's Upload API; old id -> new id map kept
@@ -631,7 +721,7 @@ async function main(): Promise<void> {
   // below from running, so each item gets its own try/catch too. ─────────
   const mediaIdMap: Record<number, number> = {};
   {
-    const { rows } = await db.execute(sql`SELECT * FROM payload_cms.media`);
+    const { rows } = await db.execute(sql`SELECT * FROM payload_cms.media ORDER BY created_at ASC, id ASC`);
     const existingFiles = haveStrapiCreds
       ? await strapiFetch<{ id: number; name: string }[]>("/api/upload/files?pagination[pageSize]=500")
       : [];
@@ -672,7 +762,7 @@ async function main(): Promise<void> {
       } catch (err) {
         console.error(
           `Media: "${raw.filename}" (old id ${raw.id}) failed, continuing with the rest. ` +
-            "Note: this file will NOT be relinked (e.g. About.photo) until it's successfully migrated on a later run.",
+            "If About.photo uses this file, About is not created either, and a later run retries both.",
           err,
         );
         outcomes.push({ label: raw.filename, status: "failed", error: String(err) });
@@ -681,6 +771,7 @@ async function main(): Promise<void> {
     const summary = summarizeOutcomes("Media", outcomes);
     console.log(summary);
     allSectionSummaries.push(summary);
+    allOutcomes.push(...outcomes);
   }
 
   // ── Globals ──────────────────────────────────────────────────────────────
@@ -761,7 +852,11 @@ async function main(): Promise<void> {
     await migrateGlobal<AboutRow, StrapiAbout>({
       name: "About",
       singularApiId: "about",
-      map: (row) => mapAboutRow(row, mediaIdMap),
+      map: (row) => {
+        // A dry run uploads nothing, so the id map is empty by design there.
+        if (!dryRun) assertAboutPhotoMigrated(row, mediaIdMap);
+        return mapAboutRow(row, mediaIdMap);
+      },
       fetchRow: async () => {
         const { rows } = await db.execute(sql`SELECT * FROM payload_cms.about LIMIT 1`);
         const aboutRow = rows[0] as (AboutRow & { id: number }) | undefined;
@@ -776,13 +871,17 @@ async function main(): Promise<void> {
   const globalsSummary = summarizeOutcomes("Globals", globalOutcomes);
   console.log(globalsSummary);
   allSectionSummaries.push(globalsSummary);
+  allOutcomes.push(...globalOutcomes);
 
   console.log("\n── Migration summary ─────────────────────────────────────");
   for (const summary of allSectionSummaries) console.log(summary);
-  const anyFailures = allSectionSummaries.some((s) => !/, 0 failed$/.test(s.split("\n")[0] ?? ""));
+  const anyFailures = hasFailures(allOutcomes);
+  // Set the code rather than calling process.exit(), which can cut off
+  // console output that is still being written on Windows.
+  if (anyFailures) process.exitCode = 1;
   console.log(
     dryRun
-      ? "Dry run complete - no writes were made."
+      ? `Dry run complete - no writes were made.${anyFailures ? " Some items failed, see above." : ""}`
       : anyFailures
         ? "Migration complete, with some failures above - re-run the script to retry them (already-migrated items are skipped)."
         : "Migration complete, no failures.",
@@ -825,13 +924,12 @@ async function downloadMediaBytes(
   );
 }
 
-const isMainModule = (() => {
-  try {
-    return process.argv[1] != null && import.meta.url === new URL(process.argv[1], "file://").href;
-  } catch {
-    return false;
-  }
-})();
+// Must use pathToFileURL. On Windows, building the URL by hand from
+// process.argv[1] ("C:\dev\...") gives "c:\dev\...", which never equals
+// import.meta.url ("file:///C:/dev/..."), so main() would silently never run
+// and the script would exit 0 having done nothing.
+const isMainModule =
+  process.argv[1] != null && import.meta.url === pathToFileURL(process.argv[1]).href;
 
 if (isMainModule) {
   main().catch((err) => {
