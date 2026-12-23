@@ -1,4 +1,4 @@
-import { getStrapiClient } from "@/lib/strapi-client";
+import { getStrapiClient, logStrapiError } from "@/lib/strapi-client";
 import { resolvePainPointIcon } from "@/lib/pain-point-icons";
 import type { StrapiBlocksNode } from "@/lib/migration/lexical-to-strapi-blocks";
 import type {
@@ -16,10 +16,10 @@ import type {
 // callers left once pain-points-reader.ts stopped reading Payload's Lexical
 // JSON.
 //
-// Handles the "paragraph" and "list" node types Strapi's Blocks editor
-// produces for this content (the same two kinds
-// lib/migration/lexical-to-strapi-blocks.ts converts into from Payload's
-// Lexical JSON); any other node type degrades to a single paragraph made of
+// Handles the "paragraph" and "list" node types, which are all this content
+// uses (Deep Dive bodies use more, but render through <BlocksRenderer> and
+// never reach this function); any other node type degrades to a single
+// paragraph made of
 // its concatenated text, the same fallback the old converter used for
 // unrecognized Lexical node types.
 export function strapiBlocksToContentBlocks(
@@ -32,13 +32,15 @@ export function strapiBlocksToContentBlocks(
     if (node.type === "list") {
       const listNode = node as Extract<StrapiBlocksNode, { type: "list" }>;
       const items = (listNode.children ?? []).map((li) =>
-        (li.children ?? []).map((t) => t.text ?? "").join(""),
+        ((li.children ?? []) as { text?: string }[]).map((t) => t.text ?? "").join(""),
       );
       const nonEmpty = items.filter((s) => s.length > 0);
       if (nonEmpty.length > 0) result.push({ kind: "list", items: nonEmpty });
     } else if (node.type === "paragraph") {
       const paragraphNode = node as Extract<StrapiBlocksNode, { type: "paragraph" }>;
-      const html = (paragraphNode.children ?? []).map((c) => c.text ?? "").join("");
+      const html = ((paragraphNode.children ?? []) as { text?: string }[])
+        .map((c) => c.text ?? "")
+        .join("");
       if (html.length > 0) result.push({ kind: "p", html });
     } else {
       // Fallback for any other Blocks node type: concatenate whatever text
@@ -117,11 +119,13 @@ export async function getAllPainPoints(): Promise<PainPointTopic[]> {
   try {
     const docs = await getStrapiClient().find("pain-points", {
       status: "published",
+      sort: "createdAt:desc",
       pagination: { pageSize: 100 },
       populate: "*",
     });
     return docs.map(mapPainPoint);
-  } catch {
+  } catch (error) {
+    logStrapiError("getAllPainPoints", error);
     return [];
   }
 }
@@ -130,11 +134,13 @@ export async function getAllAwarenessModules(): Promise<AwarenessModule[]> {
   try {
     const docs = await getStrapiClient().find("awareness-modules", {
       status: "published",
+      sort: "createdAt:desc",
       pagination: { pageSize: 50 },
       populate: "*",
     });
     return docs.map(mapAwarenessModule);
-  } catch {
+  } catch (error) {
+    logStrapiError("getAllAwarenessModules", error);
     return [];
   }
 }
@@ -171,7 +177,8 @@ export async function getHelpEntry(slug: string): Promise<HelpEntry | undefined>
     if (modDocs.length > 0) return mapAwarenessModule(modDocs[0]);
 
     return undefined;
-  } catch {
+  } catch (error) {
+    logStrapiError(`getHelpEntry(${slug})`, error);
     return undefined;
   }
 }

@@ -1,4 +1,4 @@
-import { getStrapiClient } from "@/lib/strapi-client";
+import { getStrapiClient, logStrapiError } from "@/lib/strapi-client";
 import ProofWallHero, { type Testimonial } from "@/components/marketing/proof-wall-hero";
 
 const FALLBACK_TESTIMONIALS: Testimonial[] = [
@@ -32,6 +32,7 @@ async function Hero() {
   let testimonials: Testimonial[] = FALLBACK_TESTIMONIALS;
   try {
     const docs = await getStrapiClient().find("testimonials", {
+      sort: "createdAt:desc",
       pagination: { pageSize: 20 },
     });
     if (docs.length > 0) {
@@ -40,8 +41,9 @@ async function Hero() {
         return { quote: d.quote, attribution: d.attribution };
       });
     }
-  } catch {
+  } catch (error) {
     // Strapi not ready yet — use fallback
+    logStrapiError("hero testimonials", error);
   }
 
   return <ProofWallHero testimonials={testimonials} />;

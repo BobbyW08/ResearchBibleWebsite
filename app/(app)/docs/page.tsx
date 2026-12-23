@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Header from "@/components/marketing/header";
 import Footer from "@/components/marketing/footer";
-import { getStrapiClient } from "@/lib/strapi-client";
+import { getStrapiClient, logStrapiError } from "@/lib/strapi-client";
 
 export const metadata: Metadata = {
   title: "Deep Dives | Peer Parent Support",
@@ -39,6 +39,8 @@ export default async function DocsPage() {
   try {
     const docs = await getStrapiClient().find("deep-dives", {
       status: "published",
+      fields: ["slug", "title", "pillar", "description"],
+      sort: "createdAt:desc",
       pagination: { pageSize: 200 },
     });
     for (const doc of docs) {
@@ -46,8 +48,9 @@ export default async function DocsPage() {
       if (!grouped[d.pillar]) grouped[d.pillar] = [];
       grouped[d.pillar].push(d);
     }
-  } catch {
+  } catch (error) {
     // Strapi not ready — show empty state
+    logStrapiError("deep dive index", error);
   }
 
   return (

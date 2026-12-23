@@ -2,6 +2,11 @@ import type { NextConfig } from "next";
 import { withPayload } from "@payloadcms/next/withPayload";
 import path from "path";
 
+// Strapi serves uploaded media (the About page photo) from its own host, which
+// next/image must be told to allow. Read at build time, so changing STRAPI_URL
+// needs a new deploy.
+const strapiUrl = process.env.STRAPI_URL ? new URL(process.env.STRAPI_URL) : null;
+
 const nextConfig: NextConfig = {
   transpilePackages: ["@payloadcms/next", "@payloadcms/ui"],
   // @sparticuz/chromium and puppeteer-core (Deep Dive PDF generation, see
@@ -26,6 +31,16 @@ const nextConfig: NextConfig = {
         protocol: "https",
         hostname: "images.unsplash.com",
       },
+      ...(strapiUrl
+        ? [
+            {
+              protocol: strapiUrl.protocol === "http:" ? ("http" as const) : ("https" as const),
+              hostname: strapiUrl.hostname,
+              port: strapiUrl.port,
+              pathname: "/uploads/**",
+            },
+          ]
+        : []),
     ],
   },
   async redirects() {

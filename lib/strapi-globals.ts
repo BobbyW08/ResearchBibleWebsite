@@ -1,4 +1,9 @@
-import { getStrapiClient } from "./strapi-client";
+import {
+  absoluteMediaUrl,
+  getStrapiClient,
+  logStrapiError,
+  StrapiRequestError,
+} from "./strapi-client";
 
 // Mirrors lib/payload-globals.ts's four exports - same names, same return
 // shapes (as Payload's findGlobal returned them) - so the call sites in
@@ -11,6 +16,21 @@ import { getStrapiClient } from "./strapi-client";
 // wrapped in a "data" key either) - so each shape below matches what
 // Payload's findGlobal already returned for the same fields.
 
+//
+// Every reader returns null when the content is missing or Strapi fails.
+
+async function readGlobal<T>(singularApiId: string): Promise<T | null> {
+  try {
+    return await getStrapiClient().findOne<T>(singularApiId, { populate: "*" });
+  } catch (error) {
+    // Strapi answers 404 when a single type has no entry yet. That is missing
+    // content, not a failure.
+    if (error instanceof StrapiRequestError && error.status === 404) return null;
+    logStrapiError(`global "${singularApiId}"`, error);
+    return null;
+  }
+}
+
 interface FaqItem {
   question: string;
   answer: string;
@@ -22,7 +42,7 @@ interface Faq {
 }
 
 export async function getFaq(): Promise<Faq | null> {
-  return getStrapiClient().findOne<Faq>("faq", { populate: "*" });
+  return readGlobal<Faq>("faq");
 }
 
 interface Footer {
@@ -32,7 +52,7 @@ interface Footer {
 }
 
 export async function getFooter(): Promise<Footer | null> {
-  return getStrapiClient().findOne<Footer>("footer", { populate: "*" });
+  return readGlobal<Footer>("footer");
 }
 
 interface SiteSettings {
@@ -41,7 +61,7 @@ interface SiteSettings {
 }
 
 export async function getSiteSettings(): Promise<SiteSettings | null> {
-  return getStrapiClient().findOne<SiteSettings>("site-setting", { populate: "*" });
+  return readGlobal<SiteSettings>("site-setting");
 }
 
 interface AboutPhoto {
@@ -65,5 +85,7 @@ interface About {
 }
 
 export async function getAbout(): Promise<About | null> {
-  return getStrapiClient().findOne<About>("about", { populate: "*" });
+  const about = await readGlobal<About>("about");
+  if (!about?.photo) return about;
+  return { ...about, photo: { ...about.photo, url: absoluteMediaUrl(about.photo.url) } };
 }

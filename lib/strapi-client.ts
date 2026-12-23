@@ -10,14 +10,34 @@
 // those existing patterns keep working unchanged.
 
 export class StrapiRequestError extends Error {
-  constructor(
-    message: string,
-    public readonly status?: number,
-  ) {
+  readonly status?: number;
+
+  constructor(message: string, status?: number) {
     super(message);
     this.name = "StrapiRequestError";
+    this.status = status;
   }
 }
+
+// Readers fall back to null/[] so a Strapi problem never breaks a page. They
+// call this first, so an outage or a bad token shows up in the logs instead of
+// looking the same as content that does not exist.
+export function logStrapiError(context: string, error: unknown): void {
+  console.error(`[strapi] ${context} failed, using fallback:`, error);
+}
+
+// Strapi's local upload provider returns site-relative URLs ("/uploads/x.jpg"),
+// which next/image would resolve against this site instead of Strapi. URLs that
+// are already absolute (a cloud storage provider) are returned unchanged.
+export function absoluteMediaUrl(url: string, strapiUrl = process.env.STRAPI_URL): string {
+  return strapiUrl ? new URL(url, strapiUrl).href : url;
+}
+
+// How long a Strapi response is reused before it is fetched again. An edit in
+// Strapi therefore appears on the site within about a minute.
+const REVALIDATE_SECONDS = 60;
+// Give up on a slow or hung Strapi rather than holding the page open.
+const REQUEST_TIMEOUT_MS = 10_000;
 
 interface StrapiListResponse<T> {
   data: T[];
@@ -64,9 +84,8 @@ function createStrapiClient(baseUrl: string, token: string): StrapiClient {
   async function request<T>(pathSuffix: string): Promise<T> {
     const res = await fetch(`${baseUrl}${pathSuffix}`, {
       headers: { Authorization: `Bearer ${token}` },
-      // Content types and globals read on every request; this app does its
-      // own ISR/caching at the route level.
-      cache: "no-store",
+      next: { revalidate: REVALIDATE_SECONDS },
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     });
     if (!res.ok) {
       const text = await res.text().catch(() => "");
