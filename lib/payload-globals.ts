@@ -1,3 +1,4 @@
+// Currently unused: this branch reads the globals through lib/strapi-globals.ts. Kept so the switch can be rolled back.
 import { getPayloadClient } from "./payload-client";
 
 export async function getFaq() {

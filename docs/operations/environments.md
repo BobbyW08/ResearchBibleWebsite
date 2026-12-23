@@ -31,6 +31,8 @@ Matches `.env.example` and every `process.env.*` reference in live code.
 |---|---|---|---|---|
 | `DATABASE_URI` | `preview` branch | `preview` branch (Preview-scoped) | `main` branch (Production-scoped) | Payload CMS connection. The only database variable |
 | `PAYLOAD_SECRET` | Any 32+ char string | Set | Set | JWT and cookie signing |
+| `STRAPI_URL` | Strapi URL, no trailing slash | Not set | Not set | Strapi base URL. Also read at build time for `next/image`. Must be set before `migrate/payload-to-strapi` is deployed; the deployed site does not use it |
+| `STRAPI_API_TOKEN` | "Read-only" API token | Not set | Not set | Read access to Strapi's REST API. Same timing as `STRAPI_URL` |
 | `NEON_AUTH_BASE_URL` | Neon Auth console URL | Set | Set | Visitor auth API |
 | `NEXT_PUBLIC_NEON_AUTH_BASE_URL` | Same as above | Set | Set | Client-side auth UI |
 | `NEON_AUTH_COOKIE_SECRET` | Any 32+ char string | Set | Set | Session cookie signing |
