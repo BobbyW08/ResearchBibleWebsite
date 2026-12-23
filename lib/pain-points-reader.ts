@@ -10,10 +10,11 @@ import type {
 
 // Convert Strapi Blocks-format rich text into the ContentBlock[] shape
 // expected by the existing rendering components (lib/pain-points.ts's
-// ContentBlock - {kind: "p"|"stat"|"list", html|items} - not
-// lib/parent-content/frontmatter.ts's differently-shaped type of the same
-// name). Replaces the old lexicalToContentBlocks, which had no callers left
-// once pain-points-reader.ts stopped reading Payload's Lexical JSON.
+// ContentBlock - {kind: "p"|"stat"|"list", html|items} - a name that has
+// historically also been used for a differently-shaped type elsewhere in
+// this codebase). Replaces the old lexicalToContentBlocks, which had no
+// callers left once pain-points-reader.ts stopped reading Payload's Lexical
+// JSON.
 //
 // Handles the "paragraph" and "list" node types Strapi's Blocks editor
 // produces for this content (the same two kinds

@@ -38,7 +38,6 @@ Matches `.env.example` and every `process.env.*` reference in live code.
 | `GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY` | Full PEM block | Set | Set | Drive and Sheets |
 | `INTEREST_SIGNUPS_SHEET_ID` | Sheet ID | Set | Confirm set | Interest signup and org inquiry rows |
 | `WEBHOOK_SECRET` | Any string | Set | Set | Research bible Drive sync. Rotate (BLOCKED-ON-BOBBY) |
-| `PARENT_CONTENT_WEBHOOK_SECRET` | Any string | Not set | Not set | Parent content sync. BLOCKED-ON-BOBBY |
 | `RESEND_API_KEY` | Optional | Not set | Not set | Community report emails. BLOCKED-ON-BOBBY |
 | `NOTIFY_EMAIL` | Optional | Not set | Not set | Report notification recipient. BLOCKED-ON-BOBBY |
 

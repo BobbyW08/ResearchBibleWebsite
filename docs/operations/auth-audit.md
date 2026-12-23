@@ -18,7 +18,6 @@
 | `/api/org-inquiry` | POST | No auth (public form) | Field validation |
 | `/api/search` | GET | No auth (public search on public content) | None |
 | `/api/webhooks/drive-content-sync` | POST | `X-Webhook-Secret` header, `timingSafeEqual` | Shared secret (`WEBHOOK_SECRET`) + rate limit |
-| `/api/webhooks/parent-content-sync` | POST | `X-Webhook-Secret` header, `timingSafeEqual` | Shared secret (`PARENT_CONTENT_WEBHOOK_SECRET`) + rate limit |
 
 Payload's own REST routes live under `app/(payload)/api/[...slug]` and use each collection's `access` rules.
 

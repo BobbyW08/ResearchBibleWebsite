@@ -139,7 +139,7 @@ Do NOT use: Framer, Aceternity UI, Magic UI Pro, Supabase, self-hosted better-au
 | `/api/courses/complete` | Mark a lesson complete |
 | `/api/interest-signups`, `/api/org-inquiry` | Public forms, rows appended to the Google Sheet in `INTEREST_SIGNUPS_SHEET_ID` |
 | `/api/search` | Public content search |
-| `/api/webhooks/drive-content-sync`, `/api/webhooks/parent-content-sync` | Drive sync webhooks |
+| `/api/webhooks/drive-content-sync` | Drive sync webhooks |
 
 Payload's REST API lives at `app/(payload)/api/[...slug]`.
 
@@ -214,20 +214,6 @@ Custom layout - not Fumadocs. All 10 slugs + 2 modules render via `PainPointSide
 **🔵 Adapt (13):** Public Places Without Panic · Supporting Aggressive Children · Household Finance & Money Skills · Healthy Bodies, Calm Homes · Big Transitions, Big Feelings · Raising Resilient and Kind Kids · Contribution and Chores · Modern Digital and Social World · Friendship and Social Coaching · Parental Mental Health & Substance Abuse · School Assistance · High Risk Kids · Modern Parenting
 
 **ADHD components** (`components/mdx/adhd/`, barrel `index.ts`): `DualPathwayDiagram`, `DelayAversionSlider`, `EvidenceTierToggle`, `MythbusterCards`, `PathwayComparison`, `GlossaryTooltip`, `StrategyExplorer`, `TemperamentTimeline`. Open data issue: co-occurrence discrepancy (20–30% vs ~46%), flagged in MDX. Missing citation: Jensen et al. 2001.
-
----
-
-## Parent Content Sync Pipeline
-
-Manual-only Drive to Payload pipeline for Pain Point and Awareness Module content. Separate code, endpoint, secret and Apps Script project from the parent-content-builder skill. Never add an automatic trigger.
-
-**Flow:** `parent-content-builder` skill writes `PainPoint_[Name].md` / `Module_[Name].md` to the `Parent Facing Content` Drive folder (`content/sync-config.json`) → Bobby manually runs `syncParentFacingContent()` from its own Apps Script project → `app/api/webhooks/parent-content-sync/route.ts` validates, dedups, and saves a draft in the Payload `pain-points` or `awareness-modules` collection → Bobby publishes at `/admin`. The site-owned `featured` flag is never touched by a sync.
-
-**Built:** `lib/parent-content/parse.ts` (source parser and validation, tested with `node --experimental-strip-types --test lib/parent-content/parse.test.ts`), `lib/parent-content/frontmatter.ts` (YAML reader used by the parser), webhook route, `parent_content_sync_setup.md` (Apps Script reference, use the `www` URL).
-
-**Auth:** `X-Webhook-Secret` header against `PARENT_CONTENT_WEBHOOK_SECRET` (separate from the bible route's `WEBHOOK_SECRET`).
-
-**Outstanding:** not exercised end-to-end; Apps Script project not created; `PARENT_CONTENT_WEBHOOK_SECRET` not set in Vercel Production.
 
 ---
 
@@ -356,7 +342,6 @@ node -e "const fs=require('fs'); const d=JSON.parse(fs.readFileSync('file.json')
 
 - `research-bible-builder` - builds research bibles from source documents
 - `research-bible-refinement` - updates bibles from new research; bibles are internal source documents only, no longer published to the site
-- `parent-content-builder` - transforms research bibles into parent-facing Pain Point/Module files for the Parent Content Sync Pipeline
 - `content-development-from-trends` - content packages from trend reports
 - `video-script-format` - video scripts
 - `substack-voice-structure` - Substack articles
@@ -384,7 +369,6 @@ node -e "const fs=require('fs'); const d=JSON.parse(fs.readFileSync('file.json')
 - **Media uploads ephemeral** - Payload writes to `media/`; Vercel wipes the filesystem on deploy. A persistent storage adapter needs Bobby's approval before uploading images through `/admin`. See `docs/operations/storage.md`
 - **`paths-loop.mp4` Chrome decode failure** - video renders as black box on Services hero; Bobby needs to re-export with `-movflags +faststart`
 - **Community/courses platform** - routes built; Neon Auth console settings (verification, reset, sender, Google credentials, redirect URLs) need Bobby's confirmation; not tested end-to-end
-- **Parent Content Sync Pipeline** - not exercised end-to-end; Apps Script project not created; `PARENT_CONTENT_WEBHOOK_SECRET` not set in Vercel Production
 - **Start Here Row 2 photos** - temp Unsplash stock; swap `ROW_TWO_PANELS` URL constants when real photos arrive
 - **`siteSettings` global** - not wired to `lib/links.ts` or Cal.com URLs (hardcoded)
 - **Organizations inquiry form** - confirm `INTEREST_SIGNUPS_SHEET_ID` is set in Vercel Production
@@ -412,11 +396,10 @@ node -e "const fs=require('fs'); const d=JSON.parse(fs.readFileSync('file.json')
 | Payload readers | `lib/payload-client.ts`, `lib/payload-globals.ts`, `lib/payload-courses.ts`, `lib/pain-points-reader.ts` |
 | Auth helpers | `lib/auth/server.ts` (Neon Auth client), `lib/auth/require.ts` (requireSession, requireProfile; not called) |
 | Rate limiting | `lib/rate-limit.ts` (in-memory sliding window) |
-| Shared logic | `lib/google/`, `lib/parent-content/`, `lib/tools/`, `hooks/` |
+| Shared logic | `lib/google/`, `lib/tools/`, `hooks/` |
 | Source assets (photos, logo) | `assets/` |
 | Stripe (backlogged) | `graveyard/stripe/` - revival instructions in `graveyard/stripe/README.md` |
 | Operations docs | `docs/operations/` - auth, auth-audit, backups, database, dependencies, deployment, email, environments, launch-review, lighthouse, migrations, moderation, roles-and-permissions, storage |
-| Apps Script references | `parent_content_sync_setup.md` |
 | Reference content (docs MDX, dashboard data, sync config) | `content/docs/`, `content/data/`, `content/sync-config.json` |
 | Middleware | `middleware.ts` |
 | Env template | `.env.example` |

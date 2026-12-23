@@ -4,11 +4,10 @@
  *
  * Mirrors the traversal logic of lib/pain-points-reader.ts's
  * lexicalToContentBlocks, but emits Strapi's Blocks node shapes instead of
- * this app's internal ContentBlock shape (which comes in two different,
- * unrelated forms elsewhere in the codebase: lib/pain-points.ts's
- * ContentBlock and lib/parent-content/frontmatter.ts's ContentBlock -
+ * this app's internal ContentBlock shape (which has historically come in
+ * two different, unrelated forms in this codebase, both named ContentBlock -
  * StrapiBlocksNode is deliberately a third, separate type, used only by the
- * migration script and by Tasks 7/9's own small converters).
+ * migration script and by Task 7's own small converters).
  */
 
 export type StrapiBlocksNode =
