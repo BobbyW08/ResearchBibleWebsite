@@ -1,0 +1,59 @@
+{
+  "kind": "collectionType",
+  "collectionName": "awareness_modules",
+  "info": {
+    "singularName": "awareness-module",
+    "pluralName": "awareness-modules",
+    "displayName": "Awareness Module"
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "slug": {
+      "type": "string",
+      "required": true,
+      "unique": true
+    },
+    "tag": {
+      "type": "string",
+      "required": true
+    },
+    "title": {
+      "type": "string",
+      "required": true
+    },
+    "cardTeaser": {
+      "type": "text"
+    },
+    "headline": {
+      "type": "string"
+    },
+    "icon": {
+      "type": "string"
+    },
+    "intro": {
+      "type": "text"
+    },
+    "sections": {
+      "type": "component",
+      "repeatable": true,
+      "component": "awareness-module.section"
+    },
+    "crisis": {
+      "type": "boolean",
+      "default": false
+    },
+    "deepDive": {
+      "type": "component",
+      "repeatable": false,
+      "component": "shared.deep-dive"
+    },
+    "related": {
+      "type": "component",
+      "repeatable": true,
+      "component": "shared.related-link"
+    }
+  }
+}

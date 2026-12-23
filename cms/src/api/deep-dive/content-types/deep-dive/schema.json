@@ -1,0 +1,45 @@
+{
+  "kind": "collectionType",
+  "collectionName": "deep_dives",
+  "info": {
+    "singularName": "deep-dive",
+    "pluralName": "deep-dives",
+    "displayName": "Deep Dive"
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "slug": {
+      "type": "string",
+      "required": true,
+      "unique": true
+    },
+    "title": {
+      "type": "string",
+      "required": true
+    },
+    "pillar": {
+      "type": "enumeration",
+      "enum": [
+        "stabilize",
+        "connect",
+        "structure",
+        "adapt"
+      ],
+      "required": true
+    },
+    "description": {
+      "type": "text"
+    },
+    "body": {
+      "type": "blocks",
+      "required": true
+    },
+    "noindex": {
+      "type": "boolean",
+      "default": false
+    }
+  }
+}

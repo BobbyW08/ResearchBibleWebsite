@@ -1,0 +1,16 @@
+{
+  "collectionName": "components_awareness_module_sections",
+  "info": {
+    "displayName": "Section",
+    "icon": "layout"
+  },
+  "attributes": {
+    "heading": {
+      "type": "string",
+      "required": true
+    },
+    "body": {
+      "type": "blocks"
+    }
+  }
+}

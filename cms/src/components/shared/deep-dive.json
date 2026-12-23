@@ -1,0 +1,15 @@
+{
+  "collectionName": "components_shared_deep_dives",
+  "info": {
+    "displayName": "Deep Dive Link",
+    "icon": "link"
+  },
+  "attributes": {
+    "href": {
+      "type": "string"
+    },
+    "label": {
+      "type": "string"
+    }
+  }
+}

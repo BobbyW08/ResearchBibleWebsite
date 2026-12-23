@@ -480,6 +480,175 @@ export interface AdminUser extends Struct.CollectionTypeSchema {
   };
 }
 
+export interface ApiAwarenessModuleAwarenessModule
+  extends Struct.CollectionTypeSchema {
+  collectionName: 'awareness_modules';
+  info: {
+    displayName: 'Awareness Module';
+    pluralName: 'awareness-modules';
+    singularName: 'awareness-module';
+  };
+  options: {
+    draftAndPublish: true;
+  };
+  attributes: {
+    cardTeaser: Schema.Attribute.Text;
+    createdAt: Schema.Attribute.DateTime;
+    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    crisis: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<false>;
+    deepDive: Schema.Attribute.Component<'shared.deep-dive', false>;
+    headline: Schema.Attribute.String;
+    icon: Schema.Attribute.String;
+    intro: Schema.Attribute.Text;
+    locale: Schema.Attribute.String & Schema.Attribute.Private;
+    localizations: Schema.Attribute.Relation<
+      'oneToMany',
+      'api::awareness-module.awareness-module'
+    > &
+      Schema.Attribute.Private;
+    publishedAt: Schema.Attribute.DateTime;
+    related: Schema.Attribute.Component<'shared.related-link', true>;
+    sections: Schema.Attribute.Component<'awareness-module.section', true>;
+    slug: Schema.Attribute.String &
+      Schema.Attribute.Required &
+      Schema.Attribute.Unique;
+    tag: Schema.Attribute.String & Schema.Attribute.Required;
+    title: Schema.Attribute.String & Schema.Attribute.Required;
+    updatedAt: Schema.Attribute.DateTime;
+    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+  };
+}
+
+export interface ApiDeepDiveDeepDive extends Struct.CollectionTypeSchema {
+  collectionName: 'deep_dives';
+  info: {
+    displayName: 'Deep Dive';
+    pluralName: 'deep-dives';
+    singularName: 'deep-dive';
+  };
+  options: {
+    draftAndPublish: true;
+  };
+  attributes: {
+    body: Schema.Attribute.Blocks & Schema.Attribute.Required;
+    createdAt: Schema.Attribute.DateTime;
+    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    description: Schema.Attribute.Text;
+    locale: Schema.Attribute.String & Schema.Attribute.Private;
+    localizations: Schema.Attribute.Relation<
+      'oneToMany',
+      'api::deep-dive.deep-dive'
+    > &
+      Schema.Attribute.Private;
+    noindex: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<false>;
+    pillar: Schema.Attribute.Enumeration<
+      ['stabilize', 'connect', 'structure', 'adapt']
+    > &
+      Schema.Attribute.Required;
+    publishedAt: Schema.Attribute.DateTime;
+    slug: Schema.Attribute.String &
+      Schema.Attribute.Required &
+      Schema.Attribute.Unique;
+    title: Schema.Attribute.String & Schema.Attribute.Required;
+    updatedAt: Schema.Attribute.DateTime;
+    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+  };
+}
+
+export interface ApiPainPointPainPoint extends Struct.CollectionTypeSchema {
+  collectionName: 'pain_points';
+  info: {
+    displayName: 'Pain Point';
+    pluralName: 'pain-points';
+    singularName: 'pain-point';
+  };
+  options: {
+    draftAndPublish: true;
+  };
+  attributes: {
+    backfires: Schema.Attribute.Component<'pain-point.backfire', true>;
+    cardTeaser: Schema.Attribute.Text;
+    createdAt: Schema.Attribute.DateTime;
+    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    crisis: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<false>;
+    deepDive: Schema.Attribute.Component<'shared.deep-dive', false>;
+    exampleScenario: Schema.Attribute.Text;
+    featured: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<false>;
+    headline: Schema.Attribute.String;
+    icon: Schema.Attribute.Enumeration<
+      [
+        'Flame',
+        'Smartphone',
+        'Ear',
+        'CloudLightning',
+        'Moon',
+        'Pencil',
+        'Hand',
+        'Clock',
+        'Angry',
+        'HeartCrack',
+        'Globe',
+        'TrendingUp',
+      ]
+    > &
+      Schema.Attribute.Required;
+    intro: Schema.Attribute.Text & Schema.Attribute.Required;
+    locale: Schema.Attribute.String & Schema.Attribute.Private;
+    localizations: Schema.Attribute.Relation<
+      'oneToMany',
+      'api::pain-point.pain-point'
+    > &
+      Schema.Attribute.Private;
+    publishedAt: Schema.Attribute.DateTime;
+    related: Schema.Attribute.Component<'shared.related-link', true>;
+    slug: Schema.Attribute.String &
+      Schema.Attribute.Required &
+      Schema.Attribute.Unique;
+    support: Schema.Attribute.Text;
+    tag: Schema.Attribute.String & Schema.Attribute.Required;
+    title: Schema.Attribute.String & Schema.Attribute.Required;
+    tries: Schema.Attribute.Component<'pain-point.try', true>;
+    updatedAt: Schema.Attribute.DateTime;
+    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    whatHappening: Schema.Attribute.Blocks;
+  };
+}
+
+export interface ApiTestimonialTestimonial extends Struct.CollectionTypeSchema {
+  collectionName: 'testimonials';
+  info: {
+    displayName: 'Testimonial';
+    pluralName: 'testimonials';
+    singularName: 'testimonial';
+  };
+  options: {
+    draftAndPublish: false;
+  };
+  attributes: {
+    attribution: Schema.Attribute.String & Schema.Attribute.Required;
+    createdAt: Schema.Attribute.DateTime;
+    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    locale: Schema.Attribute.String & Schema.Attribute.Private;
+    localizations: Schema.Attribute.Relation<
+      'oneToMany',
+      'api::testimonial.testimonial'
+    > &
+      Schema.Attribute.Private;
+    publishedAt: Schema.Attribute.DateTime;
+    quote: Schema.Attribute.Text & Schema.Attribute.Required;
+    updatedAt: Schema.Attribute.DateTime;
+    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+  };
+}
+
 export interface PluginContentReleasesRelease
   extends Struct.CollectionTypeSchema {
   collectionName: 'strapi_releases';
@@ -1015,6 +1184,10 @@ declare module '@strapi/strapi' {
       'admin::transfer-token': AdminTransferToken;
       'admin::transfer-token-permission': AdminTransferTokenPermission;
       'admin::user': AdminUser;
+      'api::awareness-module.awareness-module': ApiAwarenessModuleAwarenessModule;
+      'api::deep-dive.deep-dive': ApiDeepDiveDeepDive;
+      'api::pain-point.pain-point': ApiPainPointPainPoint;
+      'api::testimonial.testimonial': ApiTestimonialTestimonial;
       'plugin::content-releases.release': PluginContentReleasesRelease;
       'plugin::content-releases.release-action': PluginContentReleasesReleaseAction;
       'plugin::i18n.locale': PluginI18NLocale;

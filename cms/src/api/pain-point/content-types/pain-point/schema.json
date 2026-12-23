@@ -1,0 +1,93 @@
+{
+  "kind": "collectionType",
+  "collectionName": "pain_points",
+  "info": {
+    "singularName": "pain-point",
+    "pluralName": "pain-points",
+    "displayName": "Pain Point"
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "slug": {
+      "type": "string",
+      "required": true,
+      "unique": true
+    },
+    "tag": {
+      "type": "string",
+      "required": true
+    },
+    "title": {
+      "type": "string",
+      "required": true
+    },
+    "cardTeaser": {
+      "type": "text"
+    },
+    "headline": {
+      "type": "string"
+    },
+    "icon": {
+      "type": "enumeration",
+      "enum": [
+        "Flame",
+        "Smartphone",
+        "Ear",
+        "CloudLightning",
+        "Moon",
+        "Pencil",
+        "Hand",
+        "Clock",
+        "Angry",
+        "HeartCrack",
+        "Globe",
+        "TrendingUp"
+      ],
+      "required": true
+    },
+    "featured": {
+      "type": "boolean",
+      "default": false
+    },
+    "intro": {
+      "type": "text",
+      "required": true
+    },
+    "exampleScenario": {
+      "type": "text"
+    },
+    "whatHappening": {
+      "type": "blocks"
+    },
+    "backfires": {
+      "type": "component",
+      "repeatable": true,
+      "component": "pain-point.backfire"
+    },
+    "tries": {
+      "type": "component",
+      "repeatable": true,
+      "component": "pain-point.try"
+    },
+    "support": {
+      "type": "text"
+    },
+    "crisis": {
+      "type": "boolean",
+      "default": false
+    },
+    "deepDive": {
+      "type": "component",
+      "repeatable": false,
+      "component": "shared.deep-dive"
+    },
+    "related": {
+      "type": "component",
+      "repeatable": true,
+      "component": "shared.related-link"
+    }
+  }
+}

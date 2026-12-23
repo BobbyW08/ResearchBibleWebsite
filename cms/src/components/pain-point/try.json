@@ -1,0 +1,17 @@
+{
+  "collectionName": "components_pain_point_tries",
+  "info": {
+    "displayName": "Try",
+    "icon": "check"
+  },
+  "attributes": {
+    "title": {
+      "type": "string",
+      "required": true
+    },
+    "details": {
+      "type": "text",
+      "required": true
+    }
+  }
+}

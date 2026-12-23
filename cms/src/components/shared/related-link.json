@@ -1,0 +1,17 @@
+{
+  "collectionName": "components_shared_related_links",
+  "info": {
+    "displayName": "Related Link",
+    "icon": "link"
+  },
+  "attributes": {
+    "href": {
+      "type": "string",
+      "required": true
+    },
+    "label": {
+      "type": "string",
+      "required": true
+    }
+  }
+}

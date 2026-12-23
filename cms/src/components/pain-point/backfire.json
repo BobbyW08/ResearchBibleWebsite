@@ -1,0 +1,17 @@
+{
+  "collectionName": "components_pain_point_backfires",
+  "info": {
+    "displayName": "Backfire",
+    "icon": "alert-triangle"
+  },
+  "attributes": {
+    "title": {
+      "type": "string",
+      "required": true
+    },
+    "body": {
+      "type": "text",
+      "required": true
+    }
+  }
+}
