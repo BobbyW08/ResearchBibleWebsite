@@ -5,7 +5,7 @@ import { BlocksRenderer } from "@strapi/blocks-react-renderer";
 import Header from "@/components/marketing/header";
 import Footer from "@/components/marketing/footer";
 import { PageContainer } from "@/components/layout/page-container";
-import { getDeepDive, getAllDeepDiveSlugs, getRelatedDeepDives } from "@/lib/deep-dives-reader";
+import { getDeepDive, getRelatedDeepDives } from "@/lib/deep-dives-reader";
 import DeepDiveGate from "@/components/marketing/deep-dive-gate";
 import DeepDiveActions from "@/components/marketing/deep-dive-actions";
 import DeepDiveFeedback from "@/components/marketing/deep-dive-feedback";
@@ -15,10 +15,12 @@ import type { DeepDiveEntry } from "@/lib/deep-dives-reader";
 
 type PageProps = { params: Promise<{ slug: string }> };
 
-export async function generateStaticParams() {
-  const slugs = await getAllDeepDiveSlugs();
-  return slugs.map((slug) => ({ slug }));
-}
+// The page reads the visitor's session (checkFullAccessAndMarkRead), so it can
+// never be prerendered. Saying so matters: with generateStaticParams, any slug
+// Next.js did not see at build time (every slug, if Strapi was unreachable
+// then) fails with "Page changed from static to dynamic at runtime", a 500.
+// Strapi responses are still cached (lib/strapi-client.ts).
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
