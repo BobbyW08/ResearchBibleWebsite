@@ -5,7 +5,7 @@ import { BlocksRenderer } from "@strapi/blocks-react-renderer";
 import Header from "@/components/marketing/header";
 import Footer from "@/components/marketing/footer";
 import { PageContainer } from "@/components/layout/page-container";
-import { getPayloadClient } from "@/lib/payload-client";
+import { getDeepDive } from "@/lib/deep-dives-reader";
 import DeepDiveGate from "@/components/marketing/deep-dive-gate";
 import DeepDiveActions from "@/components/marketing/deep-dive-actions";
 import DeepDiveFeedback from "@/components/marketing/deep-dive-feedback";
@@ -31,15 +31,8 @@ export default async function AdhhdPage() {
   let docTitle = "Understanding ADHD";
 
   try {
-    const payload = await getPayloadClient();
-    const { docs } = await payload.find({
-      collection: "deep-dives",
-      where: { and: [{ slug: { equals: "adhd" } }, { _status: { equals: "published" } }] },
-      limit: 1,
-      depth: 0,
-    });
-    if (docs.length > 0) {
-      const doc = docs[0] as unknown as { title: string; body: unknown };
+    const doc = await getDeepDive("adhd");
+    if (doc) {
       docTitle = doc.title;
       rawBody = doc.body;
     }

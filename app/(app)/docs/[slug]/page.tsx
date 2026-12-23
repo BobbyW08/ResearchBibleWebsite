@@ -5,89 +5,42 @@ import { BlocksRenderer } from "@strapi/blocks-react-renderer";
 import Header from "@/components/marketing/header";
 import Footer from "@/components/marketing/footer";
 import { PageContainer } from "@/components/layout/page-container";
-import { getPayloadClient } from "@/lib/payload-client";
+import { getDeepDive, getAllDeepDiveSlugs, getRelatedDeepDives } from "@/lib/deep-dives-reader";
 import DeepDiveGate from "@/components/marketing/deep-dive-gate";
 import DeepDiveActions from "@/components/marketing/deep-dive-actions";
 import DeepDiveFeedback from "@/components/marketing/deep-dive-feedback";
 import { OPEN_TEASER_DEEP_DIVE_SLUGS } from "@/lib/deep-dive-gate";
 import { checkFullAccessAndMarkRead } from "@/lib/library-access";
-
-type DeepDiveDoc = {
-  id: string;
-  slug: string;
-  title: string;
-  pillar: string;
-  description?: string | null;
-  body: unknown;
-  noindex?: boolean;
-};
+import type { DeepDiveEntry } from "@/lib/deep-dives-reader";
 
 type PageProps = { params: Promise<{ slug: string }> };
 
 export async function generateStaticParams() {
-  try {
-    const payload = await getPayloadClient();
-    const { docs } = await payload.find({ collection: "deep-dives", limit: 200, depth: 0 });
-    return docs.map((d) => ({ slug: (d as unknown as DeepDiveDoc).slug }));
-  } catch {
-    return [];
-  }
+  const slugs = await getAllDeepDiveSlugs();
+  return slugs.map((slug) => ({ slug }));
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
-  try {
-    const payload = await getPayloadClient();
-    const { docs } = await payload.find({
-      collection: "deep-dives",
-      where: { and: [{ slug: { equals: slug } }, { _status: { equals: "published" } }] },
-      limit: 1,
-      depth: 0,
-    });
-    if (docs.length === 0) return {};
-    const doc = docs[0] as unknown as DeepDiveDoc;
-    return {
-      title: doc.title,
-      description: doc.description ?? undefined,
-      alternates: { canonical: `/docs/${slug}` },
-      robots: { index: !doc.noindex, follow: !doc.noindex },
-    };
-  } catch {
-    return {};
-  }
+  const doc = await getDeepDive(slug);
+  if (!doc) return {};
+  return {
+    title: doc.title,
+    description: doc.description ?? undefined,
+    alternates: { canonical: `/docs/${slug}` },
+    robots: { index: !doc.noindex, follow: !doc.noindex },
+  };
 }
 
 export default async function DeepDivePage({ params }: PageProps) {
   const { slug } = await params;
 
-  let doc: DeepDiveDoc | null = null;
+  let doc: DeepDiveEntry | null = null;
   let pillarDocs: { slug: string; title: string }[] = [];
   try {
-    const payload = await getPayloadClient();
-    const { docs } = await payload.find({
-      collection: "deep-dives",
-      where: { and: [{ slug: { equals: slug } }, { _status: { equals: "published" } }] },
-      limit: 1,
-      depth: 0,
-    });
-    if (docs.length > 0) {
-      doc = docs[0] as unknown as DeepDiveDoc;
-      const related = await payload.find({
-        collection: "deep-dives",
-        where: {
-          and: [
-            { pillar: { equals: doc.pillar } },
-            { _status: { equals: "published" } },
-            { slug: { not_equals: slug } },
-          ],
-        },
-        limit: 8,
-        depth: 0,
-      });
-      pillarDocs = (related.docs as unknown as DeepDiveDoc[]).map((d) => ({
-        slug: d.slug,
-        title: d.title,
-      }));
+    doc = await getDeepDive(slug);
+    if (doc) {
+      pillarDocs = await getRelatedDeepDives(doc.pillar, doc.slug, 8);
     }
   } catch {
     notFound();

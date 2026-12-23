@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { BlocksRenderer } from "@strapi/blocks-react-renderer";
-import { getPayloadClient } from "@/lib/payload-client";
+import { getDeepDive } from "@/lib/deep-dives-reader";
 import { injectAdhComponents } from "@/lib/adhd-content";
 
 export const metadata = {
@@ -41,19 +41,8 @@ export default async function DeepDivePrintPage({ params }: PageProps) {
   let body: unknown = null;
 
   try {
-    const payload = await getPayloadClient();
-    const { docs } = await payload.find({
-      collection: "deep-dives",
-      where: { and: [{ slug: { equals: slug } }, { _status: { equals: "published" } }] },
-      limit: 1,
-      depth: 0,
-    });
-    if (docs.length === 0) notFound();
-    const doc = docs[0] as unknown as {
-      title: string;
-      description?: string | null;
-      body: unknown;
-    };
+    const doc = await getDeepDive(slug);
+    if (!doc) notFound();
     title = doc.title;
     description = doc.description;
     body = doc.body;
