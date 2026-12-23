@@ -1,0 +1,61 @@
+############################
+# OS X
+############################
+.DS_Store
+.AppleDouble
+.LSOverride
+Icon
+.Spotlight-V100
+.Trashes
+
+############################
+# Linux
+############################
+*~
+
+############################
+# Windows
+############################
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+############################
+# Node.js
+############################
+node_modules
+npm-debug.log
+yarn-debug.log
+yarn-error.log
+
+############################
+# Package Managers
+############################
+.yarn
+.pnp
+.pnp.js
+
+############################
+# Tests
+############################
+coverage
+
+############################
+# Production
+############################
+build
+
+############################
+# Misc
+############################
+.env
+.env.local
+.env.*.local
+.cache
+.temp
+.tmp
+.strapi
+.strapi-updater.json
+dist
+exports
+license.txt
