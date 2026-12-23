@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import chromium from "@sparticuz/chromium";
 import puppeteer from "puppeteer-core";
-import { getPayloadClient } from "@/lib/payload-client";
+import { getDeepDive } from "@/lib/deep-dives-reader";
 
 export const runtime = "nodejs";
 // Headless rendering + PDF generation takes a few seconds; the default
@@ -17,20 +17,8 @@ export async function GET(request: Request, { params }: Params) {
 
   // Confirm the guide actually exists before paying for a headless browser
   // launch on every typo'd/scraped URL.
-  try {
-    const payload = await getPayloadClient();
-    const { docs } = await payload.find({
-      collection: "deep-dives",
-      where: { and: [{ slug: { equals: slug } }, { _status: { equals: "published" } }] },
-      limit: 1,
-      depth: 0,
-    });
-    if (docs.length === 0) {
-      return NextResponse.json({ error: "Guide not found." }, { status: 404 });
-    }
-  } catch {
-    return NextResponse.json({ error: "Guide not found." }, { status: 404 });
-  }
+  const doc = await getDeepDive(slug);
+  if (!doc) return NextResponse.json({ error: "Guide not found." }, { status: 404 });
 
   const printUrl = new URL(`/docs/${slug}/print`, request.url).toString();
 

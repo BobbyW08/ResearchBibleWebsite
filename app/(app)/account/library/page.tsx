@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth/server";
 import { getPayloadClient } from "@/lib/payload-client";
+import { getDeepDivesBySlug } from "@/lib/deep-dives-reader";
 import { getDashboardSlugs } from "@/lib/dashboard-data";
 import Header from "@/components/marketing/header";
 import Footer from "@/components/marketing/footer";
@@ -14,8 +15,6 @@ export const metadata: Metadata = {
 };
 
 export const dynamic = "force-dynamic";
-
-type DeepDiveDoc = { slug: string; title: string; description?: string | null };
 
 // Every Long Guide this visitor has opened while signed in
 // (VisitorProfiles.readSlugs, written by lib/library-access.ts). A finished
@@ -40,17 +39,7 @@ export default async function MemberLibraryPage() {
   if (profile.status === "suspended") redirect("/sign-in?error=suspended");
 
   const readSlugs = (profile.readSlugs ?? []).map((r) => r.slug);
-
-  let guides: DeepDiveDoc[] = [];
-  if (readSlugs.length > 0) {
-    const { docs } = await payload.find({
-      collection: "deep-dives",
-      where: { slug: { in: readSlugs } },
-      limit: readSlugs.length,
-      depth: 0,
-    });
-    guides = docs as unknown as DeepDiveDoc[];
-  }
+  const guides = await getDeepDivesBySlug(readSlugs);
 
   const dashboardSlugs = new Set(await getDashboardSlugs().catch(() => []));
 
