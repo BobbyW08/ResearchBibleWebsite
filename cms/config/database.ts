@@ -3,7 +3,10 @@ import type { Core } from '@strapi/strapi';
 import { isDatabaseClientKind } from '@strapi/database';
 
 const config = ({ env }: Core.Config.Shared.ConfigParams): Core.Config.Database => {
-  const client = env('DATABASE_CLIENT', 'sqlite');
+  // Postgres (Neon) is used whenever DATABASE_URL is set (Railway production/staging).
+  // With no DATABASE_URL, this falls back to SQLite for local/sandbox development,
+  // which is how Tasks 1-3 were verified and how this task's own build check works.
+  const client = env('DATABASE_URL') ? 'postgres' : env('DATABASE_CLIENT', 'sqlite');
 
   if (!isDatabaseClientKind(client)) {
     throw new Error(
@@ -37,12 +40,14 @@ const config = ({ env }: Core.Config.Shared.ConfigParams): Core.Config.Database 
     postgres: {
       client: 'postgres',
       connection: {
+        // Neon's connection string. connectionString overrides host/port/etc below when set.
         connectionString: env('DATABASE_URL'),
         host: env('DATABASE_HOST', 'localhost'),
         port: env.int('DATABASE_PORT', 5432),
         database: env('DATABASE_NAME', 'strapi'),
         user: env('DATABASE_USERNAME', 'strapi'),
         password: env('DATABASE_PASSWORD', 'strapi'),
+        // Neon requires SSL. Bobby sets DATABASE_SSL=true in Railway.
         ssl: env.bool('DATABASE_SSL', false) && {
           key: env('DATABASE_SSL_KEY', undefined),
           cert: env('DATABASE_SSL_CERT', undefined),
@@ -51,7 +56,10 @@ const config = ({ env }: Core.Config.Shared.ConfigParams): Core.Config.Database 
           cipher: env('DATABASE_SSL_CIPHER', undefined),
           rejectUnauthorized: env.bool('DATABASE_SSL_REJECT_UNAUTHORIZED', true),
         },
-        schema: env('DATABASE_SCHEMA', 'public'),
+        // Strapi's own tables live in a dedicated "strapi" schema in the same Neon
+        // project Payload uses. Never "public", and never "payload_cms" (Payload's
+        // schema stays completely untouched by Strapi).
+        schema: env('DATABASE_SCHEMA', 'strapi'),
       },
       pool: { min: env.int('DATABASE_POOL_MIN', 2), max: env.int('DATABASE_POOL_MAX', 10) },
     },
