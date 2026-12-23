@@ -491,22 +491,22 @@ export interface ApiAboutAbout extends Struct.SingleTypeSchema {
     draftAndPublish: false;
   };
   attributes: {
-    also: Schema.Attribute.String;
+    also: Schema.Attribute.Text;
     cprsId: Schema.Attribute.String;
     createdAt: Schema.Attribute.DateTime;
     createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
     credentialBadge: Schema.Attribute.String;
     currentRole: Schema.Attribute.String;
-    heroSubhead: Schema.Attribute.String;
+    heroSubhead: Schema.Attribute.Text;
     locale: Schema.Attribute.String & Schema.Attribute.Private;
     localizations: Schema.Attribute.Relation<'oneToMany', 'api::about.about'> &
       Schema.Attribute.Private;
     photo: Schema.Attribute.Media<'images'>;
-    prior: Schema.Attribute.String;
+    prior: Schema.Attribute.Text;
     publishedAt: Schema.Attribute.DateTime;
     shortAboutParagraphs: Schema.Attribute.Component<'about.paragraph', true>;
-    training: Schema.Attribute.String;
+    training: Schema.Attribute.Text;
     updatedAt: Schema.Attribute.DateTime;
     updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;

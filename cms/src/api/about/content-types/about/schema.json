@@ -12,7 +12,7 @@
   "pluginOptions": {},
   "attributes": {
     "heroSubhead": {
-      "type": "string"
+      "type": "text"
     },
     "credentialBadge": {
       "type": "string"
@@ -34,13 +34,13 @@
       "type": "string"
     },
     "training": {
-      "type": "string"
+      "type": "text"
     },
     "prior": {
-      "type": "string"
+      "type": "text"
     },
     "also": {
-      "type": "string"
+      "type": "text"
     }
   }
 }
