@@ -8,7 +8,7 @@ import {
 
 export async function getSiteLinks() {
   try {
-    const { getSiteSettings } = await import("@/lib/payload-globals");
+    const { getSiteSettings } = await import("@/lib/strapi-globals");
     const settings = await getSiteSettings();
     const subdomain =
       (settings as { substackSubdomain?: string }).substackSubdomain || SUBSTACK_SUBDOMAIN;

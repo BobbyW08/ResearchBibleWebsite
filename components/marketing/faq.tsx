@@ -1,5 +1,5 @@
 import { Badge } from "@/components/ui/badge";
-import { getFaq } from "@/lib/payload-globals";
+import { getFaq } from "@/lib/strapi-globals";
 import FaqAccordion from "@/components/marketing/faq-accordion";
 import FadeInView from "@/components/marketing/fade-in-view";
 
