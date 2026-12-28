@@ -112,8 +112,17 @@ export default async function AboutBobbyPage() {
       />
       <Header />
       <main className="flex-1">
+        <div className="border-b border-border">
+          <div className="mx-auto flex max-w-3xl items-center gap-2 px-4 py-4 text-[13px] text-muted-foreground sm:px-8 lg:max-w-5xl">
+            <Link href="/" className="hover:text-foreground transition-colors">
+              Home
+            </Link>
+            <span>/</span>
+            <span className="font-semibold text-foreground">About Bobby</span>
+          </div>
+        </div>
         <div className="mx-auto max-w-3xl px-4 py-12 sm:px-8 lg:max-w-5xl lg:py-16">
-          <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-2 lg:gap-16">
+          <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-[1.3fr_1fr] lg:gap-16">
             <div className="flex flex-col items-center gap-6 text-center lg:items-start lg:text-left">
               <h1 className="font-heading text-3xl font-medium leading-tight tracking-tight sm:text-4xl">
                 About Bobby
@@ -160,41 +169,53 @@ export default async function AboutBobbyPage() {
               <h2 className="font-heading text-lg font-medium tracking-tight text-muted-foreground">
                 The formal part
               </h2>
-              <div className="flex flex-col gap-4 text-sm text-muted-foreground">
-                <div>
-                  <p className="font-medium text-foreground">
+              <div className="flex flex-col text-sm text-muted-foreground">
+                <div className="border-b border-border py-4">
+                  <p className="mb-1 text-xs font-bold uppercase tracking-wide text-muted-foreground/70">
                     Certified Peer Recovery Specialist (CPRS)
                   </p>
-                  <p>{about.cprsId}</p>
+                  <p className="text-[14.5px] leading-relaxed text-foreground">{about.cprsId}</p>
                 </div>
-                <div>
-                  <p className="font-medium text-foreground">Current role</p>
-                  <p>{about.currentRole}</p>
+                <div className="border-b border-border py-4">
+                  <p className="mb-1 text-xs font-bold uppercase tracking-wide text-muted-foreground/70">
+                    Current role
+                  </p>
+                  <p className="text-[14.5px] leading-relaxed text-foreground">{about.currentRole}</p>
                 </div>
                 {trainingItems.length > 0 && (
-                  <div>
-                    <p className="font-medium text-foreground">Training</p>
-                    <ul className="list-disc space-y-1 pl-5">
+                  <div className="border-b border-border py-4">
+                    <p className="mb-1 text-xs font-bold uppercase tracking-wide text-muted-foreground/70">
+                      Training
+                    </p>
+                    <div className="flex flex-col gap-1 text-[14.5px] leading-relaxed text-foreground">
                       {trainingItems.map((item, index) => (
-                        <li key={index}>{item}</li>
+                        <span key={index}>— {item}</span>
                       ))}
-                    </ul>
+                    </div>
                   </div>
                 )}
-                <div>
-                  <p className="font-medium text-foreground">Prior</p>
-                  <p>{about.prior}</p>
+                <div className="border-b border-border py-4">
+                  <p className="mb-1 text-xs font-bold uppercase tracking-wide text-muted-foreground/70">
+                    Prior
+                  </p>
+                  <p className="text-[14.5px] leading-relaxed text-foreground">{about.prior}</p>
                 </div>
                 {about.also && (
-                  <div>
-                    <p className="font-medium text-foreground">Also</p>
-                    <p>{about.also as string}</p>
+                  <div className="border-b border-border py-4">
+                    <p className="mb-1 text-xs font-bold uppercase tracking-wide text-muted-foreground/70">
+                      Also
+                    </p>
+                    <p className="text-[14.5px] leading-relaxed text-foreground">{about.also as string}</p>
                   </div>
                 )}
-                <div>
-                  <p className="font-medium text-foreground">Business</p>
-                  <p>Bobby Washburn Parent Support, LLC, a registered Rhode Island business</p>
-                  <p>Insured: general liability, professional liability, cyber liability</p>
+                <div className="py-4">
+                  <p className="mb-1 text-xs font-bold uppercase tracking-wide text-muted-foreground/70">
+                    Business
+                  </p>
+                  <p className="text-[14.5px] leading-relaxed text-foreground">
+                    Bobby Washburn Parent Support, LLC — registered Rhode Island business, insured
+                    for general, professional, and cyber liability
+                  </p>
                 </div>
               </div>
             </section>
