@@ -71,7 +71,7 @@ All tokens are CSS custom properties in `app/globals.css`. One deliberate light 
 - **Animation:** Motion
 - **Booking:** Cal.com - direct outbound links to `intro-call` (not embedded). The only Cal popup is in the unwired Teen mosaic.
 - **Newsletter:** Substack embed in `components/marketing/newsletter-dialog.tsx`. Subdomain in `lib/links.ts`
-- **CMS:** Payload CMS 3.90.2 is what the live production site reads from today. Admin at `/admin`. 17 collections, 4 globals. Config in `payload.config.ts` (repo root). Collections and globals source in `src/payload/`. Admin styling comes from `@payloadcms/next/css` plus brand overrides in `src/payload/admin/custom.css` (brand red) and `src/payload/admin/Logo.tsx`, both wired in `app/(payload)/admin/[[...segments]]/layout.tsx` and `payload.config.ts`. A Strapi v5 CMS also exists in the repo (`cms/`), code-complete and committed on `migrate/payload-to-strapi`. That branch's code reads Testimonials, Pain Points, Awareness Modules, Deep Dives and the 4 globals from Strapi; it is not deployed or cut over, so the live site still reads all of them from Payload - see "Strapi CMS" below.
+- **CMS:** Payload CMS 3.90.2 is what the live production site reads from today. Admin at `/admin`. 17 collections, 4 globals. Config in `payload.config.ts` (repo root). Collections and globals source in `src/payload/`. Admin styling comes from `@payloadcms/next/css` plus brand overrides in `src/payload/admin/custom.css` (brand red) and `src/payload/admin/Logo.tsx`, both wired in `app/(payload)/admin/[[...segments]]/layout.tsx` and `payload.config.ts`. A Strapi v5 CMS also exists in the repo (`cms/`), code-complete and committed on `migrate/payload-to-strapi`. That branch's code reads Testimonials, Pain Points, Awareness Modules, Long Guides (renamed from Deep Dives), Short Guides, Blog Posts and 5 globals (FAQ, Footer, SiteSettings, About, Disclaimer) from Strapi; it is not deployed or cut over, so the live site still reads from Payload - see "Strapi CMS" below.
 - **Payments:** none at launch. Stripe code lives in `graveyard/stripe/`, with revival instructions in `graveyard/stripe/README.md`.
 - **Email:** Resend (`resend` package) for community report notifications. **Not configured:** requires `RESEND_API_KEY`, a verified sender domain, and `NOTIFY_EMAIL` in Vercel (BLOCKED-ON-BOBBY).
 - **Database:** Neon Postgres. `neon_auth` schema (Neon Auth), `payload_cms` schema (Payload), `public` schema (orphaned legacy tables; no code reads them).
@@ -96,10 +96,14 @@ Do NOT use: Framer, Aceternity UI, Magic UI Pro, Supabase, self-hosted better-au
 | `/common-pain-points` | Pain Point index (10 cards + 2 modules) | Live. `/help` 301s here |
 | `/common-pain-points/teen` | Teen pain point - uses `PainPointSidebarLayout` | Live |
 | `/common-pain-points/[slug]` | Other 9 pain points + 2 awareness modules | Live. `/help/[slug]` 301s here |
-| `/docs` | 36-topic categorized gallery | Live |
-| `/docs/adhd` | ADHD Deep Dive - dedicated route with 8 interactive components | Live |
-| `/docs/[slug]` | 35 remaining deep dives | Live as prose |
-| `/dashboard` | Lists topic dashboards; redirects straight to the topic when only one exists | Live, redirects to `/dashboard/adhd` |
+| `/parent-guides/long` | Long Guide categorized gallery | Live on `migrate/payload-to-strapi`, reads Strapi's `long-guides` collection (empty until Bobby populates it). `/docs` 301s here |
+| `/parent-guides/long/[slug]` | Individual Long Guide | Live on `migrate/payload-to-strapi`. `/docs/:slug` 301s here, `/docs/adhd` 301s to the index (the ADHD special case was dropped, not carried over) |
+| `/parent-guides/quick` | Short Guide categorized gallery | Live on `migrate/payload-to-strapi`, functional but not yet styled to the redesign |
+| `/parent-guides/quick/[slug]` | Individual Short Guide (stats, decision tree, checklist, when-to-get-help) | Live on `migrate/payload-to-strapi`, functional but not yet styled to the redesign |
+| `/blog` | Blog Post index | Live on `migrate/payload-to-strapi`, functional but not yet styled to the redesign |
+| `/blog/[slug]` | Individual Blog Post (source, synopsis, Bobby's take) | Live on `migrate/payload-to-strapi`, functional but not yet styled to the redesign |
+| `/disclaimer` | Disclaimer single type | Live on `migrate/payload-to-strapi`, functional but not yet styled to the redesign |
+| `/dashboard` | Lists topic dashboards; redirects straight to the topic when only one exists | Live, redirects to `/dashboard/adhd`. Static-JSON predecessor to `/parent-guides/quick`; not yet removed |
 | `/dashboard/[slug]` | Quick-reference dashboard for any topic with a JSON file in `content/data/` | Live for `adhd` only (the only data file) |
 | `/tools` | Tools index (unlisted) | Live |
 | `/tech-safety` | Tech Safety wizard | Live, unlisted. `/tools/tech-safety-tool` and `/tech-consequences` 301 here |
@@ -201,11 +205,13 @@ Custom layout - not Fumadocs. All 10 slugs + 2 modules render via `PainPointSide
 
 ---
 
-## Deep Dive Topics (`/docs/[slug]`)
+## Long Guide Topics (`/parent-guides/long/[slug]`)
 
-36 topics in 4 pillars, in the `deep-dives` collection. The live site reads it from Payload; this branch's code reads it from Strapi through `lib/deep-dives-reader.ts`.
+Renamed from Deep Dive (schema and Strapi content type both renamed, with a fresh `collectionName`, so the 35 previously-migrated rows do not carry over - Bobby is populating it with newly authored Long Guide content). The live site still reads the old `deep-dives` collection from Payload; this branch's code reads the new `long-guides` collection from Strapi through `lib/long-guides-reader.ts`.
 
-In this branch, `app/(app)/docs/[slug]/page.tsx` renders the Strapi Blocks `body` with `<BlocksRenderer>` from `@strapi/blocks-react-renderer`. It is `force-dynamic` because it reads the visitor's session. `app/(app)/docs/adhd/page.tsx` renders through `components/marketing/adhd-blocks.tsx`, a client component that swaps `[COMPONENT: X]` markers for the real components from `components/mdx/adhd/index.ts`. `app/(app)/docs/[slug]/print/page.tsx` is the print version that `/api/docs/[slug]/pdf` turns into a PDF.
+In this branch, `app/(app)/parent-guides/long/[slug]/page.tsx` renders the Strapi Blocks `body` with `<BlocksRenderer>` from `@strapi/blocks-react-renderer`. It is `force-dynamic` because it reads the visitor's session. `app/(app)/parent-guides/long/[slug]/print/page.tsx` is the print version that `/api/parent-guides/long/[slug]/pdf` turns into a PDF. The old ADHD special case (`app/(app)/docs/adhd/page.tsx`, the `AdhdBlocks` branch in the print page) was dropped, not moved - ADHD was already excluded from the migrated set, and ADHD is not expected as a Long Guide. `components/mdx/adhd/` itself is untouched (still used by `/dashboard/adhd`, unrelated to this migration).
+
+Short Guide (`/parent-guides/quick/[slug]`, `lib/short-guides-reader.ts`) is new, not a rename: a one-to-one companion to a Long Guide with stats, a decision tree, a checklist, and an optional "when to get help" link. Blog Post (`/blog/[slug]`, `lib/blog-posts-reader.ts`) is also new: weekly research-update posts with a source, Bobby's synopsis, and his own take. Disclaimer (`/disclaimer`, `lib/disclaimer-reader.ts`) is a new single type. All three are functional on this branch but not yet styled to the redesign.
 
 **🔴 Stabilize (9):** What Do You Want · De-Escalation · Parent Emotional Regulation · Structure & Routine · Understanding Behavior · **Understanding ADHD** · Understanding Autism Spectrum Disorder · Understanding Anxiety & Depression · Trauma Informed Parenting
 
@@ -227,7 +233,7 @@ Payload is still the live, production CMS: it is what the deployed site actually
 
 **Globals (4):** `FAQ`, `Footer`, `SiteSettings`, `About`
 
-**Migrating to Strapi (code written, not yet cut over):** `Testimonials`, `PainPoints`, `AwarenessModules`, `DeepDives`, `Media`, plus all 4 globals (`FAQ`, `Footer`, `SiteSettings`, `About`). Payload remains authoritative for these until the Task 11 Railway deploy and cutover are confirmed by Bobby.
+**Migrating to Strapi (code written, not yet cut over):** `Testimonials`, `PainPoints`, `AwarenessModules`, `DeepDives`, `Media`, plus all 4 globals (`FAQ`, `Footer`, `SiteSettings`, `About`). Payload remains authoritative for these until the Task 11 Railway deploy and cutover are confirmed by Bobby. Separately, on `migrate/payload-to-strapi` only (no Payload equivalent, never migrated from Payload): `Long Guide` (renamed from the Strapi-side `Deep Dive` content type, fresh table), `Short Guide`, `Blog Post`, and the `Disclaimer` single type - see "Strapi CMS" below.
 
 **Staying on Payload for a later, not-yet-scheduled Phase 2:** `Users` (Payload admin auth only, out of scope), `VisitorProfiles`, `Posts`, `Comments`, `Reports`, `LessonProgress`, `Entitlements`, `Enrollments`, `Courses`, `Lessons`, `InterestSignups`, `GuideFeedback`.
 
@@ -247,15 +253,15 @@ Schema source: `src/payload/collections/` and `src/payload/globals/`. Config: `p
 
 A Strapi v5 (TypeScript) app lives in `cms/` - its own subfolder with its own `package.json` and `node_modules`, separate from the main repo's. Code-complete and committed on `migrate/payload-to-strapi`. **Not yet deployed, not yet the live CMS** - Payload (above) is still what production reads from.
 
-**Collection types (4 custom, source in `cms/src/api/`):** `awareness-module`, `deep-dive`, `pain-point`, `testimonial`. A 5th collection type, Media, is handled by Strapi's built-in Media Library (Upload plugin) rather than a custom content type.
+**Collection types (7 custom, source in `cms/src/api/`):** `awareness-module`, `long-guide` (renamed from `deep-dive`, fresh `collectionName`), `short-guide`, `blog-post`, `pain-point`, `testimonial`. An 8th, Media, is handled by Strapi's built-in Media Library (Upload plugin) rather than a custom content type. `awareness-module` is slated for removal once its two live entries (`modern`, `mentalhealth`) are folded into Blog Post as early posts - a content step that needs those Blog Post entries written in Strapi first.
 
-**Single types / globals (4, source in `cms/src/api/`):** `about`, `faq`, `footer`, `site-setting` - the Strapi counterparts of Payload's `About`, `FAQ`, `Footer`, `SiteSettings` globals.
+**Single types / globals (5, source in `cms/src/api/`):** `about`, `faq`, `footer`, `site-setting` - the Strapi counterparts of Payload's `About`, `FAQ`, `Footer`, `SiteSettings` globals - plus `disclaimer`, new, with no Payload counterpart.
 
 **Components (reusable field groups, `cms/src/components/`):** `about/paragraph`, `awareness-module/section`, `faq/item`, `pain-point/backfire`, `pain-point/try`, `shared/deep-dive` ("Deep Dive Link"), `shared/related-link`.
 
 **Rich text:** Strapi's native Blocks field (not Markdown). Frontend renders it with `@strapi/blocks-react-renderer`, replacing the Lexical `<RichText>` renderer used for Payload content. `lib/migration/lexical-to-strapi-blocks.ts` converts existing Lexical bodies to Blocks JSON for the one-time data migration: headings, text formatting, links, ordered and nested lists, quotes and line breaks. It reports anything Blocks cannot hold (such as divider lines), and the migration script logs it.
 
-**Frontend readers (this branch's code, not deployed):** `lib/strapi-client.ts` (fetch wrapper: 60-second revalidate, 10-second timeout), `lib/strapi-globals.ts` (4 globals), `lib/pain-points-reader.ts` (Pain Points, Awareness Modules) and `lib/deep-dives-reader.ts` (Deep Dives, including the PDF route and Member Library). Every read of the migrated content goes to Strapi. Readers log failures with a `[strapi]` prefix and return `null` or `[]`. Lists sort by `createdAt:desc`. They need `STRAPI_URL` and `STRAPI_API_TOKEN`; `next.config.ts` also reads `STRAPI_URL` at build time to allow Strapi's images. `lib/payload-globals.ts` is unused and kept for rollback.
+**Frontend readers (this branch's code, not deployed):** `lib/strapi-client.ts` (fetch wrapper: 60-second revalidate, 10-second timeout), `lib/strapi-globals.ts` (4 globals) and `lib/disclaimer-reader.ts` (the 5th, same single-type pattern), `lib/pain-points-reader.ts` (Pain Points, Awareness Modules), `lib/long-guides-reader.ts` (Long Guides, including the PDF route and Member Library - renamed from `lib/deep-dives-reader.ts`), `lib/short-guides-reader.ts` (Short Guides) and `lib/blog-posts-reader.ts` (Blog Posts). Every read of the migrated content goes to Strapi. Readers log failures with a `[strapi]` prefix and return `null` or `[]`. Lists sort by `createdAt:desc`. They need `STRAPI_URL` and `STRAPI_API_TOKEN`; `next.config.ts` also reads `STRAPI_URL` at build time to allow Strapi's images. `lib/payload-globals.ts` is unused and kept for rollback.
 
 **Data migration:** `scripts/migrate-payload-to-strapi.ts` (one-time, re-runnable without duplicating entries) reads `payload_cms` tables via raw SQL and POSTs into Strapi's content-manager REST API. Not yet run against real data.
 
@@ -323,8 +329,8 @@ Middleware (`middleware.ts`) redirects requests without a Neon Auth session cook
 
 ## Content Protection / SEO
 
-- `app/robots.ts`: Googlebot and retrieval crawlers (ChatGPT Search, Perplexity, Claude search) may crawl everything except `/admin`. Training crawlers (GPTBot, ClaudeBot, CCBot and others) are blocked site-wide. All other agents are blocked from `/docs/`, `/common-pain-points/`, `/admin`, `/api/` and the auth and gated routes. `/research/` is not disallowed - per-entry `noindex` controls visibility.
-- `app/sitemap.ts`: static routes + `/docs/[slug]` + `/common-pain-points/[slug]` + `/research/[slug]` (non-`noindex` only)
+- `app/robots.ts`: Googlebot and retrieval crawlers (ChatGPT Search, Perplexity, Claude search) may crawl everything except `/admin`. Training crawlers (GPTBot, ClaudeBot, CCBot and others) are blocked site-wide. All other agents are blocked from `/parent-guides/` (both `long` and `quick`), `/common-pain-points/`, `/admin`, `/api/` and the auth and gated routes. `/research/`, `/blog/` and `/disclaimer` are not disallowed - per-entry `noindex` controls visibility where that applies.
+- `app/sitemap.ts`: static routes + `/parent-guides/long/[slug]` + `/parent-guides/quick/[slug]` + `/blog/[slug]` + `/common-pain-points/[slug]` + `/research/[slug]` (non-`noindex` only)
 
 ---
 
@@ -409,7 +415,7 @@ node -e "const fs=require('fs'); const d=JSON.parse(fs.readFileSync('file.json')
 - **Pending copy from Bobby:** About-Bobby page content, FAQ answers, Community Guidelines text and crisis notice wording
 - **Community report emails** - `RESEND_API_KEY`, verified Resend sender domain, and `NOTIFY_EMAIL` needed in Vercel Production before report notification emails work
 - **Cookie consent banner** - confirm whether GDPR/CCPA consent UI is required for the launch audience (legal decision)
-- **ADHD accessibility** - keyboard + screen reader test of interactive components before promoting `/docs/adhd` as a flagship page
+- **ADHD accessibility** - moot on `migrate/payload-to-strapi`: the dedicated `/docs/adhd` route was dropped (not carried to `/parent-guides/long`) since ADHD is excluded from the migrated Long Guide set. `components/mdx/adhd/` is still live on `/dashboard/adhd` (Payload/static-JSON, unaffected)
 - **Orphaned `public` tables** - safe to drop once community and courses are confirmed live on Payload
 
 ---
@@ -424,12 +430,12 @@ node -e "const fs=require('fs'); const d=JSON.parse(fs.readFileSync('file.json')
 | Marketing sections | `components/marketing/` |
 | Tools UI | `components/marketing/tools/tech-safety-tool/` |
 | MDX components | `components/mdx/`, ADHD in `components/mdx/adhd/` |
-| Dashboard UI | `components/dashboard/`; data in `content/data/`, loaded by `lib/dashboard-data.ts` |
+| Dashboard UI | `components/dashboard/`; data in `content/data/`, loaded by `lib/dashboard-data.ts`. Static-JSON predecessor to the Strapi-backed `/parent-guides/quick`, not yet removed |
 | Pain point components | `components/pain-points/teen-route/` (Teen mosaic, unwired) |
 | Payload schema | `payload.config.ts` (root), collections/globals in `src/payload/`, admin branding in `src/payload/admin/` |
 | Strapi schema | `cms/` - separate Strapi v5 app, own `package.json`/`node_modules`; content types in `cms/src/api/`, components in `cms/src/components/`. Code-complete, not deployed |
 | Payload readers | `lib/payload-client.ts`, `lib/payload-globals.ts` (unused, kept for rollback), `lib/payload-courses.ts` |
-| Strapi readers | `lib/strapi-client.ts`, `lib/strapi-globals.ts`, `lib/pain-points-reader.ts`, `lib/deep-dives-reader.ts` (this branch's code, not deployed) |
+| Strapi readers | `lib/strapi-client.ts`, `lib/strapi-globals.ts`, `lib/disclaimer-reader.ts`, `lib/pain-points-reader.ts`, `lib/long-guides-reader.ts` (renamed from `lib/deep-dives-reader.ts`), `lib/short-guides-reader.ts`, `lib/blog-posts-reader.ts` (this branch's code, not deployed) |
 | Payload-to-Strapi data migration | `scripts/migrate-payload-to-strapi.ts` (one-time, re-runnable script; not yet run against real data) |
 | Auth helpers | `lib/auth/server.ts` (Neon Auth client), `lib/auth/require.ts` (requireSession, requireProfile; not called) |
 | Rate limiting | `lib/rate-limit.ts` (in-memory sliding window) |
