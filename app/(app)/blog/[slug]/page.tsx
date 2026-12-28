@@ -4,10 +4,22 @@ import Link from "next/link";
 import { BlocksRenderer } from "@strapi/blocks-react-renderer";
 import Header from "@/components/marketing/header";
 import Footer from "@/components/marketing/footer";
-import { PageContainer } from "@/components/layout/page-container";
 import { getBlogPost } from "@/lib/blog-posts-reader";
 
 type PageProps = { params: Promise<{ slug: string }> };
+
+function formatDate(iso?: string) {
+  if (!iso) return null;
+  try {
+    return new Date(iso).toLocaleDateString("en-US", {
+      month: "long",
+      day: "numeric",
+      year: "numeric",
+    });
+  } catch {
+    return null;
+  }
+}
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
@@ -30,26 +42,37 @@ export default async function BlogPostPage({ params }: PageProps) {
     <div className="flex flex-1 flex-col">
       <Header />
       <main className="flex-1">
-        <PageContainer className="py-12 lg:py-16">
-          <nav className="mb-6 text-sm text-muted-foreground">
+        <div className="border-b border-border">
+          <div className="mx-auto flex max-w-2xl items-center gap-2 px-4 py-4 text-[13px] text-muted-foreground sm:px-8">
+            <Link href="/" className="hover:text-foreground transition-colors">
+              Home
+            </Link>
+            <span>/</span>
             <Link href="/blog" className="hover:text-foreground transition-colors">
               Blog
             </Link>
-            <span className="mx-2">/</span>
-            <span>{doc.title}</span>
-          </nav>
+            <span>/</span>
+            <span className="truncate font-semibold text-foreground">{doc.title}</span>
+          </div>
+        </div>
 
-          {doc.category && (
-            <p className="text-xs font-semibold uppercase tracking-widest text-primary">
-              {doc.category}
-            </p>
-          )}
-          <h1 className="mt-1 font-heading text-3xl font-medium tracking-tight sm:text-4xl">
+        <div className="mx-auto max-w-2xl px-4 py-12 sm:px-8 lg:py-16">
+          <div className="flex items-center gap-2">
+            {doc.category && (
+              <span className="text-xs font-semibold uppercase tracking-widest text-primary">
+                {doc.category}
+              </span>
+            )}
+            {formatDate(doc.createdAt) && (
+              <span className="text-xs text-muted-foreground">{formatDate(doc.createdAt)}</span>
+            )}
+          </div>
+          <h1 className="mt-2 font-heading text-3xl font-bold tracking-tight sm:text-4xl">
             {doc.title}
           </h1>
 
           {doc.sourceTitle && (
-            <p className="mt-3 text-sm text-muted-foreground">
+            <p className="mt-4 text-sm text-muted-foreground">
               Source:{" "}
               {doc.sourceUrl ? (
                 <a
@@ -66,13 +89,21 @@ export default async function BlogPostPage({ params }: PageProps) {
             </p>
           )}
 
-          <p className="mt-6 text-base text-muted-foreground">{doc.synopsis}</p>
+          <p className="mt-6 font-subtitle text-lg leading-relaxed text-muted-foreground">
+            {doc.synopsis}
+          </p>
 
-          <article className="prose prose-neutral mt-8 max-w-none dark:prose-invert">
-            <h2 className="font-heading text-xl font-medium">My take</h2>
+          <article className="prose prose-neutral mt-8 max-w-none border-t border-border pt-8 dark:prose-invert">
+            <h2 className="font-heading text-xl font-bold">My take</h2>
             <BlocksRenderer content={doc.take as unknown as Parameters<typeof BlocksRenderer>[0]["content"]} />
           </article>
-        </PageContainer>
+
+          <div className="mt-10">
+            <Link href="/blog" className="text-sm font-semibold text-primary">
+              ← Back to Blog
+            </Link>
+          </div>
+        </div>
       </main>
       <Footer />
     </div>
