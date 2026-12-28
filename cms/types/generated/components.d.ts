@@ -86,6 +86,29 @@ export interface SharedRelatedLink extends Struct.ComponentSchema {
   };
 }
 
+export interface ShortGuideChecklistItem extends Struct.ComponentSchema {
+  collectionName: 'components_short_guide_checklist_items';
+  info: {
+    displayName: 'Checklist Item';
+    icon: 'check';
+  };
+  attributes: {
+    text: Schema.Attribute.String & Schema.Attribute.Required;
+  };
+}
+
+export interface ShortGuideStat extends Struct.ComponentSchema {
+  collectionName: 'components_short_guide_stats';
+  info: {
+    displayName: 'Stat';
+    icon: 'chart-bar';
+  };
+  attributes: {
+    label: Schema.Attribute.String & Schema.Attribute.Required;
+    value: Schema.Attribute.String & Schema.Attribute.Required;
+  };
+}
+
 declare module '@strapi/strapi' {
   export namespace Public {
     export interface ComponentSchemas {
@@ -96,6 +119,8 @@ declare module '@strapi/strapi' {
       'pain-point.try': PainPointTry;
       'shared.deep-dive': SharedDeepDive;
       'shared.related-link': SharedRelatedLink;
+      'short-guide.checklist-item': ShortGuideChecklistItem;
+      'short-guide.stat': ShortGuideStat;
     }
   }
 }

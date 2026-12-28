@@ -554,37 +554,66 @@ export interface ApiAwarenessModuleAwarenessModule
   };
 }
 
-export interface ApiDeepDiveDeepDive extends Struct.CollectionTypeSchema {
-  collectionName: 'deep_dives';
+export interface ApiBlogPostBlogPost extends Struct.CollectionTypeSchema {
+  collectionName: 'blog_posts';
   info: {
-    displayName: 'Deep Dive';
-    pluralName: 'deep-dives';
-    singularName: 'deep-dive';
+    displayName: 'Blog Post';
+    pluralName: 'blog-posts';
+    singularName: 'blog-post';
   };
   options: {
     draftAndPublish: true;
+  };
+  attributes: {
+    category: Schema.Attribute.String;
+    createdAt: Schema.Attribute.DateTime;
+    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    locale: Schema.Attribute.String & Schema.Attribute.Private;
+    localizations: Schema.Attribute.Relation<
+      'oneToMany',
+      'api::blog-post.blog-post'
+    > &
+      Schema.Attribute.Private;
+    noindex: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<false>;
+    publishedAt: Schema.Attribute.DateTime;
+    slug: Schema.Attribute.String &
+      Schema.Attribute.Required &
+      Schema.Attribute.Unique;
+    sourceTitle: Schema.Attribute.String;
+    sourceUrl: Schema.Attribute.String;
+    synopsis: Schema.Attribute.Text & Schema.Attribute.Required;
+    take: Schema.Attribute.Blocks & Schema.Attribute.Required;
+    title: Schema.Attribute.String & Schema.Attribute.Required;
+    updatedAt: Schema.Attribute.DateTime;
+    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+  };
+}
+
+export interface ApiDisclaimerDisclaimer extends Struct.SingleTypeSchema {
+  collectionName: 'disclaimer';
+  info: {
+    displayName: 'Disclaimer';
+    pluralName: 'disclaimers';
+    singularName: 'disclaimer';
+  };
+  options: {
+    draftAndPublish: false;
   };
   attributes: {
     body: Schema.Attribute.Blocks & Schema.Attribute.Required;
     createdAt: Schema.Attribute.DateTime;
     createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
-    description: Schema.Attribute.Text;
+    lastUpdated: Schema.Attribute.Date;
     locale: Schema.Attribute.String & Schema.Attribute.Private;
     localizations: Schema.Attribute.Relation<
       'oneToMany',
-      'api::deep-dive.deep-dive'
+      'api::disclaimer.disclaimer'
     > &
       Schema.Attribute.Private;
-    noindex: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<false>;
-    pillar: Schema.Attribute.Enumeration<
-      ['stabilize', 'connect', 'structure', 'adapt']
-    > &
-      Schema.Attribute.Required;
     publishedAt: Schema.Attribute.DateTime;
-    slug: Schema.Attribute.String &
-      Schema.Attribute.Required &
-      Schema.Attribute.Unique;
     title: Schema.Attribute.String & Schema.Attribute.Required;
     updatedAt: Schema.Attribute.DateTime;
     updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
@@ -641,6 +670,44 @@ export interface ApiFooterFooter extends Struct.SingleTypeSchema {
       Schema.Attribute.Private;
     publishedAt: Schema.Attribute.DateTime;
     tagline: Schema.Attribute.String;
+    updatedAt: Schema.Attribute.DateTime;
+    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+  };
+}
+
+export interface ApiLongGuideLongGuide extends Struct.CollectionTypeSchema {
+  collectionName: 'long_guides';
+  info: {
+    displayName: 'Long Guide';
+    pluralName: 'long-guides';
+    singularName: 'long-guide';
+  };
+  options: {
+    draftAndPublish: true;
+  };
+  attributes: {
+    body: Schema.Attribute.Blocks & Schema.Attribute.Required;
+    createdAt: Schema.Attribute.DateTime;
+    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    description: Schema.Attribute.Text;
+    locale: Schema.Attribute.String & Schema.Attribute.Private;
+    localizations: Schema.Attribute.Relation<
+      'oneToMany',
+      'api::long-guide.long-guide'
+    > &
+      Schema.Attribute.Private;
+    noindex: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<false>;
+    pillar: Schema.Attribute.Enumeration<
+      ['stabilize', 'connect', 'structure', 'adapt']
+    > &
+      Schema.Attribute.Required;
+    publishedAt: Schema.Attribute.DateTime;
+    slug: Schema.Attribute.String &
+      Schema.Attribute.Required &
+      Schema.Attribute.Unique;
+    title: Schema.Attribute.String & Schema.Attribute.Required;
     updatedAt: Schema.Attribute.DateTime;
     updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
@@ -705,6 +772,51 @@ export interface ApiPainPointPainPoint extends Struct.CollectionTypeSchema {
     updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
     whatHappening: Schema.Attribute.Blocks;
+  };
+}
+
+export interface ApiShortGuideShortGuide extends Struct.CollectionTypeSchema {
+  collectionName: 'short_guides';
+  info: {
+    displayName: 'Short Guide';
+    pluralName: 'short-guides';
+    singularName: 'short-guide';
+  };
+  options: {
+    draftAndPublish: true;
+  };
+  attributes: {
+    checklist: Schema.Attribute.Component<'short-guide.checklist-item', true>;
+    createdAt: Schema.Attribute.DateTime;
+    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    decisionTree: Schema.Attribute.Blocks;
+    locale: Schema.Attribute.String & Schema.Attribute.Private;
+    localizations: Schema.Attribute.Relation<
+      'oneToMany',
+      'api::short-guide.short-guide'
+    > &
+      Schema.Attribute.Private;
+    longGuide: Schema.Attribute.Relation<
+      'oneToOne',
+      'api::long-guide.long-guide'
+    >;
+    noindex: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<false>;
+    pillar: Schema.Attribute.Enumeration<
+      ['stabilize', 'connect', 'structure', 'adapt']
+    > &
+      Schema.Attribute.Required;
+    publishedAt: Schema.Attribute.DateTime;
+    slug: Schema.Attribute.String &
+      Schema.Attribute.Required &
+      Schema.Attribute.Unique;
+    stats: Schema.Attribute.Component<'short-guide.stat', true>;
+    title: Schema.Attribute.String & Schema.Attribute.Required;
+    updatedAt: Schema.Attribute.DateTime;
+    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    whenToGetHelpBody: Schema.Attribute.Blocks;
+    whenToGetHelpLink: Schema.Attribute.Component<'shared.related-link', false>;
   };
 }
 
@@ -1303,10 +1415,13 @@ declare module '@strapi/strapi' {
       'admin::user': AdminUser;
       'api::about.about': ApiAboutAbout;
       'api::awareness-module.awareness-module': ApiAwarenessModuleAwarenessModule;
-      'api::deep-dive.deep-dive': ApiDeepDiveDeepDive;
+      'api::blog-post.blog-post': ApiBlogPostBlogPost;
+      'api::disclaimer.disclaimer': ApiDisclaimerDisclaimer;
       'api::faq.faq': ApiFaqFaq;
       'api::footer.footer': ApiFooterFooter;
+      'api::long-guide.long-guide': ApiLongGuideLongGuide;
       'api::pain-point.pain-point': ApiPainPointPainPoint;
+      'api::short-guide.short-guide': ApiShortGuideShortGuide;
       'api::site-setting.site-setting': ApiSiteSettingSiteSetting;
       'api::testimonial.testimonial': ApiTestimonialTestimonial;
       'plugin::content-releases.release': PluginContentReleasesRelease;
