@@ -26,10 +26,10 @@ export type OfferCardData = {
 
 function OfferCard({ anchorId, title, description, details, availability, cta }: OfferCardData) {
   return (
-    <Card id={anchorId} className="h-full scroll-mt-24 py-8">
-      <CardContent className="flex h-full flex-col gap-4 px-7">
+    <Card id={anchorId} className="h-full scroll-mt-24 rounded-lg py-7">
+      <CardContent className="flex h-full flex-col gap-3 px-7">
         <div className="flex items-start justify-between gap-3">
-          <h3 className="font-heading text-xl font-medium text-foreground">{title}</h3>
+          <h3 className="font-heading text-lg font-bold tracking-tight text-foreground">{title}</h3>
           {availability && (
             <Badge
               variant={availability === "available" ? "default" : "outline"}
@@ -39,17 +39,17 @@ function OfferCard({ anchorId, title, description, details, availability, cta }:
             </Badge>
           )}
         </div>
-        <p className="text-base font-normal text-muted-foreground">{description}</p>
+        <p className="text-sm leading-relaxed text-muted-foreground">{description}</p>
         <ul className="flex flex-col gap-1.5 text-sm font-medium text-foreground">
           {details.map((line) => (
             <li key={line}>{line}</li>
           ))}
         </ul>
         {cta && (
-          <div className="mt-auto flex flex-col gap-1.5 pt-3">
+          <div className="mt-auto flex flex-col gap-2 pt-3">
             {cta.kind === "newsletter" && (
-              <NewsletterDialog triggerClassName="inline-flex w-fit items-center gap-1 text-sm font-semibold text-primary transition-all hover:gap-2">
-                {cta.label} →
+              <NewsletterDialog triggerClassName="inline-flex w-fit items-center justify-center rounded px-5 py-2.5 text-sm font-bold bg-primary text-primary-foreground">
+                {cta.label}
               </NewsletterDialog>
             )}
             {cta.kind === "link" && (
@@ -57,9 +57,9 @@ function OfferCard({ anchorId, title, description, details, availability, cta }:
                 href={cta.href}
                 target={cta.external ? "_blank" : undefined}
                 rel={cta.external ? "noopener noreferrer" : undefined}
-                className="inline-flex w-fit items-center gap-1 text-sm font-semibold text-primary transition-all hover:gap-2"
+                className="inline-flex w-fit items-center justify-center rounded px-5 py-2.5 text-sm font-bold bg-primary text-primary-foreground"
               >
-                {cta.label} →
+                {cta.label}
               </Link>
             )}
             {cta.kind === "interest-signup" && (
