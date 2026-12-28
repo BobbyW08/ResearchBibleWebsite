@@ -417,6 +417,8 @@ node -e "const fs=require('fs'); const d=JSON.parse(fs.readFileSync('file.json')
 - **Cookie consent banner** - confirm whether GDPR/CCPA consent UI is required for the launch audience (legal decision)
 - **ADHD accessibility** - moot on `migrate/payload-to-strapi`: the dedicated `/docs/adhd` route was dropped (not carried to `/parent-guides/long`) since ADHD is excluded from the migrated Long Guide set. `components/mdx/adhd/` is still live on `/dashboard/adhd` (Payload/static-JSON, unaffected)
 - **Orphaned `public` tables** - safe to drop once community and courses are confirmed live on Payload
+- **FAQ page** - no dedicated `/faq` route exists (Bobby's call); the homepage `#faq` section is the only FAQ surface. A restyle to `FAQ.dc.html`'s content/tone is a lower-priority follow-up, not scheduled
+- **Tech Safety quiz trim** - deferred at Bobby's request. `/tech-safety` stays today's device-setup/parental-controls guide (device picker, Wi-Fi panel, workarounds list, consequence framework, checklist), not trimmed to the wireframe's 6-question quiz, until Bobby supplies the real questions/result copy
 
 ---
 
