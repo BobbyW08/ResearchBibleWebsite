@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import Header from "@/components/marketing/header";
 import Footer from "@/components/marketing/footer";
+import PlaceholderPhoto from "@/components/marketing/placeholder-photo";
 import { PageContainer } from "@/components/layout/page-container";
 import OrgInquiryForm from "@/components/marketing/organizations/org-inquiry-form";
 import { Card, CardContent } from "@/components/ui/card";
@@ -42,29 +44,54 @@ export default function OrganizationsPage() {
     <div className="flex flex-1 flex-col">
       <Header />
       <main className="flex-1">
+        {/* Breadcrumb */}
+        <div className="border-b border-border">
+          <div className="mx-auto flex max-w-6xl items-center gap-2 px-4 py-4 text-[13px] text-muted-foreground sm:px-8">
+            <Link href="/" className="hover:text-foreground transition-colors">
+              Home
+            </Link>
+            <span>/</span>
+            <span className="font-semibold text-foreground">Services for Organizations</span>
+          </div>
+        </div>
+
         {/* Hero */}
         <section className="border-b border-border">
-          <PageContainer className="py-16 text-center lg:py-24">
-            <p className="text-xs font-semibold uppercase tracking-widest text-primary">
-              For Organizations and Nonprofits
-            </p>
-            <h1 className="mt-3 font-heading text-3xl font-medium leading-tight tracking-tight sm:text-4xl">
-              Your staff sits across from parents every day.
-            </h1>
-            <p className="mx-auto mt-5 max-w-2xl text-base font-normal text-muted-foreground">
-              Case managers, behavioral specialists, family advocates, and clinicians. Good
-              intentions are not always enough to make those conversations land. Peer-delivered
-              support fills a gap that no clinical hire fills, especially with families who are
-              hardest to reach through traditional services.
-            </p>
+          <PageContainer className="py-16 lg:py-20">
+            <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:gap-14">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-widest text-primary">
+                  For Organizations
+                </p>
+                <h1 className="mt-3 font-heading text-3xl font-medium leading-tight tracking-tight sm:text-4xl">
+                  Your staff sits across from parents every day.
+                </h1>
+                <p className="mt-5 max-w-xl text-base font-normal text-muted-foreground">
+                  Case managers, behavioral specialists, family advocates, and clinicians. Good
+                  intentions are not always enough to make those conversations land. Peer-delivered
+                  support fills a gap that no clinical hire fills, especially with families who are
+                  hardest to reach through traditional services.
+                </p>
+                <Link
+                  href="#inquiry"
+                  className="mt-7 inline-flex items-center gap-2 rounded px-6 py-3 text-sm font-bold bg-primary text-primary-foreground"
+                >
+                  Talk to us
+                </Link>
+              </div>
+              <PlaceholderPhoto
+                alt="Team / staff training photo"
+                className="aspect-[4/3] w-full rounded-lg"
+              />
+            </div>
           </PageContainer>
         </section>
 
         {/* Offer cards */}
-        <section className="border-b border-border">
+        <section className="border-b border-border bg-muted/30">
           <PageContainer className="py-16 lg:py-20">
             <h2 className="font-heading text-2xl font-medium tracking-tight sm:text-3xl">
-              What I Offer
+              Services offered
             </h2>
             <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2">
               {OFFER_CARDS.map((card) => (
@@ -84,23 +111,31 @@ export default function OrganizationsPage() {
         </section>
 
         {/* Inquiry form */}
-        <section id="inquiry" className="scroll-mt-20">
-          <div className="mx-auto max-w-2xl px-4 py-16 sm:px-8 lg:py-20">
-            <p className="text-xs font-semibold uppercase tracking-widest text-primary">
-              Get in touch
-            </p>
-            <h2 className="mt-3 font-heading text-2xl font-medium tracking-tight sm:text-3xl">
-              Start a conversation
+        <section id="inquiry" className="scroll-mt-20 bg-brand-black py-16 lg:py-20">
+          <div className="mx-auto max-w-xl px-4 sm:px-8">
+            <h2 className="font-heading text-2xl font-medium tracking-tight text-white sm:text-3xl">
+              Introduce your organization
             </h2>
-            <p className="mt-4 text-base font-normal text-muted-foreground">
-              Use this form to introduce your organization and what you are working on. No
-              commitment, no pitch. Do not include any family or client information in this form.
+            <p className="mt-2 text-sm text-white/70">
+              No commitment, no pitch, just a conversation about whether this fits.
             </p>
-            <div className="mt-10">
+            <p className="mt-2 text-xs italic text-white/50">
+              Do not include any family or client information in this form.
+            </p>
+            <div className="mt-7 rounded-xl bg-background p-7">
               <OrgInquiryForm />
             </div>
           </div>
         </section>
+
+        {/* Credentials footer note */}
+        <div className="mx-auto max-w-2xl px-4 py-8 text-center sm:px-8">
+          <p className="text-[13px] text-muted-foreground">
+            CPRS certified through the Rhode Island Certification Board. Registered and insured.
+            Provides peer support and parenting education only, not therapy, diagnosis, or
+            medical advice.
+          </p>
+        </div>
       </main>
       <Footer />
     </div>
