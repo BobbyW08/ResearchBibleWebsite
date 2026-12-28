@@ -1,0 +1,13 @@
+{
+  "collectionName": "components_short_guide_checklist_items",
+  "info": {
+    "displayName": "Checklist Item",
+    "icon": "check"
+  },
+  "attributes": {
+    "text": {
+      "type": "string",
+      "required": true
+    }
+  }
+}

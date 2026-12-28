@@ -1,10 +1,10 @@
 {
   "kind": "collectionType",
-  "collectionName": "deep_dives",
+  "collectionName": "blog_posts",
   "info": {
-    "singularName": "deep-dive",
-    "pluralName": "deep-dives",
-    "displayName": "Deep Dive"
+    "singularName": "blog-post",
+    "pluralName": "blog-posts",
+    "displayName": "Blog Post"
   },
   "options": {
     "draftAndPublish": true
@@ -20,22 +20,22 @@
       "type": "string",
       "required": true
     },
-    "pillar": {
-      "type": "enumeration",
-      "enum": [
-        "stabilize",
-        "connect",
-        "structure",
-        "adapt"
-      ],
+    "sourceTitle": {
+      "type": "string"
+    },
+    "sourceUrl": {
+      "type": "string"
+    },
+    "synopsis": {
+      "type": "text",
       "required": true
     },
-    "description": {
-      "type": "text"
-    },
-    "body": {
+    "take": {
       "type": "blocks",
       "required": true
+    },
+    "category": {
+      "type": "string"
     },
     "noindex": {
       "type": "boolean",

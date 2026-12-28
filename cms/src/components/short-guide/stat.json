@@ -1,0 +1,17 @@
+{
+  "collectionName": "components_short_guide_stats",
+  "info": {
+    "displayName": "Stat",
+    "icon": "chart-bar"
+  },
+  "attributes": {
+    "value": {
+      "type": "string",
+      "required": true
+    },
+    "label": {
+      "type": "string",
+      "required": true
+    }
+  }
+}

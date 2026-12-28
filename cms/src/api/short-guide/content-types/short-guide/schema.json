@@ -1,0 +1,64 @@
+{
+  "kind": "collectionType",
+  "collectionName": "short_guides",
+  "info": {
+    "singularName": "short-guide",
+    "pluralName": "short-guides",
+    "displayName": "Short Guide"
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "slug": {
+      "type": "string",
+      "required": true,
+      "unique": true
+    },
+    "title": {
+      "type": "string",
+      "required": true
+    },
+    "pillar": {
+      "type": "enumeration",
+      "enum": [
+        "stabilize",
+        "connect",
+        "structure",
+        "adapt"
+      ],
+      "required": true
+    },
+    "longGuide": {
+      "type": "relation",
+      "relation": "oneToOne",
+      "target": "api::long-guide.long-guide"
+    },
+    "stats": {
+      "type": "component",
+      "repeatable": true,
+      "component": "short-guide.stat"
+    },
+    "decisionTree": {
+      "type": "blocks"
+    },
+    "checklist": {
+      "type": "component",
+      "repeatable": true,
+      "component": "short-guide.checklist-item"
+    },
+    "whenToGetHelpBody": {
+      "type": "blocks"
+    },
+    "whenToGetHelpLink": {
+      "type": "component",
+      "repeatable": false,
+      "component": "shared.related-link"
+    },
+    "noindex": {
+      "type": "boolean",
+      "default": false
+    }
+  }
+}
