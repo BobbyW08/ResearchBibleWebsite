@@ -57,7 +57,7 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: "*",
         allow: "/",
-        disallow: [...PRIVATE_PATHS, "/docs/", "/common-pain-points/"],
+        disallow: [...PRIVATE_PATHS, "/parent-guides/", "/common-pain-points/"],
       },
     ],
     sitemap: "https://peerparentsupport.org/sitemap.xml",

@@ -5,10 +5,10 @@ import Footer from "@/components/marketing/footer";
 import { getStrapiClient, logStrapiError } from "@/lib/strapi-client";
 
 export const metadata: Metadata = {
-  title: "Deep Dives | Peer Parent Support",
+  title: "Parent Guides | Peer Parent Support",
   description:
-    "Research-backed deep dives on parenting topics — organized across four pillars.",
-  alternates: { canonical: "/docs" },
+    "Research-backed guides on parenting topics — organized across four pillars.",
+  alternates: { canonical: "/parent-guides/long" },
 };
 
 const PILLAR_ORDER = ["stabilize", "connect", "structure", "adapt"] as const;
@@ -25,7 +25,7 @@ const PILLAR_COLORS: Record<string, string> = {
   adapt: "text-blue-600",
 };
 
-type DeepDiveDoc = {
+type LongGuideDoc = {
   id: string;
   slug: string;
   title: string;
@@ -33,24 +33,24 @@ type DeepDiveDoc = {
   description?: string | null;
 };
 
-export default async function DocsPage() {
-  const grouped: Record<string, DeepDiveDoc[]> = {};
+export default async function LongGuidesIndexPage() {
+  const grouped: Record<string, LongGuideDoc[]> = {};
 
   try {
-    const docs = await getStrapiClient().find("deep-dives", {
+    const docs = await getStrapiClient().find("long-guides", {
       status: "published",
       fields: ["slug", "title", "pillar", "description"],
       sort: "createdAt:desc",
       pagination: { pageSize: 200 },
     });
     for (const doc of docs) {
-      const d = doc as unknown as DeepDiveDoc;
+      const d = doc as unknown as LongGuideDoc;
       if (!grouped[d.pillar]) grouped[d.pillar] = [];
       grouped[d.pillar].push(d);
     }
   } catch (error) {
     // Strapi not ready — show empty state
-    logStrapiError("deep dive index", error);
+    logStrapiError("long guide index", error);
   }
 
   return (
@@ -58,7 +58,7 @@ export default async function DocsPage() {
       <Header />
       <main className="flex-1">
         <div className="mx-auto max-w-6xl px-4 py-12 sm:px-8 lg:py-16">
-          <h1 className="font-heading text-3xl font-medium tracking-tight">Deep Dives</h1>
+          <h1 className="font-heading text-3xl font-medium tracking-tight">Parent Guides</h1>
           <p className="mt-3 text-base text-muted-foreground max-w-xl">
             Research-backed guides organized across four parenting pillars.
           </p>
@@ -82,7 +82,7 @@ export default async function DocsPage() {
                       {topics.map((topic) => (
                         <Link
                           key={topic.id}
-                          href={`/docs/${topic.slug}`}
+                          href={`/parent-guides/long/${topic.slug}`}
                           className="group rounded-lg border border-border p-4 hover:border-primary hover:bg-primary/5 transition-colors"
                         >
                           <p className="font-heading text-sm font-medium leading-snug group-hover:text-primary transition-colors">

@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import { getAllHelpEntries } from "@/lib/pain-points-reader";
-import { getAllDeepDiveSlugs } from "@/lib/deep-dives-reader";
+import { getAllLongGuideSlugs } from "@/lib/long-guides-reader";
 
 const SITE_URL = "https://peerparentsupport.org";
 
@@ -11,26 +11,26 @@ const STATIC_ROUTES = [
   "/services/organizations",
   "/common-pain-points",
   "/tech-safety",
-  "/docs",
+  "/parent-guides/long",
   "/legal",
   "/faq",
 ];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const deepDiveSlugs = await getAllDeepDiveSlugs();
+  const longGuideSlugs = await getAllLongGuideSlugs();
   const helpEntries = await getAllHelpEntries();
 
   const staticEntries: MetadataRoute.Sitemap = STATIC_ROUTES.map((route) => ({
     url: `${SITE_URL}${route}`,
   }));
 
-  const docsEntries: MetadataRoute.Sitemap = deepDiveSlugs.map((slug) => ({
-    url: `${SITE_URL}/docs/${slug}`,
+  const longGuideEntries: MetadataRoute.Sitemap = longGuideSlugs.map((slug) => ({
+    url: `${SITE_URL}/parent-guides/long/${slug}`,
   }));
 
   const helpEntriesSitemap: MetadataRoute.Sitemap = helpEntries.map((entry) => ({
     url: `${SITE_URL}/common-pain-points/${entry.slug}`,
   }));
 
-  return [...staticEntries, ...docsEntries, ...helpEntriesSitemap];
+  return [...staticEntries, ...longGuideEntries, ...helpEntriesSitemap];
 }

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import chromium from "@sparticuz/chromium";
 import puppeteer from "puppeteer-core";
-import { getDeepDive } from "@/lib/deep-dives-reader";
+import { getLongGuide } from "@/lib/long-guides-reader";
 
 export const runtime = "nodejs";
 // Headless rendering + PDF generation takes a few seconds; the default
@@ -17,10 +17,10 @@ export async function GET(request: Request, { params }: Params) {
 
   // Confirm the guide actually exists before paying for a headless browser
   // launch on every typo'd/scraped URL.
-  const doc = await getDeepDive(slug);
+  const doc = await getLongGuide(slug);
   if (!doc) return NextResponse.json({ error: "Guide not found." }, { status: 404 });
 
-  const printUrl = new URL(`/docs/${slug}/print`, request.url).toString();
+  const printUrl = new URL(`/parent-guides/long/${slug}/print`, request.url).toString();
 
   let browser: Awaited<ReturnType<typeof puppeteer.launch>> | null = null;
   try {
@@ -46,7 +46,7 @@ export async function GET(request: Request, { params }: Params) {
       },
     });
   } catch (error) {
-    console.error(`PDF generation failed for /docs/${slug}:`, error);
+    console.error(`PDF generation failed for /parent-guides/long/${slug}:`, error);
     return NextResponse.json({ error: "Could not generate the PDF right now." }, { status: 500 });
   } finally {
     if (browser) await browser.close();

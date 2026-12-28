@@ -24,7 +24,7 @@ afterEach(() => {
 
 test("requests are cached with a revalidate time and carry a timeout signal", async () => {
   respondWith({ data: [] });
-  await getStrapiClient().find("deep-dives");
+  await getStrapiClient().find("long-guides");
   const { init } = calls[0];
   assert.equal(init.next?.revalidate, 60);
   assert.equal(init.cache, undefined);
@@ -33,7 +33,7 @@ test("requests are cached with a revalidate time and carry a timeout signal", as
 
 test("serializes sort, fields and $in filters into Strapi's query format", async () => {
   respondWith({ data: [{ slug: "adhd" }] });
-  const docs = await getStrapiClient().find("deep-dives", {
+  const docs = await getStrapiClient().find("long-guides", {
     fields: ["slug", "title"],
     filters: { slug: { $in: ["adhd", "values"] } },
     sort: "createdAt:desc",
@@ -41,7 +41,7 @@ test("serializes sort, fields and $in filters into Strapi's query format", async
   assert.deepEqual(docs, [{ slug: "adhd" }]);
   assert.equal(
     decodeURIComponent(calls[0].url),
-    `${BASE}/api/deep-dives?fields[0]=slug&fields[1]=title` +
+    `${BASE}/api/long-guides?fields[0]=slug&fields[1]=title` +
       "&filters[slug][$in][0]=adhd&filters[slug][$in][1]=values&sort=createdAt:desc",
   );
 });

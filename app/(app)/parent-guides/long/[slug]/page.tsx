@@ -5,13 +5,13 @@ import { BlocksRenderer } from "@strapi/blocks-react-renderer";
 import Header from "@/components/marketing/header";
 import Footer from "@/components/marketing/footer";
 import { PageContainer } from "@/components/layout/page-container";
-import { getDeepDive, getRelatedDeepDives } from "@/lib/deep-dives-reader";
+import { getLongGuide, getRelatedLongGuides } from "@/lib/long-guides-reader";
 import DeepDiveGate from "@/components/marketing/deep-dive-gate";
 import DeepDiveActions from "@/components/marketing/deep-dive-actions";
 import DeepDiveFeedback from "@/components/marketing/deep-dive-feedback";
 import { OPEN_TEASER_DEEP_DIVE_SLUGS } from "@/lib/deep-dive-gate";
 import { checkFullAccessAndMarkRead } from "@/lib/library-access";
-import type { DeepDiveEntry } from "@/lib/deep-dives-reader";
+import type { LongGuideEntry } from "@/lib/long-guides-reader";
 
 type PageProps = { params: Promise<{ slug: string }> };
 
@@ -24,25 +24,25 @@ export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
-  const doc = await getDeepDive(slug);
+  const doc = await getLongGuide(slug);
   if (!doc) return {};
   return {
     title: doc.title,
     description: doc.description ?? undefined,
-    alternates: { canonical: `/docs/${slug}` },
+    alternates: { canonical: `/parent-guides/long/${slug}` },
     robots: { index: !doc.noindex, follow: !doc.noindex },
   };
 }
 
-export default async function DeepDivePage({ params }: PageProps) {
+export default async function LongGuidePage({ params }: PageProps) {
   const { slug } = await params;
 
-  let doc: DeepDiveEntry | null = null;
+  let doc: LongGuideEntry | null = null;
   let pillarDocs: { slug: string; title: string }[] = [];
   try {
-    doc = await getDeepDive(slug);
+    doc = await getLongGuide(slug);
     if (doc) {
-      pillarDocs = await getRelatedDeepDives(doc.pillar, doc.slug, 8);
+      pillarDocs = await getRelatedLongGuides(doc.pillar, doc.slug, 8);
     }
   } catch {
     notFound();
@@ -61,8 +61,8 @@ export default async function DeepDivePage({ params }: PageProps) {
             {/* Main article */}
             <div>
               <nav className="mb-6 text-sm text-muted-foreground">
-                <Link href="/docs" className="hover:text-foreground transition-colors">
-                  Deep Dives
+                <Link href="/parent-guides/long" className="hover:text-foreground transition-colors">
+                  Parent Guides
                 </Link>
                 <span className="mx-2">/</span>
                 <span>{doc.title}</span>
@@ -101,10 +101,10 @@ export default async function DeepDivePage({ params }: PageProps) {
             <aside className="hidden lg:block">
               <div className="sticky top-8">
                 <Link
-                  href="/docs"
+                  href="/parent-guides/long"
                   className="text-sm text-muted-foreground hover:text-foreground transition-colors"
                 >
-                  &larr; All deep dives
+                  &larr; All guides
                 </Link>
 
                 {pillarDocs.length > 0 && (
@@ -116,7 +116,7 @@ export default async function DeepDivePage({ params }: PageProps) {
                       {pillarDocs.map((related) => (
                         <li key={related.slug}>
                           <Link
-                            href={`/docs/${related.slug}`}
+                            href={`/parent-guides/long/${related.slug}`}
                             className="text-sm text-muted-foreground hover:text-foreground transition-colors"
                           >
                             {related.title}

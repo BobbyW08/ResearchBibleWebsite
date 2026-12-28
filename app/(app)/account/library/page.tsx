@@ -3,7 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth/server";
 import { getPayloadClient } from "@/lib/payload-client";
-import { getDeepDivesBySlug } from "@/lib/deep-dives-reader";
+import { getLongGuidesBySlug } from "@/lib/long-guides-reader";
 import { getDashboardSlugs } from "@/lib/dashboard-data";
 import Header from "@/components/marketing/header";
 import Footer from "@/components/marketing/footer";
@@ -39,7 +39,7 @@ export default async function MemberLibraryPage() {
   if (profile.status === "suspended") redirect("/sign-in?error=suspended");
 
   const readSlugs = (profile.readSlugs ?? []).map((r) => r.slug);
-  const guides = await getDeepDivesBySlug(readSlugs);
+  const guides = await getLongGuidesBySlug(readSlugs);
 
   const dashboardSlugs = new Set(await getDashboardSlugs().catch(() => []));
 
@@ -58,7 +58,7 @@ export default async function MemberLibraryPage() {
             <div className="mt-12 rounded-lg border border-border bg-card p-8 text-center">
               <p className="text-base text-muted-foreground">
                 Nothing here yet.{" "}
-                <Link href="/docs" className="font-medium text-secondary">
+                <Link href="/parent-guides/long" className="font-medium text-secondary">
                   Browse the Long Guide library
                 </Link>{" "}
                 to get started.
@@ -69,7 +69,7 @@ export default async function MemberLibraryPage() {
               {guides.map((guide) => (
                 <Link
                   key={guide.slug}
-                  href={`/docs/${guide.slug}`}
+                  href={`/parent-guides/long/${guide.slug}`}
                   className="flex flex-col gap-2 rounded-lg border border-border bg-card p-5 transition hover:border-primary/40"
                 >
                   <h2 className="font-heading text-base font-medium text-foreground">

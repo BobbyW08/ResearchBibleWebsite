@@ -14,7 +14,7 @@ const ONE_OFF_ROUTES = [
   { label: "Services (parents)", href: "/services" },
   { label: "Services (organizations)", href: "/services/organizations" },
   { label: "Common pain points index", href: "/common-pain-points" },
-  { label: "Docs gallery", href: "/docs" },
+  { label: "Parent Guides gallery", href: "/parent-guides/long" },
   { label: "Dashboard", href: "/dashboard" },
   { label: "Tech Safety & Consequence Setup", href: "/tech-safety" },
   { label: "Tools", href: "/tools" },

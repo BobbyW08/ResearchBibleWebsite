@@ -9,8 +9,8 @@ const strapiUrl = process.env.STRAPI_URL ? new URL(process.env.STRAPI_URL) : nul
 
 const nextConfig: NextConfig = {
   transpilePackages: ["@payloadcms/next", "@payloadcms/ui"],
-  // @sparticuz/chromium and puppeteer-core (Deep Dive PDF generation, see
-  // app/api/docs/[slug]/pdf/route.ts) ship native binaries and dynamic
+  // @sparticuz/chromium and puppeteer-core (Long Guide PDF generation, see
+  // app/api/parent-guides/long/[slug]/pdf/route.ts) ship native binaries and dynamic
   // requires that don't bundle well — keep them external instead.
   serverExternalPackages: ["@sparticuz/chromium", "puppeteer-core"],
   turbopack: {
@@ -68,6 +68,21 @@ const nextConfig: NextConfig = {
       {
         source: "/help/:slug",
         destination: "/common-pain-points/:slug",
+        permanent: true,
+      },
+      {
+        source: "/docs",
+        destination: "/parent-guides/long",
+        permanent: true,
+      },
+      {
+        source: "/docs/adhd",
+        destination: "/parent-guides/long",
+        permanent: true,
+      },
+      {
+        source: "/docs/:slug",
+        destination: "/parent-guides/long/:slug",
         permanent: true,
       },
     ];

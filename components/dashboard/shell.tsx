@@ -60,7 +60,7 @@ function DashboardSidebar({
           <SidebarMenu>
             <SidebarMenuItem>
               <SidebarMenuButton
-                render={<Link href="/docs" />}
+                render={<Link href="/parent-guides/long" />}
                 className="rounded-lg text-sm px-3 py-2 h-9"
               >
                 <BookOpen />
