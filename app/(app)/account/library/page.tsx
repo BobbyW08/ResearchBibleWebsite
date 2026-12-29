@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth/server";
 import { getPayloadClient } from "@/lib/payload-client";
 import { getLongGuidesBySlug } from "@/lib/long-guides-reader";
-import { getDashboardSlugs } from "@/lib/dashboard-data";
+import { getAllShortGuideSlugs } from "@/lib/short-guides-reader";
 import Header from "@/components/marketing/header";
 import Footer from "@/components/marketing/footer";
 import { PageContainer } from "@/components/layout/page-container";
@@ -41,7 +41,7 @@ export default async function MemberLibraryPage() {
   const readSlugs = (profile.readSlugs ?? []).map((r) => r.slug);
   const guides = await getLongGuidesBySlug(readSlugs);
 
-  const dashboardSlugs = new Set(await getDashboardSlugs().catch(() => []));
+  const shortGuideSlugs = new Set(await getAllShortGuideSlugs());
 
   return (
     <div className="flex flex-1 flex-col">
@@ -78,7 +78,7 @@ export default async function MemberLibraryPage() {
                   {guide.description && (
                     <p className="text-sm text-muted-foreground">{guide.description}</p>
                   )}
-                  {dashboardSlugs.has(guide.slug) && (
+                  {shortGuideSlugs.has(guide.slug) && (
                     <span className="mt-1 text-xs font-medium text-secondary">
                       + Quick Guide available
                     </span>
