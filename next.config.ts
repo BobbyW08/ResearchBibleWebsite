@@ -85,6 +85,16 @@ const nextConfig: NextConfig = {
         destination: "/parent-guides/long/:slug",
         permanent: true,
       },
+      {
+        source: "/common-pain-points/modern",
+        destination: "/blog/modern",
+        permanent: true,
+      },
+      {
+        source: "/common-pain-points/mentalhealth",
+        destination: "/blog/mentalhealth",
+        permanent: true,
+      },
     ];
   },
 };

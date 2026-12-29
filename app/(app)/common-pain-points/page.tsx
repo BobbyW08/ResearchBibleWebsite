@@ -51,14 +51,18 @@ export default async function HelpIndexPage() {
             ))}
           </div>
 
-          <p className="mt-12 mb-4 text-xs font-semibold uppercase tracking-wide text-primary">
-            Big picture
-          </p>
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-            {awarenessModules.map((module) => (
-              <PainPointCard key={module.slug} entry={module} />
-            ))}
-          </div>
+          {awarenessModules.length > 0 && (
+            <>
+              <p className="mt-12 mb-4 text-xs font-semibold uppercase tracking-wide text-primary">
+                Big picture
+              </p>
+              <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+                {awarenessModules.map((module) => (
+                  <PainPointCard key={module.slug} entry={module} />
+                ))}
+              </div>
+            </>
+          )}
         </div>
       </main>
       <Footer />

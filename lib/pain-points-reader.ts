@@ -130,6 +130,12 @@ export async function getAllPainPoints(): Promise<PainPointTopic[]> {
   }
 }
 
+// Both "modern" and "mentalhealth" have been migrated to Blog Post entries
+// (/blog/modern, /blog/mentalhealth) and are retired from Pain Points. Old
+// links redirect via next.config.ts; this filter keeps either slug from
+// resurfacing here if its awareness-module record is ever republished.
+const RETIRED_AWARENESS_MODULE_SLUGS = ["modern", "mentalhealth"];
+
 export async function getAllAwarenessModules(): Promise<AwarenessModule[]> {
   try {
     const docs = await getStrapiClient().find("awareness-modules", {
@@ -138,7 +144,9 @@ export async function getAllAwarenessModules(): Promise<AwarenessModule[]> {
       pagination: { pageSize: 50 },
       populate: "*",
     });
-    return docs.map(mapAwarenessModule);
+    return docs
+      .map(mapAwarenessModule)
+      .filter((doc) => !RETIRED_AWARENESS_MODULE_SLUGS.includes(doc.slug));
   } catch (error) {
     logStrapiError("getAllAwarenessModules", error);
     return [];
@@ -167,6 +175,8 @@ export async function getHelpEntry(slug: string): Promise<HelpEntry | undefined>
       populate: "*",
     });
     if (ppDocs.length > 0) return mapPainPoint(ppDocs[0]);
+
+    if (RETIRED_AWARENESS_MODULE_SLUGS.includes(slug)) return undefined;
 
     const modDocs = await getStrapiClient().find("awareness-modules", {
       status: "published",
