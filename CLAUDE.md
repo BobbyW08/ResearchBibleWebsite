@@ -62,6 +62,8 @@ Details: `docs/operations/auth.md`, `docs/operations/auth-audit.md`, `docs/opera
 
 All tokens are CSS custom properties in `app/globals.css`. One deliberate light identity - no dark mode.
 
+**Logo:** `assets/logo/logo.tsx` renders a single PNG lockup (`assets/logo/6.png` - stacked "PPS" mark + "Peer Parent Support" wordmark), replacing the prior four-SVG stacked/horizontal × color/white system. The wordmark renders in the site's off-white (`#F8F8F8`), so it's only legible on a dark field (footer, hero header) - on the light `bg-background` header/mobile-menu state it visually reduces to just the "PPS" mark, since the wordmark blends into the background. No light-field variant exists yet; `onDark` is still accepted on `<Logo>` for call-site compatibility but has no effect with only one asset.
+
 ---
 
 ## Tech Stack (locked - no new dependencies without approval)
@@ -96,15 +98,14 @@ Do NOT use: Framer, Aceternity UI, Magic UI Pro, Supabase, self-hosted better-au
 | `/common-pain-points` | Pain Point index (10 cards + 2 modules) | Live. `/help` 301s here |
 | `/common-pain-points/teen` | Teen pain point - uses `PainPointSidebarLayout` | Live |
 | `/common-pain-points/[slug]` | Other 9 pain points + 2 awareness modules | Live. `/help/[slug]` 301s here |
-| `/parent-guides/long` | Long Guide categorized gallery | Live on `migrate/payload-to-strapi`, reads Strapi's `long-guides` collection (empty until Bobby populates it). `/docs` 301s here |
+| `/parent-guides/long` | Long Guide categorized gallery | Live on `migrate/payload-to-strapi`, reads Strapi's `long-guides` collection (empty until Bobby populates it) and is styled to the redesign (pillar pills, CTA footer). `/docs` 301s here |
 | `/parent-guides/long/[slug]` | Individual Long Guide | Live on `migrate/payload-to-strapi`. `/docs/:slug` 301s here, `/docs/adhd` 301s to the index (the ADHD special case was dropped, not carried over) |
-| `/parent-guides/quick` | Short Guide categorized gallery | Live on `migrate/payload-to-strapi`, functional but not yet styled to the redesign |
-| `/parent-guides/quick/[slug]` | Individual Short Guide (stats, decision tree, checklist, when-to-get-help) | Live on `migrate/payload-to-strapi`, functional but not yet styled to the redesign |
-| `/blog` | Blog Post index | Live on `migrate/payload-to-strapi`, functional but not yet styled to the redesign |
-| `/blog/[slug]` | Individual Blog Post (source, synopsis, Bobby's take) | Live on `migrate/payload-to-strapi`, functional but not yet styled to the redesign |
+| `/parent-guides/quick` | Short Guide categorized gallery | Live on `migrate/payload-to-strapi`, styled to the redesign |
+| `/parent-guides/quick/[slug]` | Individual Short Guide (stats, decision tree, checklist, when-to-get-help) | Live on `migrate/payload-to-strapi`, styled to the redesign |
+| `/blog` | Blog Post index | Live on `migrate/payload-to-strapi`, styled to the redesign. Two posts live (`modern`, `mentalhealth` - migrated from the retired Awareness Module collection) |
+| `/blog/[slug]` | Individual Blog Post (source, synopsis, Bobby's take) | Live on `migrate/payload-to-strapi`, styled to the redesign |
 | `/disclaimer` | Disclaimer single type | Live on `migrate/payload-to-strapi`, functional but not yet styled to the redesign |
-| `/dashboard` | Lists topic dashboards; redirects straight to the topic when only one exists | Live, redirects to `/dashboard/adhd`. Static-JSON predecessor to `/parent-guides/quick`; not yet removed |
-| `/dashboard/[slug]` | Quick-reference dashboard for any topic with a JSON file in `content/data/` | Live for `adhd` only (the only data file) |
+| `/faq` | Standalone FAQ page, grouped by category, with pricing and a Cal.com CTA | Live, static pricing copy + Strapi `faq` global content |
 | `/tools` | Tools index (unlisted) | Live |
 | `/tech-safety` | Tech Safety wizard | Live, unlisted. `/tools/tech-safety-tool` and `/tech-consequences` 301 here |
 | `/legal` | Legal & Disclaimers | Live, static |
@@ -167,7 +168,7 @@ Section order in `app/(app)/page.tsx` (content wrapped in `<main>`):
 ## Services Pages
 
 **`/services` (For Parents):**
-- Hero: pinned scroll section (`components/marketing/services/wedged-hero-headline.tsx`) - "We Build"/"Your Path" converge over a looping video, then "Together" reveals. **Known issue:** `public/videos/paths-loop.mp4` fails to decode in Chrome (non-faststart encoding) and renders as a black box until Bobby re-exports the video.
+- Hero: pinned scroll section (`components/marketing/services/wedged-hero-headline.tsx`) - "We Build"/"Your Path"/"Together" reveals over a centered layout with no video dependency. The prior version depended on `public/videos/paths-loop.mp4`, which failed to decode in Chrome; removing that dependency during the redesign resolved the bug as a side effect.
 - "My Approach" section: `ModalityCards` (`components/marketing/services/modality-cards.tsx`) - 4 flip-cards at `sm`+, accordion on mobile. Inverted palette (`bg-brand-charcoal`).
 - "What I Offer": 4 `OfferCard`s. 1:1 Sessions → Cal.com. Weekly Group/Live Q&As/Cohorts → `InterestSignupWidget` POSTs to `/api/interest-signups`.
 - `OfferCard`s for 1:1 Sessions and Weekly Group have anchor IDs (`#one-on-one`, `#weekly-group`) for Start Here deep links.
@@ -178,7 +179,9 @@ Section order in `app/(app)/page.tsx` (content wrapped in `<main>`):
 
 ## Pain Point Pages
 
-Custom layout - not Fumadocs. All 10 slugs + 2 modules render via `PainPointSidebarLayout` (`components/marketing/pain-point-sidebar-layout.tsx`). Data from the `pain-points` and `awareness-modules` collections via `lib/pain-points-reader.ts` (logs and falls back to `[]` on error). The live site reads them from Payload; this branch's code reads them from Strapi.
+Custom layout - not Fumadocs. All 10 slugs render via `PainPointSidebarLayout` (`components/marketing/pain-point-sidebar-layout.tsx`). Data from the `pain-points` collection via `lib/pain-points-reader.ts` (logs and falls back to `[]` on error). The live site reads them from Payload; this branch's code reads them from Strapi.
+
+The `awareness-modules` collection and its reader (`getAllAwarenessModules`, `getHelpEntry`'s module branch, `AwarenessModuleDetail`) are still wired up in code, but its two former entries (`modern`, `mentalhealth`) are retired: migrated to Blog Post entries at `/blog/modern` and `/blog/mentalhealth`, both now deleted outright from Strapi (the collection is confirmed empty, 0 published/0 draft), with `RETIRED_AWARENESS_MODULE_SLUGS` in `lib/pain-points-reader.ts` kept as a defensive filter in case either slug is ever re-created in Strapi. `next.config.ts` 301s the old `/common-pain-points/modern` and `/common-pain-points/mentalhealth` URLs to their new Blog locations. The Pain Points Index's "Big picture" section only renders when `awarenessModules` is non-empty, so it's currently hidden.
 
 | Slug | Topic | Deep-dive link |
 |---|---|---|
@@ -209,7 +212,7 @@ Custom layout - not Fumadocs. All 10 slugs + 2 modules render via `PainPointSide
 
 Renamed from Deep Dive (schema and Strapi content type both renamed, with a fresh `collectionName`, so the 35 previously-migrated rows do not carry over - Bobby is populating it with newly authored Long Guide content). The live site still reads the old `deep-dives` collection from Payload; this branch's code reads the new `long-guides` collection from Strapi through `lib/long-guides-reader.ts`.
 
-In this branch, `app/(app)/parent-guides/long/[slug]/page.tsx` renders the Strapi Blocks `body` with `<BlocksRenderer>` from `@strapi/blocks-react-renderer`. It is `force-dynamic` because it reads the visitor's session. `app/(app)/parent-guides/long/[slug]/print/page.tsx` is the print version that `/api/parent-guides/long/[slug]/pdf` turns into a PDF. The old ADHD special case (`app/(app)/docs/adhd/page.tsx`, the `AdhdBlocks` branch in the print page) was dropped, not moved - ADHD was already excluded from the migrated set, and ADHD is not expected as a Long Guide. `components/mdx/adhd/` itself is untouched (still used by `/dashboard/adhd`, unrelated to this migration).
+In this branch, `app/(app)/parent-guides/long/[slug]/page.tsx` renders the Strapi Blocks `body` with `<BlocksRenderer>` from `@strapi/blocks-react-renderer`. It is `force-dynamic` because it reads the visitor's session. `app/(app)/parent-guides/long/[slug]/print/page.tsx` is the print version that `/api/parent-guides/long/[slug]/pdf` turns into a PDF. The old ADHD special case (`app/(app)/docs/adhd/page.tsx`, the `AdhdBlocks` branch in the print page) was dropped, not moved - ADHD was already excluded from the migrated set, and ADHD is not expected as a Long Guide. `components/mdx/adhd/` itself is untouched and orphaned (no live route imports it - see the Long Guide Topics section below).
 
 Short Guide (`/parent-guides/quick/[slug]`, `lib/short-guides-reader.ts`) is new, not a rename: a one-to-one companion to a Long Guide with stats, a decision tree, a checklist, and an optional "when to get help" link. Blog Post (`/blog/[slug]`, `lib/blog-posts-reader.ts`) is also new: weekly research-update posts with a source, Bobby's synopsis, and his own take. Disclaimer (`/disclaimer`, `lib/disclaimer-reader.ts`) is a new single type. All three are functional on this branch but not yet styled to the redesign.
 
@@ -221,7 +224,7 @@ Short Guide (`/parent-guides/quick/[slug]`, `lib/short-guides-reader.ts`) is new
 
 **🔵 Adapt (13):** Public Places Without Panic · Supporting Aggressive Children · Household Finance & Money Skills · Healthy Bodies, Calm Homes · Big Transitions, Big Feelings · Raising Resilient and Kind Kids · Contribution and Chores · Modern Digital and Social World · Friendship and Social Coaching · Parental Mental Health & Substance Abuse · School Assistance · High Risk Kids · Modern Parenting
 
-**ADHD components** (`components/mdx/adhd/`, barrel `index.ts`): `DualPathwayDiagram`, `DelayAversionSlider`, `EvidenceTierToggle`, `MythbusterCards`, `PathwayComparison`, `GlossaryTooltip`, `StrategyExplorer`, `TemperamentTimeline`. Open data issue: co-occurrence discrepancy (20–30% vs ~46%), flagged in MDX. Missing citation: Jensen et al. 2001.
+**ADHD components** (`components/mdx/adhd/`, barrel `index.ts`): `DualPathwayDiagram`, `DelayAversionSlider`, `EvidenceTierToggle`, `MythbusterCards`, `PathwayComparison`, `GlossaryTooltip`, `StrategyExplorer`, `TemperamentTimeline`. Orphaned: no live route imports these or `lib/adhd-content.ts`/`lib/adhd-blocks-injector.ts`/`components/marketing/adhd-blocks.tsx` (confirmed by a full-repo grep) - not `/dashboard/adhd` as an earlier version of this file claimed, since that route read from `lib/dashboard-data.ts`/`content/data/adhd.json` instead and was removed entirely (see Task 12 above). Open data issue: co-occurrence discrepancy (20–30% vs ~46%), flagged in MDX. Missing citation: Jensen et al. 2001.
 
 ---
 
@@ -253,7 +256,7 @@ Schema source: `src/payload/collections/` and `src/payload/globals/`. Config: `p
 
 A Strapi v5 (TypeScript) app lives in `cms/` - its own subfolder with its own `package.json` and `node_modules`, separate from the main repo's. Code-complete and committed on `migrate/payload-to-strapi`. **Not yet deployed, not yet the live CMS** - Payload (above) is still what production reads from.
 
-**Collection types (7 custom, source in `cms/src/api/`):** `awareness-module`, `long-guide` (renamed from `deep-dive`, fresh `collectionName`), `short-guide`, `blog-post`, `pain-point`, `testimonial`. An 8th, Media, is handled by Strapi's built-in Media Library (Upload plugin) rather than a custom content type. `awareness-module` is slated for removal once its two live entries (`modern`, `mentalhealth`) are folded into Blog Post as early posts - a content step that needs those Blog Post entries written in Strapi first.
+**Collection types (7 custom, source in `cms/src/api/`):** `awareness-module`, `long-guide` (renamed from `deep-dive`, fresh `collectionName`), `short-guide`, `blog-post`, `pain-point`, `testimonial`. An 8th, Media, is handled by Strapi's built-in Media Library (Upload plugin) rather than a custom content type. `awareness-module`'s two former entries (`modern`, `mentalhealth`) are both deleted outright from Strapi now (their content lives on only in the migrated Blog Post entries, `/blog/modern` and `/blog/mentalhealth`) - the collection is confirmed empty (0 published, 0 draft). `RETIRED_AWARENESS_MODULE_SLUGS` in `lib/pain-points-reader.ts` is kept as a defensive filter against either slug resurfacing if ever re-created, not dead code. The content type itself (schema, controller, routes) is still in the codebase and the collection is now genuinely empty, so it's ready to be removed as a content type - that removal itself hasn't been done in this pass.
 
 **Single types / globals (5, source in `cms/src/api/`):** `about`, `faq`, `footer`, `site-setting` - the Strapi counterparts of Payload's `About`, `FAQ`, `Footer`, `SiteSettings` globals - plus `disclaimer`, new, with no Payload counterpart.
 
@@ -399,10 +402,11 @@ node -e "const fs=require('fs'); const d=JSON.parse(fs.readFileSync('file.json')
 
 ## Open Items
 
-- **`STRAPI_API_TOKEN` env var mismatch (Preview)** - Vercel's project env has `STRAPI_APP_TOKEN` set, not `STRAPI_API_TOKEN`, which is what `lib/strapi-client.ts` actually reads (`getStrapiClient()` throws when it's missing, every reader catches and falls back to `[]`/`null`). Confirmed live on the `migrate/payload-to-strapi` Preview: 20 published Short Guide entries exist in Strapi but `/parent-guides/quick` renders empty for exactly this reason. Fix: in Vercel project settings, add `STRAPI_API_TOKEN` (same value as `STRAPI_APP_TOKEN`) to the Preview environment (and Production once Strapi is actually cut over there).
-- **Blog Post content gap** - zero `blog-post` entries exist in Strapi yet. The two Awareness Module entries (`modern`, `mentalhealth`) still live as `awareness-module` and need to be authored as `blog-post` entries before `/blog` shows anything. This is on top of the token fix above, not instead of it.
+- **Next.js security upgrade pending** - `next dev`/`next build` prints a one-time nudge for a known CVE in the installed Next.js version and offers `next upgrade --agent=security`. Not run - needs Bobby's go-ahead before upgrading a locked dependency version.
+- **Blocks heading rendering is unstyled** - `<BlocksRenderer>` output (Long Guide bodies at `/parent-guides/long/[slug]`, Blog Post `take` at `/blog/[slug]`) renders Strapi Blocks `heading` nodes as plain text, visually identical to surrounding paragraphs - confirmed on both a live Long Guide (`/parent-guides/long/co-parenting`, e.g. "A Safety Note First") and the new Blog posts. Pre-existing, not introduced by this session's work, but only now confirmed since these were the first real headings rendered through either page. Needs a `prose`/Tailwind Typography fix or custom `blocks` prop on `<BlocksRenderer>` for the `heading` node type.
+- **Preview deployment is stale, needs a redeploy** - `STRAPI_API_TOKEN` is correctly set in Vercel (Production, Preview, and Development), fixed 2026-12-29. But the Preview's most recent build predates that fix by ~45 minutes, so it was baked at build time with no token and every Strapi-backed page (Pain Points, Quick Guides, Long Guides, FAQ) currently renders empty on the live Preview URL, even though local dev (same code, same Strapi backend) renders all of them correctly. Fix: trigger a fresh deployment of `migrate/payload-to-strapi` (a new commit push, or a manual redeploy in Vercel) - no code change needed.
 - **Parent Situation Router - not built** - `docs/superpowers/plans/2026-12-23-parent-situation-router-plan.md` and `docs/superpowers/specs/2026-12-23-parent-situation-router-design.md` exist (now committed) but no code from them has been written. This is the one piece missing between the live homepage and the Wireframes canvas's `Main.dc.html`: the inline "Describe what's going on" box in Start Here. The homepage hero and Start Here restyle (Tasks 1-2 of the site-redesign plan below) are done and deliberately do not include this widget - it's this separate plan's job.
-- **Site redesign plan status** (`docs/superpowers/plans/2026-12-23-site-redesign-plan.md`) - Tasks 1-10 done and pushed: homepage hero + Start Here restyle, Pain Point template + Pain Points Index, About Bobby, Services for Parents/Organizations, Guides Index, Quick Guide (new), Blog Index (new). Task 11 (Tech Safety trim) is deferred at Bobby's request (see that item below). Task 12 (remove the `/dashboard/adhd` stub route entirely) is not done. Task 13 (that plan's own final CLAUDE.md reconciliation pass, once 11/12 land or are explicitly deferred) is not done - this file still has stale Strapi-cutover language below that predates the Preview actually serving from Strapi.
+- **Site redesign plan status** (`docs/superpowers/plans/2026-12-23-site-redesign-plan.md`) - Tasks 1-10, 12, and 13 done. Task 11 (Tech Safety trim) remains deferred at Bobby's request (see that item below) - all 7 of its slated-for-deletion components are still live. Task 12 removed the `/dashboard` and `/dashboard/[slug]` routes, `components/dashboard/`, `lib/dashboard-data.ts`, and `content/data/adhd.json` entirely (the plan's original target, `/docs/adhd`, no longer existed by the time this ran - it was dropped during the Long Guide migration - so this task's real remaining target was the separate static-JSON `/dashboard/adhd` predecessor instead). `components/mdx/adhd/`, `lib/adhd-content.ts`, `lib/adhd-blocks-injector.ts`, and `components/marketing/adhd-blocks.tsx` are a third, unrelated ADHD system - orphaned dead code with no route importing them (not `/dashboard/adhd`, despite what an earlier version of this file claimed) - left in place, not in scope for Task 12.
 - **`next build` fails its type check** - 29 errors in `app/(app)/account`, `community` and `courses` pages and their API routes (`number` ids cast to `string`). A Vercel build of this branch fails until they are fixed, which blocks Task 11's Preview deployment
 - **Strapi cutover (Task 11)** - BLOCKED-ON-BOBBY. Includes confirming that production Strapi may use its own `strapi` schema on the production Neon branch
 - **Production migration status** - migration `20261013_000000_init_community_collections` is applied to Production (batch 1, 2026-10-16 18:03 UTC, confirmed in Neon; deployment 22233d0 Ready and Current). See `docs/operations/migrations.md`.
@@ -411,7 +415,6 @@ node -e "const fs=require('fs'); const d=JSON.parse(fs.readFileSync('file.json')
 - **`middleware.ts` → `proxy.ts`** - Next 16 deprecates the middleware file convention
 - **Redirect chain** - apex and `www` redirect to each other (about 1.6 s per load, LCP 7.5 s). Vercel domain setting (BLOCKED-ON-BOBBY). See `docs/operations/lighthouse.md`
 - **Media uploads ephemeral** - Payload writes to `media/`; Vercel wipes the filesystem on deploy. A persistent storage adapter needs Bobby's approval before uploading images through `/admin`. See `docs/operations/storage.md`
-- **`paths-loop.mp4` Chrome decode failure** - video renders as black box on Services hero; Bobby needs to re-export with `-movflags +faststart`
 - **Community/courses platform** - routes built; Neon Auth console settings (verification, reset, sender, Google credentials, redirect URLs) need Bobby's confirmation; not tested end-to-end
 - **Start Here Row 2 photos** - temp Unsplash stock; swap `ROW_TWO_PANELS` URL constants when real photos arrive
 - **`siteSettings` global** - not wired to `lib/links.ts` or Cal.com URLs (hardcoded)
@@ -419,9 +422,9 @@ node -e "const fs=require('fs'); const d=JSON.parse(fs.readFileSync('file.json')
 - **Pending copy from Bobby:** About-Bobby page content, FAQ answers, Community Guidelines text and crisis notice wording
 - **Community report emails** - `RESEND_API_KEY`, verified Resend sender domain, and `NOTIFY_EMAIL` needed in Vercel Production before report notification emails work
 - **Cookie consent banner** - confirm whether GDPR/CCPA consent UI is required for the launch audience (legal decision)
-- **ADHD accessibility** - moot on `migrate/payload-to-strapi`: the dedicated `/docs/adhd` route was dropped (not carried to `/parent-guides/long`) since ADHD is excluded from the migrated Long Guide set. `components/mdx/adhd/` is still live on `/dashboard/adhd` (Payload/static-JSON, unaffected)
+- **ADHD accessibility** - moot on `migrate/payload-to-strapi`: the dedicated `/docs/adhd` route was dropped (not carried to `/parent-guides/long`) since ADHD is excluded from the migrated Long Guide set. `/dashboard/adhd` (its other former home) was removed entirely in Task 12; `components/mdx/adhd/` is now orphaned with no route live anywhere
 - **Orphaned `public` tables** - safe to drop once community and courses are confirmed live on Payload
-- **FAQ page** - no dedicated `/faq` route exists (Bobby's call); the homepage `#faq` section is the only FAQ surface. A restyle to `FAQ.dc.html`'s content/tone is a lower-priority follow-up, not scheduled
+- **FAQ page** - a dedicated `/faq` route exists (predates the redesign plan, which assumed otherwise) alongside the homepage `#faq` anchor section. Neither has been restyled to `FAQ.dc.html`'s content/tone; that's a lower-priority follow-up, not scheduled
 - **Tech Safety quiz trim** - deferred at Bobby's request. `/tech-safety` stays today's device-setup/parental-controls guide (device picker, Wi-Fi panel, workarounds list, consequence framework, checklist), not trimmed to the wireframe's 6-question quiz, until Bobby supplies the real questions/result copy
 
 ---
@@ -435,8 +438,7 @@ node -e "const fs=require('fs'); const d=JSON.parse(fs.readFileSync('file.json')
 | Reusable UI | `components/ui/` (shadcn), `components/layout/` |
 | Marketing sections | `components/marketing/` |
 | Tools UI | `components/marketing/tools/tech-safety-tool/` |
-| MDX components | `components/mdx/`, ADHD in `components/mdx/adhd/` |
-| Dashboard UI | `components/dashboard/`; data in `content/data/`, loaded by `lib/dashboard-data.ts`. Static-JSON predecessor to the Strapi-backed `/parent-guides/quick`, not yet removed |
+| MDX components | `components/mdx/`, ADHD in `components/mdx/adhd/` (orphaned, see Long Guide Topics section) |
 | Pain point components | `components/pain-points/teen-route/` (Teen mosaic, unwired) |
 | Payload schema | `payload.config.ts` (root), collections/globals in `src/payload/`, admin branding in `src/payload/admin/` |
 | Strapi schema | `cms/` - separate Strapi v5 app, own `package.json`/`node_modules`; content types in `cms/src/api/`, components in `cms/src/components/`. Code-complete, not deployed |
@@ -449,7 +451,7 @@ node -e "const fs=require('fs'); const d=JSON.parse(fs.readFileSync('file.json')
 | Source assets (photos, logo) | `assets/` |
 | Stripe (backlogged) | `graveyard/stripe/` - revival instructions in `graveyard/stripe/README.md` |
 | Operations docs | `docs/operations/` - auth, auth-audit, backups, database, dependencies, deployment, email, environments, launch-review, lighthouse, migrations, moderation, roles-and-permissions, storage |
-| Reference content (docs MDX, dashboard data, sync config) | `content/docs/`, `content/data/`, `content/sync-config.json` |
+| Reference content (docs MDX, sync config) | `content/docs/`, `content/sync-config.json` |
 | Middleware | `middleware.ts` |
 | Env template | `.env.example` |
 | Retired files | `graveyard/` |
