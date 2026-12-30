@@ -42,6 +42,9 @@ function QuickCredential() {
             <p className="text-xs font-semibold uppercase tracking-widest text-primary">
               Who you&apos;re working with
             </p>
+            <h2 className="font-heading text-3xl font-medium tracking-tight text-foreground">
+              Not a clinician. Someone who&apos;s been there.
+            </h2>
             <ul className="flex flex-col gap-3">
               {CREDENTIAL_BULLETS.map((bullet) => (
                 <li key={bullet} className="flex items-start gap-3 text-base font-normal text-muted-foreground">

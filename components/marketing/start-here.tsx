@@ -14,19 +14,28 @@ import SituationRouterWidget from "@/components/marketing/situation-router/situa
 // standing in until he supplies real ones.
 const ROW_TWO_PANELS = [
   {
+    number: 1,
     label: "Parents.",
+    description: "Weekly or as-needed sessions, built around your family's specific situation.",
+    ctaLabel: "Book a 1:1 session",
     alt: "A parent with a toddler and baby at home",
     href: "/services",
     image: "https://images.unsplash.com/photo-1476703993599-0035a21b17a9?w=800&q=70&auto=format&fit=crop",
   },
   {
+    number: 2,
     label: "Groups.",
+    description: "Peer support with other parents working through the same stuff, live every week.",
+    ctaLabel: "Join the waitlist",
     alt: "A small group of people talking around a table",
     href: "/services#weekly-group",
     image: "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=800&q=70&auto=format&fit=crop",
   },
   {
+    number: 3,
     label: "Organizations.",
+    description: "Schools, agencies, and teams who want peer-support training built into their program.",
+    ctaLabel: "Talk to us",
     alt: "Two office professionals working together",
     href: "/services/organizations",
     image: "https://images.unsplash.com/photo-1600880292203-757bb62b4baf?w=800&q=70&auto=format&fit=crop",
@@ -125,10 +134,19 @@ async function StartHere() {
                 height={600}
                 className="aspect-4/3 w-full object-cover"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-brand-black/80 via-brand-black/5 to-transparent" />
-              <p className="absolute bottom-5 left-5 font-title text-2xl font-bold text-brand-offwhite">
-                {panel.label}
-              </p>
+              <div className="absolute inset-0 bg-gradient-to-t from-brand-black/90 via-brand-black/40 to-transparent" />
+              <span className="absolute left-5 top-5 flex h-7 w-7 items-center justify-center rounded-full bg-brand-offwhite/90 text-sm font-bold text-primary">
+                {panel.number}
+              </span>
+              <div className="absolute inset-x-5 bottom-5">
+                <p className="font-title text-2xl font-bold text-brand-offwhite">{panel.label}</p>
+                <p className="mt-1.5 text-sm leading-snug text-brand-offwhite/85">
+                  {panel.description}
+                </p>
+                <p className="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-brand-offwhite transition group-hover:gap-1.5">
+                  {panel.ctaLabel} <ArrowRight className="h-3.5 w-3.5" />
+                </p>
+              </div>
             </Link>
           ))}
         </div>
