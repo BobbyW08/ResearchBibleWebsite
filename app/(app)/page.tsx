@@ -2,7 +2,9 @@ import Header from "@/components/marketing/header";
 import Hero from "@/components/marketing/hero";
 import StartHere from "@/components/marketing/start-here";
 import QuickCredential from "@/components/marketing/quick-credential";
+import GuideLibraryCta from "@/components/marketing/guide-library-cta";
 import Faq from "@/components/marketing/faq";
+import FinalCallCta from "@/components/marketing/final-call-cta";
 import Footer from "@/components/marketing/footer";
 
 export default function Home() {
@@ -13,7 +15,9 @@ export default function Home() {
         <Hero />
         <StartHere />
         <QuickCredential />
+        <GuideLibraryCta />
         <Faq />
+        <FinalCallCta />
       </main>
       <Footer />
     </div>
