@@ -9,8 +9,13 @@ import { PILLAR_LABELS, PILLAR_PILL_CLASSES } from "@/lib/guide-pillars";
 import QuickGuideActions from "@/components/marketing/quick-guide-actions";
 import DeepDiveFeedback from "@/components/marketing/deep-dive-feedback";
 import QuickGuideDecisionTree from "@/components/marketing/quick-guide-decision-tree";
+import { markShortGuideRead } from "@/lib/library-access";
 
 type PageProps = { params: Promise<{ slug: string }> };
+
+// Reads the visitor's session (markShortGuideRead), so this can never be
+// prerendered - same reasoning as the Long Guide page's own force-dynamic.
+export const dynamic = "force-dynamic";
 
 // Rotates through the brand palette for the stat tiles, matching the
 // wireframe's red/green/blue number treatment (not tied to any particular
@@ -32,6 +37,8 @@ export default async function QuickGuidePage({ params }: PageProps) {
   const { slug } = await params;
   const doc = await getShortGuide(slug);
   if (!doc) notFound();
+
+  await markShortGuideRead(doc.slug);
 
   const allGuides = await getAllShortGuides();
   const related = allGuides

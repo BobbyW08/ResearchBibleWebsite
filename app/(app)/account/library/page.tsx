@@ -23,11 +23,12 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 // The full Long Guide catalog, cross-referenced against this visitor's
-// read/saved state (VisitorProfiles.readSlugs/savedSlugs) - every guide in
-// the library, not just the ones they've opened. Quick Guide read-tracking
-// (the wireframe's "X of 72 read", Long+Quick combined) isn't wired yet;
-// that lands with the Quick Guide page rework (punch-list item 2), which
-// already needs to make that page session-aware for its own rating widget.
+// read/saved state (VisitorProfiles.readSlugs/savedSlugs/readShortSlugs) -
+// every guide in the library, not just the ones they've opened. The
+// progress count is Long Guide reads plus Quick Guide reads together,
+// matching MemberLibrary.dc.html's "X of 72 read" - 72 only once every
+// Long Guide has a Quick Guide pair; today it's however many of each
+// actually exist.
 export default async function MemberLibraryPage() {
   const { data: session } = await auth.getSession();
   if (!session?.user) redirect("/sign-in?returnTo=/account/library");
@@ -41,12 +42,18 @@ export default async function MemberLibraryPage() {
     limit: 1,
   });
   const profile = profileDocs[0] as
-    | { readSlugs?: { slug: string }[]; savedSlugs?: { slug: string }[]; status?: string }
+    | {
+        readSlugs?: { slug: string }[];
+        readShortSlugs?: { slug: string }[];
+        savedSlugs?: { slug: string }[];
+        status?: string;
+      }
     | undefined;
   if (!profile) redirect("/welcome");
   if (profile.status === "suspended") redirect("/sign-in?error=suspended");
 
   const readSlugs = new Set((profile.readSlugs ?? []).map((r) => r.slug));
+  const readShortSlugs = new Set((profile.readShortSlugs ?? []).map((r) => r.slug));
   const savedSlugs = (profile.savedSlugs ?? []).map((s) => s.slug);
 
   const [longGuides, shortGuides] = await Promise.all([
@@ -66,8 +73,11 @@ export default async function MemberLibraryPage() {
   }));
 
   const totalCount = catalog.length;
-  const readCount = catalog.filter((g) => g.read).length;
-  const progressPct = totalCount > 0 ? Math.round((readCount / totalCount) * 100) : 0;
+  const totalReadableCount = longGuides.length + shortGuides.length;
+  const shortReadCount = shortGuides.filter((g) => readShortSlugs.has(g.slug)).length;
+  const readCount = catalog.filter((g) => g.read).length + shortReadCount;
+  const progressPct =
+    totalReadableCount > 0 ? Math.round((readCount / totalReadableCount) * 100) : 0;
 
   return (
     <div className="flex flex-1 flex-col">
@@ -83,7 +93,7 @@ export default async function MemberLibraryPage() {
           <div className="mt-8 flex flex-col gap-4 sm:flex-row">
             <div className="flex-1 rounded-lg border border-border bg-card p-5">
               <p className="font-heading text-sm font-medium text-foreground">
-                Your progress — {readCount} of {totalCount} read
+                Your progress — {readCount} of {totalReadableCount} read
               </p>
               <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-muted">
                 <div

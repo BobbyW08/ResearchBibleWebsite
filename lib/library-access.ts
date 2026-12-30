@@ -69,3 +69,44 @@ export async function checkFullAccessAndMarkRead(slug: string): Promise<boolean>
     return true;
   }
 }
+
+// Quick Guides are always free (no gate) - this only records the slug as
+// read, for the Member Library's progress count. Best-effort: a visitor
+// without a session, or any Payload/DB hiccup, is silently a no-op.
+export async function markShortGuideRead(slug: string): Promise<void> {
+  let session: { user?: { id: string; emailVerified?: boolean } } | null = null;
+  try {
+    const result = await auth.getSession();
+    session = result?.data ?? null;
+  } catch {
+    return;
+  }
+
+  const user = session?.user;
+  if (!user?.id || !user.emailVerified) return;
+
+  try {
+    const payload = await getPayloadClient();
+    const { docs } = await payload.find({
+      collection: "visitor-profiles",
+      where: { userId: { equals: user.id } },
+      limit: 1,
+    });
+
+    const profile = docs[0] as
+      | { id: string | number; status?: string; readShortSlugs?: { slug: string }[] }
+      | undefined;
+    if (!profile || profile.status === "suspended") return;
+
+    const readShortSlugs = (profile.readShortSlugs ?? []).map((r) => r.slug);
+    if (readShortSlugs.includes(slug)) return;
+
+    await payload.update({
+      collection: "visitor-profiles",
+      id: profile.id,
+      data: { readShortSlugs: [...readShortSlugs.map((s) => ({ slug: s })), { slug }] },
+    });
+  } catch {
+    // Best-effort - never blocks reading a Quick Guide.
+  }
+}
