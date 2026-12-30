@@ -4,6 +4,7 @@ import { POST } from "./route.ts";
 
 const realFetch = globalThis.fetch;
 let anthropicToolInput: unknown = null;
+let anthropicNoToolCall = false;
 let strapiResponses: Record<string, unknown> = {};
 
 function jsonResponse(body: unknown, status = 200) {
@@ -13,6 +14,17 @@ function jsonResponse(body: unknown, status = 200) {
 function mockFetch() {
   globalThis.fetch = (async (url: string) => {
     if (url.includes("api.anthropic.com")) {
+      if (anthropicNoToolCall) {
+        return jsonResponse({
+          id: "msg_test",
+          type: "message",
+          role: "assistant",
+          model: "claude-sonnet-5-6",
+          content: [{ type: "text", text: "not sure" }],
+          stop_reason: "end_turn",
+          usage: { input_tokens: 1, output_tokens: 1 },
+        });
+      }
       return jsonResponse({
         id: "msg_test",
         type: "message",
@@ -47,6 +59,7 @@ beforeEach(() => {
   process.env.ANTHROPIC_API_KEY = "test-key";
   strapiResponses = {};
   anthropicToolInput = null;
+  anthropicNoToolCall = false;
   mockFetch();
 });
 
@@ -57,6 +70,11 @@ afterEach(() => {
 
 test("returns 400 on missing/empty body text", async () => {
   const res = await POST(makeRequest({ freeText: "" }));
+  assert.equal(res.status, 400);
+});
+
+test("returns 400 when freeText exceeds the length cap (M1 regression guard)", async () => {
+  const res = await POST(makeRequest({ freeText: "a".repeat(2001) }));
   assert.equal(res.status, 400);
 });
 
@@ -80,7 +98,17 @@ test("returns 429 after exceeding the rate limit, with no free text echoed", asy
   assert.ok(!text.includes("secret free text payload"));
 });
 
-test("returns 200 with hardStop true and all other fields null for a crisis classification", async () => {
+test("returns 200 with status: unavailable when the model answers with no tool_use block (C1/C2 regression guard)", async () => {
+  anthropicNoToolCall = true;
+
+  const res = await POST(makeRequest({ freeText: "something" }));
+  const json = await res.json();
+
+  assert.equal(res.status, 200);
+  assert.deepEqual(json, { status: "unavailable" });
+});
+
+test("returns 200 with hardStop true for a crisis classification", async () => {
   anthropicToolInput = {
     hardStop: true,
     acuteDanger: true,
@@ -94,15 +122,23 @@ test("returns 200 with hardStop true and all other fields null for a crisis clas
   const json = await res.json();
 
   assert.equal(res.status, 200);
-  assert.deepEqual(json, {
-    hardStop: true,
+  assert.deepEqual(json, { status: "ok", hardStop: true, acuteDanger: true });
+});
+
+test("coerces hardStop to true when acuteDanger is true but the model set hardStop false (I1 regression guard)", async () => {
+  anthropicToolInput = {
+    hardStop: false,
     acuteDanger: true,
-    route: null,
-    why: null,
-    destination: null,
-    questions: null,
-    glossaryEntryId: null,
-  });
+    route: "direct",
+    glossaryEntryId: "bedtime",
+    reworded: null,
+    questionIds: null,
+  };
+
+  const res = await POST(makeRequest({ freeText: "something concerning" }));
+  const json = await res.json();
+
+  assert.deepEqual(json, { status: "ok", hardStop: true, acuteDanger: true });
 });
 
 test("returns 200 with a fully resolved route: direct response including destination", async () => {
@@ -119,11 +155,30 @@ test("returns 200 with a fully resolved route: direct response including destina
   const json = await res.json();
 
   assert.equal(res.status, 200);
+  assert.equal(json.status, "ok");
+  assert.equal(json.hardStop, false);
   assert.equal(json.route, "direct");
   assert.equal(json.why, "Bedtime might be a struggle layered on a real sleep issue.");
   assert.deepEqual(json.destination, { type: "pain-point", slug: "bedtime" });
-  assert.equal(json.questions, null);
   assert.equal(json.glossaryEntryId, "bedtime");
+});
+
+test("returns 200 with route: direct and destination: null when Strapi has no matching guide (I2 regression guard - widget falls back to bookACall)", async () => {
+  anthropicToolInput = {
+    hardStop: false,
+    acuteDanger: false,
+    route: "direct",
+    glossaryEntryId: "connection-principles",
+    reworded: null,
+    questionIds: null,
+  };
+  strapiResponses.longGuides = [];
+
+  const res = await POST(makeRequest({ freeText: "something" }));
+  const json = await res.json();
+
+  assert.equal(json.route, "direct");
+  assert.equal(json.destination, null);
 });
 
 test("returns 200 with route: questionnaire and 3 resolved questions", async () => {
@@ -140,8 +195,8 @@ test("returns 200 with route: questionnaire and 3 resolved questions", async () 
   const json = await res.json();
 
   assert.equal(res.status, 200);
+  assert.equal(json.status, "ok");
   assert.equal(json.route, "questionnaire");
-  assert.equal(json.destination, null);
   assert.equal(json.questions.length, 3);
   assert.deepEqual(
     json.questions.map((q: { id: string }) => q.id),

@@ -28,5 +28,8 @@ export function getAnthropicClient(): Anthropic | null {
     }
     return null;
   }
-  return new Anthropic({ apiKey });
+  // A parent must never be stuck on "One moment..." until the platform's own
+  // function timeout kills the request - the SDK's 10-minute default is far
+  // too long for a user-facing classification call (reviewer finding I4).
+  return new Anthropic({ apiKey, timeout: 10_000, maxRetries: 1 });
 }
