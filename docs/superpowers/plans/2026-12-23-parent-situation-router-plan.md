@@ -12,7 +12,7 @@
 
 ## Global Constraints
 
-- Zero retention: neither the initial free text nor the questionnaire answers are ever written to a database, a log line, an analytics event, or any persisted file, in this app or at the model provider. Every Anthropic API call must set no-training/no-retention request options where the API supports it, and nothing may log the raw request body of either call.
+- Zero retention: neither the initial free text nor the questionnaire answers are ever written to a database, a log line, an analytics event, or any persisted file, in this app or at the model provider. **Correction (2026-12-30):** there is no per-request field that disables retention or training on the Anthropic API — Zero Data Retention (ZDR) is an org-level arrangement configured through Anthropic sales/Console, not a `messages.create` option. Anthropic's default policy already doesn't train on API data without express permission and doesn't retain conversation content, except for a short list of "Covered Models" (Claude Fable 5.x, Claude Mythos 5.x, Claude Opus 5.6) that require 30-day retention absent org-level ZDR. Satisfy this constraint by pinning the model to a non-Covered model (Sonnet, matching the rest of the site) and documenting that the zero-retention guarantee rests on Anthropic's stated default policy for that model, not a request parameter. Nothing may log the raw request body of either call, regardless.
 - The model never generates parent-facing prose beyond (a) selecting + lightly rewording one fixed glossary entry's `whyText`, and (b) selecting 3 question IDs from the fixed question bank. All other copy (safety messages, disclaimers, CTAs) is static and human-written.
 - The safety check runs first, on every single submission, with no exceptions, and its result overrides every other branch.
 - The safety checkbox gate renders on every submission that passed the automatic safety layer, with no exceptions, before any outcome (direct guide content, questionnaire, schedule-a-call) is shown.
@@ -44,7 +44,7 @@
 
 **Interfaces:**
 - Produces: `getAnthropicClient(): Anthropic | null` — returns `null` when `ANTHROPIC_API_KEY` is unset (callers must handle this, never throw); otherwise returns a configured `Anthropic` client instance.
-- Produces: `MODEL_NO_RETENTION_OPTIONS` — the request-level options object (per the Anthropic SDK's current API) that disables prompt/response retention and training use, for later tasks to spread into every `messages.create` call (both the initial and the follow-up classification).
+- Produces: `SITUATION_ROUTER_MODEL` — the pinned model identifier (a current non-Covered model, i.e. a Sonnet model, not Fable/Mythos/Opus 5.6) for later tasks to pass to every `messages.create` call (both the initial and the follow-up classification). **No `MODEL_NO_RETENTION_OPTIONS` constant** — there is no such per-request option (see the corrected Global Constraint above); do not invent one.
 
 - [ ] **Step 1: Add the dependency**
 
@@ -52,11 +52,11 @@ Run `npm install @anthropic-ai/sdk` in the repo root.
 
 - [ ] **Step 2: Add `ANTHROPIC_API_KEY` to `.env.example`**
 
-Add a line with a comment: `# Anthropic API key for the Parent Situation Router. BLOCKED-ON-BOBBY: provision at testing time. Must support no-retention request options for both the initial and follow-up calls — see lib/situation-router/client.ts.`
+Add a line with a comment: `# Anthropic API key for the Parent Situation Router. BLOCKED-ON-BOBBY: provision at testing time. Zero-retention here rests on Anthropic's default policy for a non-Covered model (Sonnet), not a request-level option — see lib/situation-router/client.ts.`
 
 - [ ] **Step 3: Write `lib/situation-router/client.ts`**
 
-Export `getAnthropicClient()` returning `null` on a missing key (log once with a `[situation-router]` prefix, never throw) and a configured client otherwise. Export the no-retention request options constant, reading the current Anthropic TypeScript SDK docs for the exact field name/shape — do not guess it from memory.
+Export `getAnthropicClient()` returning `null` on a missing key (log once with a `[situation-router]` prefix, never throw) and a configured client otherwise. Export `SITUATION_ROUTER_MODEL` pinned to a current non-Covered Sonnet model, with a code comment explaining why (no per-request retention option exists; this constraint is satisfied by model choice + Anthropic's default policy, documented here rather than enforced by a request parameter).
 
 - [ ] **Step 4: Commit**
 
