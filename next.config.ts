@@ -8,6 +8,9 @@ import path from "path";
 const strapiUrl = process.env.STRAPI_URL ? new URL(process.env.STRAPI_URL) : null;
 
 const nextConfig: NextConfig = {
+  experimental: {
+    agentUpgrade: "security",
+  },
   transpilePackages: ["@payloadcms/next", "@payloadcms/ui"],
   // @sparticuz/chromium and puppeteer-core (Long Guide PDF generation, see
   // app/api/parent-guides/long/[slug]/pdf/route.ts) ship native binaries and dynamic
