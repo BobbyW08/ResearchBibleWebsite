@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import Header from "@/components/marketing/header";
 import Footer from "@/components/marketing/footer";
 import { PageContainer } from "@/components/layout/page-container";
 import { Badge } from "@/components/ui/badge";
+import { buttonVariants } from "@/components/ui/button";
+import FaqCategoryFilter from "@/components/marketing/faq-category-filter";
 import FaqAccordion, { type FaqItem } from "@/components/marketing/faq-accordion";
 import { getFaq } from "@/lib/strapi-globals";
 import { CAL_COM_INTRO_CALL_URL } from "@/lib/links";
@@ -82,19 +85,8 @@ export default async function FaqPage() {
           </h1>
 
           <div className="mt-10 grid grid-cols-1 gap-10 lg:grid-cols-[1fr_20rem]">
-            <div className="flex flex-col gap-10">
-              {groups.length > 0 ? (
-                groups.map((group) => (
-                  <section key={group.value}>
-                    <h2 className="font-heading text-lg font-medium text-foreground">
-                      {group.label}
-                    </h2>
-                    <FaqAccordion items={group.items} />
-                  </section>
-                ))
-              ) : (
-                <FaqAccordion items={items} />
-              )}
+            <div>
+              {groups.length > 0 ? <FaqCategoryFilter groups={groups} /> : <FaqAccordion items={items} />}
             </div>
 
             <aside className="flex flex-col gap-6">
@@ -120,19 +112,36 @@ export default async function FaqPage() {
                 </a>
               </section>
 
-              <section className="rounded-lg border border-destructive/30 bg-destructive/5 p-6">
-                <h2 className="font-heading text-base font-medium text-foreground">
-                  Safety &amp; boundaries
+              <section className="rounded-lg bg-brand-black p-6">
+                <h2 className="font-heading text-base font-bold text-brand-red-bright">
+                  If this is an emergency
                 </h2>
-                <p className="mt-2 text-sm text-muted-foreground">
-                  Peer support is not crisis care. If you or your child is in danger right now,
-                  call or text <span className="font-medium text-foreground">988</span> (Suicide
-                  &amp; Crisis Lifeline) or <span className="font-medium text-foreground">911</span>.
+                <p className="mt-2 text-sm text-brand-offwhite/80">
+                  If someone isn&apos;t safe right now, call or text{" "}
+                  <span className="font-medium text-brand-offwhite">988</span> (Suicide &amp;
+                  Crisis Lifeline) or call <span className="font-medium text-brand-offwhite">911</span>.
+                  This site and these sessions are not a crisis service.
                 </p>
               </section>
             </aside>
           </div>
         </PageContainer>
+
+        <div className="bg-brand-black py-16 text-center text-white">
+          <div className="mx-auto max-w-xl px-4 sm:px-8">
+            <h2 className="font-heading text-3xl font-medium tracking-tight">
+              Still have a question?
+            </h2>
+            <p className="mt-3 text-base text-white/70">
+              Ask it on a free 30-minute call — no pressure, no pitch.
+            </p>
+            <div className="mt-7">
+              <Link href={CAL_COM_INTRO_CALL_URL} className={buttonVariants({ size: "lg" })}>
+                Book a free call
+              </Link>
+            </div>
+          </div>
+        </div>
       </main>
       <Footer />
     </div>
