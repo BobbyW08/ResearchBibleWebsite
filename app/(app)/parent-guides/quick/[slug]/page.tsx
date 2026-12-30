@@ -5,21 +5,12 @@ import { BlocksRenderer } from "@strapi/blocks-react-renderer";
 import Header from "@/components/marketing/header";
 import Footer from "@/components/marketing/footer";
 import { getShortGuide, getAllShortGuides } from "@/lib/short-guides-reader";
+import { PILLAR_LABELS, PILLAR_PILL_CLASSES } from "@/lib/guide-pillars";
+import QuickGuideActions from "@/components/marketing/quick-guide-actions";
+import DeepDiveFeedback from "@/components/marketing/deep-dive-feedback";
 
 type PageProps = { params: Promise<{ slug: string }> };
 
-const PILLAR_LABELS: Record<string, string> = {
-  stabilize: "Stabilize",
-  connect: "Connect",
-  structure: "Structure",
-  adapt: "Adapt",
-};
-const PILLAR_PILL_CLASSES: Record<string, string> = {
-  stabilize: "bg-red-100 text-red-700",
-  connect: "bg-green-100 text-green-800",
-  structure: "bg-amber-100 text-amber-800",
-  adapt: "bg-blue-100 text-blue-800",
-};
 // Rotates through the brand palette for the stat tiles, matching the
 // wireframe's red/green/blue number treatment (not tied to any particular
 // stat's meaning - just a visual rhythm across however many tiles exist).
@@ -105,29 +96,7 @@ export default async function QuickGuidePage({ params }: PageProps) {
                 </p>
               )}
             </div>
-            {/* No PDF pipeline exists yet for Quick Guides specifically (the
-                existing one is Long-Guide-only), and there's no sign-in gate
-                to point this at either - Quick Guides are always free, per
-                lib/deep-dive-gate.ts. Stubbed disabled rather than wired to
-                either. */}
-            <div className="flex shrink-0 gap-2">
-              <button
-                type="button"
-                disabled
-                title="PDF export coming soon"
-                className="rounded border border-border px-4 py-2 text-sm font-semibold text-muted-foreground opacity-60"
-              >
-                Download PDF
-              </button>
-              <button
-                type="button"
-                disabled
-                title="Coming soon"
-                className="rounded border border-border px-4 py-2 text-sm font-semibold text-muted-foreground opacity-60"
-              >
-                Share
-              </button>
-            </div>
+            <QuickGuideActions title={doc.title} slug={doc.slug} />
           </div>
 
           {/* Stats */}
@@ -204,6 +173,8 @@ export default async function QuickGuidePage({ params }: PageProps) {
               )}
             </div>
           ) : null}
+
+          <DeepDiveFeedback slug={doc.slug} />
 
           {/* Related Quick Guides */}
           {related.length > 0 && (
