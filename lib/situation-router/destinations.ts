@@ -1,9 +1,14 @@
 import { getStrapiClient, logStrapiError } from "../strapi-client.ts";
+import type { GlossaryEntry } from "./glossary.ts";
 
 export interface GuideDestination {
   longGuide: { slug: string; title: string } | null;
   shortGuide: { slug: string; title: string } | null;
 }
+
+export type ResolvedDestination =
+  | { type: "pain-point"; slug: string }
+  | { type: "guide"; longGuide: { slug: string; title: string }; shortGuide: { slug: string; title: string } | null };
 
 // A Short Guide has its own slug, not necessarily the Long Guide's, so the
 // pairing is resolved through the Short Guide schema's longGuide relation
@@ -33,4 +38,17 @@ export async function resolveGuideDestination(slug: string): Promise<GuideDestin
     logStrapiError(`resolveGuideDestination(${slug})`, error);
     return { longGuide: null, shortGuide: null };
   }
+}
+
+// Shared by both Situation Router API routes (Task 4): turns a glossary
+// pick into the fully-resolved shape the client needs, with no further
+// glossary/Strapi lookup required on its end.
+export async function resolveGlossaryDestination(entry: GlossaryEntry): Promise<ResolvedDestination | null> {
+  if (entry.destinationType === "pain-point") {
+    return { type: "pain-point", slug: entry.destinationSlug };
+  }
+
+  const resolved = await resolveGuideDestination(entry.destinationSlug);
+  if (!resolved.longGuide) return null;
+  return { type: "guide", longGuide: resolved.longGuide, shortGuide: resolved.shortGuide };
 }
