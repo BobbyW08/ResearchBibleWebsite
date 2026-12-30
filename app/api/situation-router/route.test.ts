@@ -101,6 +101,7 @@ test("returns 200 with hardStop true and all other fields null for a crisis clas
     why: null,
     destination: null,
     questions: null,
+    glossaryEntryId: null,
   });
 });
 
@@ -122,6 +123,7 @@ test("returns 200 with a fully resolved route: direct response including destina
   assert.equal(json.why, "Bedtime might be a struggle layered on a real sleep issue.");
   assert.deepEqual(json.destination, { type: "pain-point", slug: "bedtime" });
   assert.equal(json.questions, null);
+  assert.equal(json.glossaryEntryId, "bedtime");
 });
 
 test("returns 200 with route: questionnaire and 3 resolved questions", async () => {
@@ -146,4 +148,5 @@ test("returns 200 with route: questionnaire and 3 resolved questions", async () 
     ["own-reaction", "what-tried", "goal"],
   );
   assert.ok(json.questions.every((q: { text: string }) => typeof q.text === "string" && q.text.length > 0));
+  assert.equal(json.glossaryEntryId, "meltdowns");
 });

@@ -52,6 +52,7 @@ export async function POST(request: Request): Promise<Response> {
       why: null,
       destination: null,
       questions: null,
+      glossaryEntryId: null,
     });
   }
 
@@ -85,5 +86,9 @@ export async function POST(request: Request): Promise<Response> {
     why,
     destination,
     questions,
+    // Carried back by the client to POST /api/situation-router/resolve
+    // (Task 4's response shape didn't expose this; the follow-up endpoint
+    // needs it and there is no server-side session to hold it instead).
+    glossaryEntryId: decision.glossaryEntryId,
   });
 }
