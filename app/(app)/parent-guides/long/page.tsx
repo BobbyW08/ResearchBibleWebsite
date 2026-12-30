@@ -5,6 +5,7 @@ import Footer from "@/components/marketing/footer";
 import NewsletterDialog from "@/components/marketing/newsletter-dialog";
 import { buttonVariants } from "@/components/ui/button";
 import { getStrapiClient, logStrapiError } from "@/lib/strapi-client";
+import SituationRouterWidget from "@/components/marketing/situation-router/situation-router-widget";
 
 export const metadata: Metadata = {
   title: "Parent Guides | Peer Parent Support",
@@ -118,12 +119,12 @@ export default async function LongGuidesIndexPage() {
           </p>
         </div>
 
-        {/* Router fallback placeholder: the Situation Router plan's own task
-            inserts <SituationRouterWidget variant="fallback" /> here, below
-            the intro and above the pillar sections, matching
-            GuidesIndex.dc.html's "Not sure which guide you need?" box. Not
-            wired by this task — see docs/superpowers/plans/2026-12-23-
-            parent-situation-router-plan.md. */}
+        <div className="mx-auto max-w-2xl px-4 pb-8 sm:px-8">
+          <SituationRouterWidget
+            variant="fallback"
+            copy="Not sure which guide you need? Describe what's going on instead."
+          />
+        </div>
 
         {/* Pillar sections */}
         <div className="mx-auto max-w-6xl px-4 pb-16 sm:px-8 lg:pb-20">
