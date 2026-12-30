@@ -16,6 +16,17 @@ export interface GlossaryEntry {
 }
 
 export const GLOSSARY: GlossaryEntry[] = [
+  // Safe-default fallback (Task 3): classifyInitial/classifyFollowup return
+  // this id when the model call fails or its output fails validation.
+  // connection-principles is the broadest-applicable Long Guide topic, so
+  // it's a safe generic destination even with no real topic match.
+  {
+    id: "general-fallback",
+    whyText:
+      "It sounds like you're dealing with something that doesn't fit neatly into one category - that's okay. Strengthening the basics of connection with your child is almost always a good place to start.",
+    destinationType: "guide",
+    destinationSlug: "connection-principles",
+  },
   // Pain Points (10) - destinationSlug is the Pain Point's own slug.
   {
     id: "meltdowns",

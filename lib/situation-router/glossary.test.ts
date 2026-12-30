@@ -138,7 +138,8 @@ test("no glossary whyText contains first-person-singular clinical certainty lang
   }
 });
 
-test("every glossary entry covers exactly one Pain Point (10) plus one Long Guide topic (20)", () => {
+test("every glossary entry covers exactly one Pain Point (10) plus one Long Guide topic (20), plus one generic fallback", () => {
   assert.equal(GLOSSARY.filter((e) => e.destinationType === "pain-point").length, 10);
-  assert.equal(GLOSSARY.filter((e) => e.destinationType === "guide").length, 20);
+  assert.equal(GLOSSARY.filter((e) => e.destinationType === "guide").length, 21);
+  assert.ok(GLOSSARY_IDS.has("general-fallback"));
 });
