@@ -14,6 +14,12 @@ export interface ShortGuideWhenToGetHelpLink {
   label: string;
 }
 
+export interface ShortGuideDecisionStep {
+  question: string;
+  yesOutcome: string;
+  noOutcome: string;
+}
+
 export interface ShortGuideEntry {
   id: string;
   slug: string;
@@ -22,6 +28,7 @@ export interface ShortGuideEntry {
   longGuide?: { slug: string; title: string } | null;
   stats?: ShortGuideStat[] | null;
   decisionTree?: unknown;
+  decisionSteps?: ShortGuideDecisionStep[] | null;
   checklist?: ShortGuideChecklistItem[] | null;
   whenToGetHelpBody?: unknown;
   whenToGetHelpLink?: ShortGuideWhenToGetHelpLink | null;
@@ -33,7 +40,13 @@ export async function getShortGuide(slug: string): Promise<ShortGuideEntry | nul
     const docs = await getStrapiClient().find<ShortGuideEntry>("short-guides", {
       status: "published",
       filters: { slug: { $eq: slug } },
-      populate: { longGuide: { fields: ["slug", "title"] }, stats: true, checklist: true, whenToGetHelpLink: true },
+      populate: {
+        longGuide: { fields: ["slug", "title"] },
+        stats: true,
+        checklist: true,
+        whenToGetHelpLink: true,
+        decisionSteps: true,
+      },
       pagination: { pageSize: 1 },
     });
     if (docs.length > 0) return docs[0];

@@ -1,0 +1,21 @@
+{
+  "collectionName": "components_short_guide_decision_steps",
+  "info": {
+    "displayName": "Decision Step",
+    "icon": "git-branch"
+  },
+  "attributes": {
+    "question": {
+      "type": "string",
+      "required": true
+    },
+    "yesOutcome": {
+      "type": "text",
+      "required": true
+    },
+    "noOutcome": {
+      "type": "text",
+      "required": true
+    }
+  }
+}

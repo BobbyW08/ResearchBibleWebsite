@@ -8,6 +8,7 @@ import { getShortGuide, getAllShortGuides } from "@/lib/short-guides-reader";
 import { PILLAR_LABELS, PILLAR_PILL_CLASSES } from "@/lib/guide-pillars";
 import QuickGuideActions from "@/components/marketing/quick-guide-actions";
 import DeepDiveFeedback from "@/components/marketing/deep-dive-feedback";
+import QuickGuideDecisionTree from "@/components/marketing/quick-guide-decision-tree";
 
 type PageProps = { params: Promise<{ slug: string }> };
 
@@ -119,7 +120,14 @@ export default async function QuickGuidePage({ params }: PageProps) {
           )}
 
           {/* What to do */}
-          {doc.decisionTree ? (
+          {doc.decisionSteps && doc.decisionSteps.length > 0 ? (
+            <div className="mt-10">
+              <h2 className="font-heading text-xl font-bold">What to do</h2>
+              <div className="mt-4">
+                <QuickGuideDecisionTree steps={doc.decisionSteps} />
+              </div>
+            </div>
+          ) : doc.decisionTree ? (
             <div className="mt-10 rounded-lg border border-border p-6">
               <article className="prose prose-neutral max-w-none dark:prose-invert">
                 <h2 className="font-heading text-xl font-bold">What to do</h2>

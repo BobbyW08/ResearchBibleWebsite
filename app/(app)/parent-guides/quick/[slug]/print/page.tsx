@@ -45,7 +45,24 @@ export default async function QuickGuidePrintPage({ params }: PageProps) {
         </div>
       )}
 
-      {doc.decisionTree ? (
+      {doc.decisionSteps && doc.decisionSteps.length > 0 ? (
+        <div className="mt-6">
+          <h2 className="font-heading text-xl font-bold">What to do</h2>
+          <div className="mt-3 flex flex-col gap-3">
+            {doc.decisionSteps.map((step, i) => (
+              <div key={i} className="rounded-lg border border-border p-4">
+                <p className="text-sm font-semibold">{step.question}</p>
+                <p className="mt-2 text-sm">
+                  <span className="font-medium">Yes:</span> {step.yesOutcome}
+                </p>
+                <p className="mt-1 text-sm">
+                  <span className="font-medium">No:</span> {step.noOutcome}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+      ) : doc.decisionTree ? (
         <article className="prose prose-neutral mt-6 max-w-none">
           <h2>What to do</h2>
           <BlocksRenderer

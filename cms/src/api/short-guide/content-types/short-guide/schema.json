@@ -43,6 +43,11 @@
     "decisionTree": {
       "type": "blocks"
     },
+    "decisionSteps": {
+      "type": "component",
+      "repeatable": true,
+      "component": "short-guide.decision-step"
+    },
     "checklist": {
       "type": "component",
       "repeatable": true,
