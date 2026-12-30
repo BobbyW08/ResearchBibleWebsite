@@ -496,6 +496,24 @@ export interface VisitorProfile {
         id?: string | null;
       }[]
     | null;
+  /**
+   * Quick Guide slugs this visitor has opened while signed in. Backs the Member Library page's progress count. Not user-editable.
+   */
+  readShortSlugs?:
+    | {
+        slug: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Long Guide slugs this visitor has starred in the Member Library. Not user-editable server-side (toggled via /api/account/library/save).
+   */
+  savedSlugs?:
+    | {
+        slug: string;
+        id?: string | null;
+      }[]
+    | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -1012,6 +1030,18 @@ export interface VisitorProfilesSelect<T extends boolean = true> {
   bio?: T;
   status?: T;
   readSlugs?:
+    | T
+    | {
+        slug?: T;
+        id?: T;
+      };
+  readShortSlugs?:
+    | T
+    | {
+        slug?: T;
+        id?: T;
+      };
+  savedSlugs?:
     | T
     | {
         slug?: T;

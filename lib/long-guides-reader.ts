@@ -25,6 +25,25 @@ export async function getLongGuide(slug: string): Promise<LongGuideEntry | null>
   }
 }
 
+// The full catalog, for the Member Library's "every guide" grid.
+export async function getAllLongGuides(): Promise<
+  Pick<LongGuideEntry, "slug" | "title" | "pillar" | "description">[]
+> {
+  try {
+    return await getStrapiClient().find<
+      Pick<LongGuideEntry, "slug" | "title" | "pillar" | "description">
+    >("long-guides", {
+      status: "published",
+      fields: ["slug", "title", "pillar", "description"],
+      sort: "createdAt:desc",
+      pagination: { pageSize: 200 },
+    });
+  } catch (error) {
+    logStrapiError("getAllLongGuides", error);
+    return [];
+  }
+}
+
 export async function getAllLongGuideSlugs(): Promise<string[]> {
   try {
     const docs = await getStrapiClient().find<LongGuideEntry>("long-guides", {

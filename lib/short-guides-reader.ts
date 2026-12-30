@@ -75,3 +75,25 @@ export async function getAllShortGuides(): Promise<Pick<ShortGuideEntry, "slug" 
     return [];
   }
 }
+
+// Slug + which Long Guide each Quick Guide pairs with, for the Member
+// Library's "Long Guide · Quick Guide" pairing on each catalog card.
+export async function getAllShortGuidesWithLongGuide(): Promise<
+  Pick<ShortGuideEntry, "slug" | "longGuide">[]
+> {
+  try {
+    return await getStrapiClient().find<Pick<ShortGuideEntry, "slug" | "longGuide">>(
+      "short-guides",
+      {
+        status: "published",
+        fields: ["slug"],
+        populate: { longGuide: { fields: ["slug"] } },
+        sort: "createdAt:desc",
+        pagination: { pageSize: 200 },
+      },
+    );
+  } catch (error) {
+    logStrapiError("getAllShortGuidesWithLongGuide", error);
+    return [];
+  }
+}

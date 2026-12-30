@@ -76,5 +76,25 @@ export const VisitorProfiles: CollectionConfig = {
       access: { update: isAdmin },
       fields: [{ name: "slug", type: "text", required: true }],
     },
+    {
+      name: "readShortSlugs",
+      type: "array",
+      admin: {
+        description:
+          "Quick Guide slugs this visitor has opened while signed in. Backs the Member Library page's progress count. Not user-editable.",
+      },
+      access: { update: isAdmin },
+      fields: [{ name: "slug", type: "text", required: true }],
+    },
+    {
+      name: "savedSlugs",
+      type: "array",
+      admin: {
+        description:
+          "Long Guide slugs this visitor has starred in the Member Library. Not user-editable server-side (toggled via /api/account/library/save).",
+      },
+      access: { update: isAdmin },
+      fields: [{ name: "slug", type: "text", required: true }],
+    },
   ],
 };
