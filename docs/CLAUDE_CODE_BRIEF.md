@@ -49,15 +49,22 @@ A full page-by-page audit was run against all 14 non-Situation-Router Wireframes
 
 ---
 
-## Next major build: Parent Situation Router
+## Parent Situation Router — done, PR open (2026-12-30)
 
-The free-text "describe what's going on" intake box — safety check first, then at most one questionnaire step, to one of three terminal outcomes (professional referral, guide content with a Long/Short format choice, or schedule-a-call) — wired as the homepage's primary Start Here entry point and as a fallback box on the Pain Points and Guides indexes. This is the one piece of `Main.dc.html` that's expected not to match the live site yet; the site-redesign plan deliberately deferred it to this separate plan.
+All 8 tasks built on branch `parent-situation-router` (forked from `migrate/payload-to-strapi`), `@anthropic-ai/sdk` dependency approved by Bobby. PR open: https://github.com/BobbyW08/ResearchBibleWebsite/pull/14 — not yet merged.
 
-Everything needed to build it is in:
-- `docs/superpowers/specs/2026-12-23-parent-situation-router-design.md` — the approved design (Approach C: the model only ever picks from a fixed glossary and fixed question bank, never drafts new advice; zero retention of free text anywhere, including at the model provider).
-- `docs/superpowers/plans/2026-12-23-parent-situation-router-plan.md` — the 8-task implementation plan, now updated with the research-synthesis additions (safety/red-flags check in Task 2 Step 5, a recurring glossary-maintenance note, and structured enum-only outcome logging in Task 4). Work it task-by-task per its own instructions (`superpowers:subagent-driven-development` or `superpowers:executing-plans`).
+**A final whole-branch review caught 4 Critical issues before merge, all now fixed and test-covered:** the classification calls used a forced `tool_choice` that Claude Sonnet 5.6 rejects with a 400 (confirmed against Anthropic's own migration docs, not just the reviewer's say-so) — and that failure was silently swallowed into a "no risk detected" default, meaning a real crisis disclosure would have gotten the generic fallback questionnaire instead of the professional-referral/911-988 path. The other three Criticals: any API failure (not just the `tool_choice` one) was treated as "no risk found" rather than "safety check unavailable"; the questionnaire follow-up call had no risk/hardStop field at all, so a crisis disclosure made *during* the 3-question follow-up had no escalation path; and the model was only ever sent glossary/question IDs, never the actual human-reviewed `whyText`/question text, so it was writing unreviewed prose instead of lightly rewording a reviewed sentence. **Lesson for next time: the mock server used for Task 8's live-browser testing accepted the forced-`tool_choice` request happily, which is exactly why that testing didn't catch the 400. A real `ANTHROPIC_API_KEY` test is what actually proves this path works — don't treat mock-server-green as sufficient for anything safety-critical.**
 
-Known blockers already flagged in the plan, don't try to work around them: `@anthropic-ai/sdk` is a new dependency and needs Bobby's sign-off before Task 1's commit lands (flag it, don't just add it); `ANTHROPIC_API_KEY` is BLOCKED-ON-BOBBY, so both routes must fail closed to a static fallback when it's absent, never crash.
+8 Important + 6 Minor findings also fixed (contradictory-output handling, dead-end guide links, a client-supplied ID written to logs, no request timeout, no escape hatch for a parent who can't honestly check the safety box, overclaiming "nothing is saved" copy given Anthropic's flagged-content retention exception, no retry path, test gaps). 44/44 situation-router tests + 116/116 repo-wide green; build/lint/tsc clean; live-verified every branch (crisis hard-stop, gate decline, questionnaire→bookACall, the new unavailable/retry path).
+
+**Rulings made during the fix pass (recorded in the PR description and git history — Bobby's call to revisit, not re-litigate blind):**
+- A parent who checks "I can't confirm this" on the safety gate is treated conservatively as a declared risk (shows the crisis line).
+- The privacy caption was rewritten — the original claimed nothing is ever sent anywhere, which isn't accurate given Anthropic's flagged-content retention exception.
+- The standing disclaimer and crisis-line copy reuse `/legal`'s existing reviewed text, since the plan's referenced copy-drafts file doesn't exist in this repo.
+
+**Deliberately left to Bobby, not fixed:** the safety checkbox gate being UI-only by design (not a security boundary — this was always the design's intent, just flagged for awareness), shared-IP rate-limit sharing, and the glossary/question bank's clinical wording.
+
+Design/plan docs (`docs/superpowers/specs/2026-12-23-parent-situation-router-design.md`, `docs/superpowers/plans/2026-12-23-parent-situation-router-plan.md`) are historical record of what was built, not next steps — the work itself is done pending merge.
 
 ---
 
