@@ -44,6 +44,28 @@ export async function getShortGuide(slug: string): Promise<ShortGuideEntry | nul
   }
 }
 
+// The Quick Guide that pairs with a given Long Guide, if one exists - for
+// the Long Guide page's "Quick Guide available" related-link card.
+export async function getShortGuideByLongGuideSlug(
+  longGuideSlug: string,
+): Promise<Pick<ShortGuideEntry, "slug" | "title"> | null> {
+  try {
+    const docs = await getStrapiClient().find<Pick<ShortGuideEntry, "slug" | "title">>(
+      "short-guides",
+      {
+        status: "published",
+        fields: ["slug", "title"],
+        filters: { longGuide: { slug: { $eq: longGuideSlug } } },
+        pagination: { pageSize: 1 },
+      },
+    );
+    return docs[0] ?? null;
+  } catch (error) {
+    logStrapiError(`getShortGuideByLongGuideSlug(${longGuideSlug})`, error);
+    return null;
+  }
+}
+
 export async function getAllShortGuideSlugs(): Promise<string[]> {
   try {
     const docs = await getStrapiClient().find<ShortGuideEntry>("short-guides", {

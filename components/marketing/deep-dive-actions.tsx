@@ -85,7 +85,7 @@ function DownloadPdfButton({ slug }: { slug: string }) {
   async function handleDownload() {
     setState("loading");
     try {
-      const res = await fetch(`/api/docs/${slug}/pdf`);
+      const res = await fetch(`/api/parent-guides/long/${slug}/pdf`);
       if (!res.ok) throw new Error("request failed");
       const blob = await res.blob();
       const url = URL.createObjectURL(blob);
