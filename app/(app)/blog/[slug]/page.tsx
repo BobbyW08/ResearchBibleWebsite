@@ -58,6 +58,11 @@ export default async function BlogPostPage({ params }: PageProps) {
 
         <div className="mx-auto max-w-2xl px-4 py-12 sm:px-8 lg:py-16">
           <div className="flex items-center gap-2">
+            {doc.alsoOnSubstack && (
+              <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2.5 py-0.5 text-[11px] font-semibold text-muted-foreground">
+                ● Also on Substack
+              </span>
+            )}
             {doc.category && (
               <span className="text-xs font-semibold uppercase tracking-widest text-primary">
                 {doc.category}

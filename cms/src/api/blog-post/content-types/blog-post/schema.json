@@ -40,6 +40,11 @@
     "noindex": {
       "type": "boolean",
       "default": false
+    },
+    "alsoOnSubstack": {
+      "type": "boolean",
+      "default": false,
+      "description": "Shows a \"Also on Substack\" badge (BlogIndex.dc.html). Leave off for posts published only on the site."
     }
   }
 }

@@ -10,6 +10,7 @@ export interface BlogPostEntry {
   take: unknown;
   category?: string | null;
   noindex?: boolean;
+  alsoOnSubstack?: boolean;
   createdAt?: string;
 }
 
@@ -44,14 +45,14 @@ export async function getAllBlogPostSlugs(): Promise<string[]> {
 }
 
 export async function getAllBlogPosts(): Promise<
-  Pick<BlogPostEntry, "slug" | "title" | "synopsis" | "category" | "createdAt">[]
+  Pick<BlogPostEntry, "slug" | "title" | "synopsis" | "category" | "alsoOnSubstack" | "createdAt">[]
 > {
   try {
     return await getStrapiClient().find<
-      Pick<BlogPostEntry, "slug" | "title" | "synopsis" | "category" | "createdAt">
+      Pick<BlogPostEntry, "slug" | "title" | "synopsis" | "category" | "alsoOnSubstack" | "createdAt">
     >("blog-posts", {
       status: "published",
-      fields: ["slug", "title", "synopsis", "category", "createdAt"],
+      fields: ["slug", "title", "synopsis", "category", "alsoOnSubstack", "createdAt"],
       sort: "createdAt:desc",
       pagination: { pageSize: 200 },
     });

@@ -9,6 +9,7 @@ export type BlogPostSummary = {
   title: string;
   synopsis: string;
   category?: string | null;
+  alsoOnSubstack?: boolean;
   createdAt?: string;
 };
 
@@ -91,6 +92,11 @@ function BlogPostList({ posts }: { posts: BlogPostSummary[] }) {
               />
               <div className="flex min-w-0 flex-col gap-2">
                 <div className="flex items-center gap-2">
+                  {post.alsoOnSubstack && (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2.5 py-0.5 text-[11px] font-semibold text-muted-foreground">
+                      ● Also on Substack
+                    </span>
+                  )}
                   {post.category && (
                     <span className="text-xs font-semibold uppercase tracking-wide text-primary">
                       {post.category}
