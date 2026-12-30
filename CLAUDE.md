@@ -62,7 +62,7 @@ Details: `docs/operations/auth.md`, `docs/operations/auth-audit.md`, `docs/opera
 
 All tokens are CSS custom properties in `app/globals.css`. One deliberate light identity - no dark mode.
 
-**Logo:** `assets/logo/logo.tsx` renders a single PNG lockup (`assets/logo/6.png` - stacked "PPS" mark + "Peer Parent Support" wordmark), replacing the prior four-SVG stacked/horizontal × color/white system. The wordmark renders in the site's off-white (`#F8F8F8`), so it's only legible on a dark field (footer, hero header) - on the light `bg-background` header/mobile-menu state it visually reduces to just the "PPS" mark, since the wordmark blends into the background. No light-field variant exists yet; `onDark` is still accepted on `<Logo>` for call-site compatibility but has no effect with only one asset.
+**Logo:** `assets/logo/logo.tsx` renders a PNG lockup (stacked "PPS" mark + "Peer Parent Support" wordmark), replacing the prior four-SVG stacked/horizontal × color/white system. Two variants: `assets/logo/6.png` (off-white wordmark, for dark fields - footer, hero header pre-scroll) and `assets/logo/7.png` (dark wordmark, for light fields - sticky/scrolled header, mobile menu). `<Logo onDark>` selects `6.png`; omitting `onDark` (or passing `false`) selects `7.png`.
 
 ---
 
