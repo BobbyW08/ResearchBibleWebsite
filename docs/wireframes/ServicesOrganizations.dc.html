@@ -1,0 +1,58 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Services — Organizations — full mockup</title></head>
+<body>
+<x-dc>
+<helmet>
+<style>
+:root{--red:#9F0000;--black:#111111;--charcoal:#262626;--offwhite:#F8F8F8;--ink:#27272A;--sub:#52525B;--mute:#A1A1AA;--line:#E4E4E7}
+body{margin:0;background:#fff;color:var(--ink);font-family:"Libre Franklin",sans-serif}
+.container{max-width:1240px;margin:0 auto;padding:0 40px}
+.svc-card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:26px}
+</style>
+</helmet>
+<div class="container" style="padding:16px 40px;border-bottom:1px solid var(--line);font-size:13px">Home / Services for Organizations</div>
+<!-- HERO: 1.1fr/.9fr grid, "For organizations" eyebrow, H1 "Your staff sits across from parents every day.", subhead, "Talk to us" btn + photo slot -->
+<div class="container" style="display:grid;grid-template-columns:1.1fr .9fr;gap:56px;padding:64px 40px 80px">
+  <div>
+    <div style="color:var(--red);text-transform:uppercase">For organizations</div>
+    <h1 style="font-size:40px">Your staff sits across from parents every day.</h1>
+    <p style="font-family:Arvo,serif;font-size:17px;color:var(--sub)">Good intentions aren't always enough. Peer-delivered support fills a gap clinical hires don't.</p>
+    [Talk to us]
+  </div>
+  <div style="background:#E9E3DD;aspect-ratio:4/3">Team / staff training, photo</div>
+</div>
+<!-- SERVICES: offwhite band, "Services offered" + 2x2 grid of 4 service cards -->
+<div style="background:var(--offwhite);padding:72px 0">
+  <div class="container">
+    <h2>Services offered</h2>
+    <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:18px">
+      <div class="svc-card"><b>Staff Training &amp; Consultation</b><br>Live training in peer-delivered family support, with consultation on engaging hard-to-reach families included. One-day or short-series format.</div>
+      <div class="svc-card"><b>Nonclinical Family Support Program</b><br>A Medicaid-covered peer services model for agencies with PBRSS certification. The agency handles certification, supervision, and billing; the peer specialist delivers support to referred families.</div>
+      <div class="svc-card"><b>Parent Education Workshops</b><br>Narrow, topic-specific sessions priced per engagement.</div>
+      <div class="svc-card"><b>Reintegration Planning</b><br>A time-limited plan for families after reunification, incarceration, or program completion, with support tapering as the family stabilizes. Fixed scope and timeline; multi-family pricing available.</div>
+    </div>
+  </div>
+</div>
+<!-- INQUIRY FORM: black band, "Introduce your organization" + privacy note + white form card (5 fields + submit) -->
+<div style="background:var(--black);color:#fff;padding:72px 0">
+  <div class="container" style="max-width:640px">
+    <h2>Introduce your organization</h2>
+    <p>No commitment, no pitch, just a conversation about whether this fits.</p>
+    <p style="font-style:italic;color:#C9C4BC">Do not include any family or client information in this form.</p>
+    <div style="background:#fff;border-radius:10px;padding:28px;color:var(--ink)">
+      Organization name [input]<br>
+      Your role at the organization [input]<br>
+      Who are the families you're thinking of? [input]<br>
+      What gap are you seeing? [textarea]<br>
+      Your email address [email input]<br>
+      <span style="font-style:italic;font-size:12px">Do not include any family or client information in this form.</span><br>
+      [Send inquiry]
+    </div>
+  </div>
+</div>
+<!-- Footer credentials note: centered, muted, CPRS/registered/insured/scope disclaimer -->
+<div class="container" style="padding:32px 40px;text-align:center;color:var(--mute);font-size:13px">
+  CPRS certified through the Rhode Island Certification Board. Registered and insured. Provides peer support and parenting education only, not therapy, diagnosis, or medical advice.
+</div>
+</x-dc>
+</body></html>

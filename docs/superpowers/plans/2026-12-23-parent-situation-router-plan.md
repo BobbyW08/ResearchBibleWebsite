@@ -102,6 +102,8 @@ Write `QUESTION_BANK` as a shared pool of self-reflective questions that probe t
 
 Write one `GlossaryEntry` per existing Pain Point slug (10) and one per Long Guide topic (the 20 already live, reconciled per Step 1). Each `whyText` is a hedged, one-to-two-sentence framing in the site's peer tone ("it could be...", "it sounds like..."), human-reviewable before launch.
 
+**Research addendum (2026-12-29 synthesis):** For every topic whose source research bible has a numbered safety/red-flags section, explicitly check that section as a forced step when drafting the entry's `whyText` - not just whichever section reads best for the "why" framing. A glossary entry that reads well but skipped the bible's own red-flags section for that topic is a quiet gap the design's safety check does not catch (that check runs on the parent's free text, not on whether the glossary entry itself reflects known risk factors for the topic).
+
 - [ ] **Step 6: Write a test validating every glossary entry**
 
 `glossary.test.ts` asserts: every Pain Point `destinationSlug` exists in the real Pain Points data (import and check against the actual reader functions, not a hardcoded list, so it breaks if content is renamed), every Guide `destinationSlug` resolves via `resolveGuideDestination` to at least a Long Guide, and every `whyText` contains no first-person-singular clinical certainty language (same ban-list approach as the question bank test).
@@ -117,6 +119,8 @@ Expected: PASS
 git add lib/situation-router/destinations.ts lib/situation-router/glossary.ts lib/situation-router/glossary.test.ts lib/situation-router/question-bank.ts lib/situation-router/question-bank.test.ts
 git commit -m "Add Situation Router Strapi destination resolver, why-glossary, and question bank"
 ```
+
+**Recurring step, not one-time (2026-12-29 synthesis):** the glossary and question bank are not "done once shipped." Re-run `glossary.test.ts` and `question-bank.test.ts`, and do a manual pass over affected `whyText` entries, whenever either of these change: (a) Short Guides get authored for a topic that currently resolves Long-Guide-only (check whether the Long-Guide-only framing still reads right next to a new Short Guide option), or (b) the Deep Dive/Long Guide slug reconciliation from Step 1 changes. Treat this as standing maintenance on this feature, not a closed task.
 
 ---
 
@@ -183,6 +187,7 @@ git commit -m "Add Situation Router initial and post-questionnaire classificatio
 - Consumes: `classifyInitial`, `classifyFollowup` (Task 3), `GLOSSARY`, `resolveGuideDestination` (Task 2, to resolve `glossaryEntryId` to its fully-resolved destination before responding), `checkRateLimit` from `lib/rate-limit.ts`.
 - Produces (`route.ts`, initial): `POST` handler returning `{ hardStop: boolean; acuteDanger: boolean; route: "direct" | "questionnaire" | null; why: string | null; destination: { type: "pain-point"; slug: string } | { type: "guide"; longGuide: { slug, title }; shortGuide: { slug, title } | null } | null; questions: { id: string; text: string }[] | null }` — fully resolved, no further glossary/Strapi lookup needed client-side. `destination` is only populated when `route === "direct"`.
 - Produces (`resolve/route.ts`, follow-up): `POST` handler accepting `{ freeText: string; glossaryEntryId: string; answers: [string, string, string] }` and returning `{ outcome: "guide" | "bookACall"; why: string | null; destination: (same shape as above) | null }`.
+- Produces (research addendum, 2026-12-29): both routes emit one structured log line per request, enum-shaped fields only, no free text: `{ route: "direct" | "questionnaire" | "hardStop", acuteDanger: boolean, glossaryEntryId: string | null, outcome: "guide" | "bookACall" | null }`. This does not touch the zero-retention constraint (no free text, no answers) and gives a real post-launch signal: whether `hardStop` fires more/less than expected, whether one glossary entry is picked disproportionately (a sign the glossary is too coarse), and whether `bookACall` under/over-triggers relative to the design's intent.
 
 - [ ] **Step 1: Write the failing tests**
 
@@ -194,7 +199,7 @@ For `resolve/route.ts`: a 400 on a missing/malformed body; a 429 on rate-limit e
 
 - [ ] **Step 3: Implement both routes**
 
-Rate-limit both by client IP (reuse the pattern from an existing route such as `app/api/org-inquiry/route.ts` for header extraction) at a conservative window (e.g. 10 requests / 10 minutes per endpoint — this is a judgment call within what the design doc leaves to the builder; document the chosen numbers in a comment). Never log either request body. `route.ts` calls `classifyInitial`, then resolves `glossaryEntryId`/`questionIds` against `GLOSSARY`/`QUESTION_BANK` to build the final response shape; `resolve/route.ts` calls `classifyFollowup`, then resolves its `glossaryEntryId` the same way. Neither route returns a raw glossary/question-bank entry's internal fields the client doesn't need (e.g. `tags`).
+Rate-limit both by client IP (reuse the pattern from an existing route such as `app/api/org-inquiry/route.ts` for header extraction) at a conservative window (e.g. 10 requests / 10 minutes per endpoint — this is a judgment call within what the design doc leaves to the builder; document the chosen numbers in a comment). Never log either request body. `route.ts` calls `classifyInitial`, then resolves `glossaryEntryId`/`questionIds` against `GLOSSARY`/`QUESTION_BANK` to build the final response shape; `resolve/route.ts` calls `classifyFollowup`, then resolves its `glossaryEntryId` the same way. Neither route returns a raw glossary/question-bank entry's internal fields the client doesn't need (e.g. `tags`). Emit the structured enum-only log line described above once per request in both routes.
 
 - [ ] **Step 4: Run tests to verify they pass**
 

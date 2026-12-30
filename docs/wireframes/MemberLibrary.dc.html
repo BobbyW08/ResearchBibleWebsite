@@ -1,0 +1,49 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Member Library — full mockup</title></head>
+<body>
+<x-dc>
+<helmet>
+<style>
+:root{--red:#9F0000;--black:#111111;--offwhite:#F8F8F8;--ink:#27272A;--sub:#52525B;--mute:#A1A1AA;--line:#E4E4E7}
+body{margin:0;background:var(--offwhite);color:var(--ink);font-family:"Libre Franklin",sans-serif}
+.container{max-width:1240px;margin:0 auto;padding:0 40px}
+</style>
+</helmet>
+<!-- Signed-in header: "Bobby Washburn" wordmark, "Send feedback" link, avatar, "Hi, Jess" -->
+<div style="background:#fff;border-bottom:1px solid var(--line)">
+  <div class="container" style="display:flex;justify-content:space-between;height:76px;align-items:center">
+    <div>Bobby Washburn</div>
+    <div>Send feedback · [avatar] · Hi, Jess</div>
+  </div>
+</div>
+<div class="container" style="padding:40px 40px 0">
+  <h1>Your guide library</h1>
+  <p>Every Long Guide + Quick Guide pair, unlocked. 7 of 36 saved.</p>
+  <!-- Progress bar card: "Your progress — 11 of 72 read" (15% filled) -->
+  <!-- Quick-feedback collapsible card: closed by default, click opens a popover with 2 rating-scale questions (1-5, "how well do guides match", "how likely to recommend") + optional open-text + Send feedback button -->
+  <div style="display:flex;gap:16px">
+    <div style="background:#fff;border:1px solid var(--line);border-radius:10px;padding:18px 22px;flex:1">Your progress — 11 of 72 read (progress bar 15%)</div>
+    <div style="background:#fff;border:1px solid var(--line);border-radius:10px;flex:1;position:relative">Quick feedback — 20 seconds, helps me improve ▾ (click to expand popover with the 2 rating questions + textarea + Send feedback)</div>
+  </div>
+</div>
+<!-- Filter pills: All / 🔴 Stabilize / 🟡 Connect / 🟢 Structure / 🔵 Adapt / ★ Saved (right-aligned) -->
+<div class="container" style="padding:24px 40px 0;display:flex;gap:10px">
+  <span>All (active)</span><span>🔴 Stabilize</span><span>🟡 Connect</span><span>🟢 Structure</span><span>🔵 Adapt</span><span style="margin-left:auto">★ Saved</span>
+</div>
+<!-- 4-column grid of guide cards: pillar tag + star (saved/unsaved) + title + "Long Guide · Quick Guide" + status line ("✓ Read" / "Not started yet") + Open button -->
+<div class="container" style="padding:28px 40px 72px;display:grid;grid-template-columns:repeat(4,1fr);gap:18px">
+  <div>Stabilize ★ — Understanding ADHD — Long Guide · Quick Guide — ✓ Read / Rate it — [Open]</div>
+  <div>Stabilize ☆ — De-Escalation &amp; Crisis Planning — Long Guide · Quick Guide — Not started yet — [Open]</div>
+  <div>Connect ★ — Parental Self-Care — Long Guide · Quick Guide — [Open]</div>
+  <div>Connect ☆ — Communication — Long Guide · Quick Guide — [Open]</div>
+  <div>Structure ☆ — Behavior-Reward-Consequence System — Long Guide · Quick Guide — [Open]</div>
+  <div>Adapt ★ — Teen Autonomy &amp; Identity — Long Guide · Quick Guide — [Open]</div>
+  <div>Adapt ☆ — Healthy Bodies, Calm Homes — Long Guide · Quick Guide — [Open]</div>
+  <div style="border:1.5px dashed var(--mute);text-align:center">＋ 29 more guides waiting in the library</div>
+</div>
+<!-- Gradient black->red CTA band: "Reading on your own only gets you so far." + Book a free call -->
+<div class="container" style="padding:0 40px 72px">
+  <div style="background:linear-gradient(180deg,var(--black),var(--red));border-radius:12px;padding:32px 36px;color:#fff">Reading on your own only gets you so far. Book a free 30-minute call to talk through your specific situation. [Book a free call]</div>
+</div>
+</x-dc>
+</body></html>

@@ -1,0 +1,51 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Tech Safety Tool — full mockup</title></head>
+<body>
+<x-dc>
+<helmet>
+<style>
+:root{--red:#9F0000;--red-bright:#F0342F;--black:#111111;--offwhite:#F8F8F8;--ink:#27272A;--sub:#52525B;--mute:#A1A1AA;--line:#E4E4E7}
+body{margin:0;background:#fff;color:var(--ink);font-family:"Libre Franklin",sans-serif}
+.container{max-width:1240px;margin:0 auto;padding:0 40px}
+.step-dot{width:34px;height:34px;border-radius:99px;font-weight:900}
+.q-opt{display:block;padding:16px 20px;border:1.5px solid var(--line);border-radius:8px;margin-bottom:12px}
+</style>
+</helmet>
+<div class="container" style="padding:16px 40px;border-bottom:1px solid var(--line);font-size:13px">Home / Tech Safety Tool</div>
+<!-- INTRO: "Free assessment" eyebrow, H1, subhead -->
+<div class="container" style="padding:56px 40px 40px;max-width:700px">
+  <div style="color:var(--red);text-transform:uppercase">Free assessment</div>
+  <h1 style="font-size:38px">Is your kid's screen time actually a problem?</h1>
+  <p style="font-family:Arvo,serif;font-size:17px;color:var(--sub)">A 5-minute interactive assessment, not a lecture. Answer a few questions about what you're seeing and get a plain-language read on where things stand, plus what to try next.</p>
+</div>
+<!-- STEP TRACKER: 4-dot progress (1 done, 2 active, 3-4 todo) -->
+<div class="container" style="padding-bottom:28px;max-width:700px">[1 done] — [2 active] — [3 todo] — [4 todo]</div>
+<!-- QUESTION CARD: "Question 2 of 6" + H2 + 4 radio options + Back/Next nav -->
+<div class="container" style="max-width:700px;padding-bottom:88px">
+  <div style="border:1px solid var(--line);border-radius:12px;padding:36px">
+    <div style="color:var(--mute)">Question 2 of 6</div>
+    <h2>When you ask them to stop, what usually happens?</h2>
+    <label class="q-opt">They stop without much fuss</label>
+    <label class="q-opt">There's some pushback, but they come around</label>
+    <label class="q-opt">It turns into a fight most of the time</label>
+    <label class="q-opt">They hide it or lie about how long they've been on it</label>
+    <div style="display:flex;justify-content:space-between">← Back [Next question →]</div>
+  </div>
+</div>
+<!-- RESULT STATE (captured as a second section on this same artboard, for reference):
+     offwhite band, "Your result" eyebrow, H2 verdict headline, explanatory paragraph,
+     recommended Long Guide card (Screen & Gaming Compulsive Use), "Book a free call to talk it through" CTA -->
+<div style="background:var(--offwhite);padding:72px 0">
+  <div class="container" style="max-width:700px">
+    <div style="color:var(--red);text-transform:uppercase">Your result</div>
+    <h2>It sounds like this is more about the handoff than the screen itself.</h2>
+    <p>Based on what you described, the fights aren't really about content or time limits, they're about the transition out of a high-engagement activity. That's a very fixable pattern, not a sign of compulsive use.</p>
+    <div style="display:flex;gap:16px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:20px">
+      <div style="width:72px;height:72px;background:#E9E3DD">Cover</div>
+      <div>Recommended — Screen &amp; Gaming Compulsive Use — The full breakdown on transitions, warning signs, and what to try tonight. Read the Long Guide →</div>
+    </div>
+    [Book a free call to talk it through]
+  </div>
+</div>
+</x-dc>
+</body></html>
