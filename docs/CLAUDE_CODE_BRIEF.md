@@ -19,7 +19,8 @@
 - `STRAPI_API_TOKEN` / `STRAPI_APP_TOKEN` mismatch is fixed. Strapi reads work on Preview — confirmed live: `/parent-guides/quick` shows its 20 real Short Guide entries, `/blog/modern` and `/blog/mentalhealth` render from independent `blog-post` entries (migrated off the now-empty `awareness-module` collection; `RETIRED_AWARENESS_MODULE_SLUGS` guard kept intentionally in case either slug resurfaces).
 - Logo: both variants are wired. `6.png` (dark-background) renders wherever `<Logo onDark>` is passed (footer, hero header pre-scroll); `7.png` (light-background) renders by default (sticky/scrolled header, mobile menu). Verified visually on the homepage scroll transition and an inner page (`/about-bobby`, desktop + mobile menu).
 - Site-redesign-plan Tasks 1–10, 12, 13 are done. **Task 11 (Tech Safety quiz trim) is still deferred — waiting on Bobby's real 6-question copy.** Don't start it without that copy.
-- Open, not part of the plan, carried forward as-is: Strapi cutover to Railway production (Task 11 of the migration plan) still BLOCKED-ON-BOBBY; Next.js security-upgrade nudge logged, not run, treated as a separate task (`next upgrade --agent=security`, nudge still fires on first `build`/`dev` of a session, retry continues cleanly).
+- Open, not part of the plan, carried forward as-is: Strapi cutover to Railway production (Task 11 of the migration plan) still BLOCKED-ON-BOBBY.
+- **Next.js security-upgrade done (2026-12-30):** upgraded 16.4.0 → 16.5.3 (same major, no codemod) via `next upgrade --agent=security` in an isolated worktree, merged as PR #15. `experimental.agentUpgrade: "security"` is now set in `next.config.ts`. The one-time nudge no longer fires.
 - **Correction (2026-12-30):** the previously-logged "~29 pre-existing type-check failures in `app/(app)/account`, `community`, `courses`" no longer reproduce — `npx tsc --noEmit` exits 0 clean on this branch as of this session. Don't assume those errors still exist; they were apparently fixed since last logged. If a future session needs them, re-verify first rather than trusting this note.
 
 ---
@@ -49,9 +50,9 @@ A full page-by-page audit was run against all 14 non-Situation-Router Wireframes
 
 ---
 
-## Parent Situation Router — done, PR open (2026-12-30)
+## Parent Situation Router — done, merged (2026-12-30)
 
-All 8 tasks built on branch `parent-situation-router` (forked from `migrate/payload-to-strapi`), `@anthropic-ai/sdk` dependency approved by Bobby. PR open: https://github.com/BobbyW08/ResearchBibleWebsite/pull/14 — not yet merged.
+All 8 tasks built on branch `parent-situation-router` (forked from `migrate/payload-to-strapi`), `@anthropic-ai/sdk` dependency approved by Bobby. Merged via PR #14: https://github.com/BobbyW08/ResearchBibleWebsite/pull/14 (merge commit `5d8e4be3`). Preview deployment confirmed `READY` from that commit. Live on `migrate/payload-to-strapi` today.
 
 **A final whole-branch review caught 4 Critical issues before merge, all now fixed and test-covered:** the classification calls used a forced `tool_choice` that Claude Sonnet 5.6 rejects with a 400 (confirmed against Anthropic's own migration docs, not just the reviewer's say-so) — and that failure was silently swallowed into a "no risk detected" default, meaning a real crisis disclosure would have gotten the generic fallback questionnaire instead of the professional-referral/911-988 path. The other three Criticals: any API failure (not just the `tool_choice` one) was treated as "no risk found" rather than "safety check unavailable"; the questionnaire follow-up call had no risk/hardStop field at all, so a crisis disclosure made *during* the 3-question follow-up had no escalation path; and the model was only ever sent glossary/question IDs, never the actual human-reviewed `whyText`/question text, so it was writing unreviewed prose instead of lightly rewording a reviewed sentence. **Lesson for next time: the mock server used for Task 8's live-browser testing accepted the forced-`tool_choice` request happily, which is exactly why that testing didn't catch the 400. A real `ANTHROPIC_API_KEY` test is what actually proves this path works — don't treat mock-server-green as sufficient for anything safety-critical.**
 
