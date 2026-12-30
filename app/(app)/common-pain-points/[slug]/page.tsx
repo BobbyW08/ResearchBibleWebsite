@@ -5,8 +5,18 @@ import Footer from "@/components/marketing/footer";
 import PainPointSidebarLayout from "@/components/marketing/pain-point-sidebar-layout";
 import AwarenessModuleDetail from "@/components/marketing/awareness-module-detail";
 import { getAllHelpEntries, getHelpEntry } from "@/lib/pain-points-reader";
+import { getShortGuideByLongGuideSlug } from "@/lib/short-guides-reader";
 import type { PainPointTopic } from "@/lib/pain-points";
 import type { SidebarLayoutTopic } from "@/components/marketing/pain-point-sidebar-layout";
+
+// Pain Points have no Quick Guide cross-reference field of their own - the
+// existing deepDive link (a Long Guide) is reused to find the paired Quick
+// Guide via the Short Guide <-> Long Guide relation that already exists,
+// rather than adding a new field just for this.
+function longGuideSlugFromHref(href: string | undefined): string | null {
+  const match = href?.match(/^\/parent-guides\/long\/([^/]+)$/);
+  return match?.[1] ?? null;
+}
 
 // `icon` (a LucideIcon function) can't cross the server→client boundary
 // into the "use client" PainPointSidebarLayout — strip it before passing down.
@@ -47,12 +57,16 @@ export default async function HelpPage({ params }: HelpPageProps) {
 
   if (!entry) notFound();
 
+  const longGuideSlug =
+    entry.kind === "pain-point" ? longGuideSlugFromHref(entry.deepDive?.href) : null;
+  const quickGuide = longGuideSlug ? await getShortGuideByLongGuideSlug(longGuideSlug) : null;
+
   return (
     <div className="flex flex-1 flex-col">
       <Header />
       <main className="flex-1">
         {entry.kind === "pain-point" ? (
-          <PainPointSidebarLayout topic={toSidebarTopic(entry)} />
+          <PainPointSidebarLayout topic={toSidebarTopic(entry)} quickGuideSlug={quickGuide?.slug ?? null} />
         ) : (
           <AwarenessModuleDetail module={entry} />
         )}

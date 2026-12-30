@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { type FormEvent, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, BookOpen, CalendarClock, ChevronRight, Lightbulb, MapPin } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -89,7 +89,73 @@ function DeepDiveCard({ deepDive }: { deepDive: PainPointTopic["deepDive"] }) {
   );
 }
 
-function PainPointSidebarLayout({ topic }: { topic: SidebarLayoutTopic }) {
+// Email-capture form for the right rail's "Get this as a PDF" card. Reuses
+// the Long Guide gate's account-creation flow (/api/docs/account-gate,
+// keyed by the paired Quick Guide's slug when one exists) - the same
+// "create a free account, we'll email you a link" pattern, not a new one.
+function PdfEmailCaptureCard({ quickGuideSlug }: { quickGuideSlug: string | null }) {
+  const [email, setEmail] = useState("");
+  const [status, setStatus] = useState<"idle" | "submitting" | "done" | "error">("idle");
+
+  async function handleSubmit(e: FormEvent) {
+    e.preventDefault();
+    setStatus("submitting");
+    try {
+      const res = await fetch("/api/docs/account-gate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, slug: quickGuideSlug ?? undefined }),
+      });
+      if (!res.ok) throw new Error("request failed");
+      setStatus("done");
+    } catch {
+      setStatus("error");
+    }
+  }
+
+  if (!quickGuideSlug) return null;
+
+  return (
+    <div className="rounded-xl border border-border bg-card p-5 shadow-sm">
+      <p className="text-sm font-semibold text-foreground">Get this as a PDF.</p>
+      <p className="mt-1 text-sm text-muted-foreground">Free account, instant download.</p>
+      {status === "done" ? (
+        <p className="mt-3 text-sm text-secondary">
+          Check your email for a link to finish setting up your account.
+        </p>
+      ) : (
+        <form onSubmit={handleSubmit} className="mt-3 flex flex-col gap-2">
+          <input
+            type="email"
+            required
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="you@example.com"
+            className="h-10 rounded-md border border-input bg-background px-3 text-sm"
+          />
+          <button
+            type="submit"
+            disabled={status === "submitting"}
+            className="h-10 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground transition hover:bg-primary/90 disabled:opacity-60"
+          >
+            {status === "submitting" ? "Sending…" : "Send me the guide"}
+          </button>
+          {status === "error" && (
+            <p className="text-sm text-destructive">That didn&apos;t go through — try again.</p>
+          )}
+        </form>
+      )}
+    </div>
+  );
+}
+
+function PainPointSidebarLayout({
+  topic,
+  quickGuideSlug,
+}: {
+  topic: SidebarLayoutTopic;
+  quickGuideSlug?: string | null;
+}) {
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-8">
       {/* Breadcrumb */}
@@ -103,6 +169,9 @@ function PainPointSidebarLayout({ topic }: { topic: SidebarLayoutTopic }) {
 
       <div className="grid gap-8 lg:grid-cols-[1fr_20rem]">
         <div className="flex flex-col gap-6">
+          {/* Hero photo - real art pending, see PainPoint.dc.html */}
+          <div className="aspect-video w-full rounded-xl bg-muted" aria-hidden="true" />
+
           <div>
             <Badge variant="outline" className="mb-4 h-auto gap-1.5 px-3 py-1 text-xs">
               <MapPin className="h-3 w-3" />
@@ -136,28 +205,43 @@ function PainPointSidebarLayout({ topic }: { topic: SidebarLayoutTopic }) {
 
           <DeepDiveCard deepDive={topic.deepDive} />
 
-          {/*
-            Wireframe calls for a "Get the free guide" Quick-Guide banner here.
-            No Quick Guide route exists yet (lands in this plan's Task 9), so
-            this points at the Long Guide instead with adjusted copy. Repoint
-            to `/docs/[slug]/quick-guide` once Task 9 ships.
-          */}
-          {topic.deepDive && (
+          {/* Per Main wireframe (PainPoint.dc.html): "Want the Quick Guide
+              version?" linking to the matching Quick Guide. Falls back to
+              the Long Guide when no Quick Guide pair exists yet. */}
+          {quickGuideSlug ? (
             <Link
-              href={topic.deepDive.href}
+              href={`/parent-guides/quick/${quickGuideSlug}`}
               className="flex flex-col items-start gap-2 rounded-xl bg-brand-gradient px-6 py-6 text-brand-offwhite shadow-sm sm:flex-row sm:items-center sm:justify-between"
             >
               <div>
-                <p className="font-title text-lg font-bold">Want the full picture?</p>
+                <p className="font-title text-lg font-bold">Want the Quick Guide version?</p>
                 <p className="mt-1 text-sm text-brand-offwhite/85">
-                  Read the full Deep Dive on {topic.deepDive.label}.
+                  A one-page printable summary — free with an account.
                 </p>
               </div>
               <span className="inline-flex items-center gap-1 text-sm font-semibold uppercase tracking-wide">
-                Read the full Deep Dive
+                Get the free guide
                 <ArrowRight className="h-4 w-4" />
               </span>
             </Link>
+          ) : (
+            topic.deepDive && (
+              <Link
+                href={topic.deepDive.href}
+                className="flex flex-col items-start gap-2 rounded-xl bg-brand-gradient px-6 py-6 text-brand-offwhite shadow-sm sm:flex-row sm:items-center sm:justify-between"
+              >
+                <div>
+                  <p className="font-title text-lg font-bold">Want the full picture?</p>
+                  <p className="mt-1 text-sm text-brand-offwhite/85">
+                    Read the full Deep Dive on {topic.deepDive.label}.
+                  </p>
+                </div>
+                <span className="inline-flex items-center gap-1 text-sm font-semibold uppercase tracking-wide">
+                  Read the full Deep Dive
+                  <ArrowRight className="h-4 w-4" />
+                </span>
+              </Link>
+            )
           )}
 
           <section>
@@ -206,6 +290,8 @@ function PainPointSidebarLayout({ topic }: { topic: SidebarLayoutTopic }) {
               </div>
             </div>
           )}
+
+          <PdfEmailCaptureCard quickGuideSlug={quickGuideSlug ?? null} />
         </aside>
       </div>
     </div>
