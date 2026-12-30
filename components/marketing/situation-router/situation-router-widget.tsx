@@ -65,7 +65,9 @@ function DisclaimerBar() {
 
 function BookACallButton({ label }: { label: string }) {
   return (
-    <Button render={<a href={CAL_COM_INTRO_CALL_URL} target="_blank" rel="noreferrer" />}>{label}</Button>
+    <Button nativeButton={false} render={<a href={CAL_COM_INTRO_CALL_URL} target="_blank" rel="noreferrer" />}>
+      {label}
+    </Button>
   );
 }
 
@@ -73,7 +75,9 @@ function DestinationLink({ destination }: { destination: Destination | null }) {
   if (!destination) return null;
   if (destination.type === "pain-point") {
     return (
-      <Button render={<Link href={`/common-pain-points/${destination.slug}`} />}>See what helps</Button>
+      <Button nativeButton={false} render={<Link href={`/common-pain-points/${destination.slug}`} />}>
+        See what helps
+      </Button>
     );
   }
   return <GuideFormatToggle longGuide={destination.longGuide} shortGuide={destination.shortGuide} />;
