@@ -4,6 +4,7 @@ import { ArrowRight, ArrowUpRight } from "lucide-react";
 import FadeInView from "@/components/marketing/fade-in-view";
 import { getFeaturedPainPoints } from "@/lib/pain-points-reader";
 import PainPointCard from "@/components/marketing/pain-point-card";
+import SituationRouterWidget from "@/components/marketing/situation-router/situation-router-widget";
 
 // Row 2 panels — per homepage-redesign-v3.md Section 2: Parents lands at the
 // top of /services (the page's own hero, not an anchor); Groups deep-links
@@ -45,12 +46,13 @@ async function StartHere() {
           </h2>
         </FadeInView>
 
-        {/*
-          The Parent Situation Router plan (docs/superpowers/plans/2026-12-23-parent-situation-router-plan.md,
-          Task 6) inserts <SituationRouterWidget variant="primary" /> as a new lead
-          element at the top of this section, ahead of/alongside Row 1 below.
-          That insertion is owned by that plan, not this one - do not add it here.
-        */}
+        <div className="mt-10">
+          <SituationRouterWidget variant="primary" />
+        </div>
+
+        <p className="mt-10 text-center text-sm font-semibold uppercase tracking-wide text-muted-foreground">
+          Or pick what&apos;s hardest right now
+        </p>
 
         {/* Row 1 — left third Tech Safety Tool, right two-thirds Common Pain Points list. */}
         <div className="mt-12 grid grid-cols-1 gap-6 lg:grid-cols-3">
