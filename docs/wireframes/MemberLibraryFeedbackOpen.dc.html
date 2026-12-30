@@ -1,0 +1,23 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Member Library — feedback open (state variant of MemberLibrary.dc.html)</title></head>
+<body>
+<x-dc>
+<!--
+Identical page to MemberLibrary.dc.html, but the "Quick feedback" popover state is captured
+OPEN by default (not collapsed) so it can be reviewed as its own artboard:
+
+- Popover appears below the feedback-summary card, right-aligned, 400px wide, white card,
+  shadow, with an ✕ close control top-right.
+- Contents: "Quick feedback" / "Two questions, takes 20 seconds."
+  Q1: "How well do these guides match what you're dealing with?" — 1-5 button scale (5 = primary/filled)
+  Q2: "How likely are you to recommend Peer Parent Support to another parent?" — 1-5 button scale
+  Optional textarea: "Anything you'd add?" placeholder "Optional — tell us what's working or missing"
+  [Send feedback] primary button, left-aligned under the textarea.
+- A submitted state also exists: once sent, the summary card's header swaps to a green checkmark
+  + "Feedback submitted. Thank you." and the popover closes permanently (cursor:default).
+- Rest of the page (header, progress bar, filter pills, guide grid, CTA band) is identical to
+  MemberLibrary.dc.html — see that file for full content; this artboard exists only to document
+  the open/expanded feedback-popover interaction state.
+-->
+</x-dc>
+</body></html>

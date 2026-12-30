@@ -12,7 +12,7 @@
 
 ## Global Constraints
 
-- Zero retention: neither the initial free text nor the questionnaire answers are ever written to a database, a log line, an analytics event, or any persisted file, in this app or at the model provider. Every Anthropic API call must set no-training/no-retention request options where the API supports it, and nothing may log the raw request body of either call.
+- Zero retention: neither the initial free text nor the questionnaire answers are ever written to a database, a log line, an analytics event, or any persisted file, in this app or at the model provider. **Correction (2026-12-30):** there is no per-request field that disables retention or training on the Anthropic API — Zero Data Retention (ZDR) is an org-level arrangement configured through Anthropic sales/Console, not a `messages.create` option. Anthropic's default policy already doesn't train on API data without express permission and doesn't retain conversation content, except for a short list of "Covered Models" (Claude Fable 5.x, Claude Mythos 5.x, Claude Opus 5.6) that require 30-day retention absent org-level ZDR. Satisfy this constraint by pinning the model to a non-Covered model (Sonnet, matching the rest of the site) and documenting that the zero-retention guarantee rests on Anthropic's stated default policy for that model, not a request parameter. Nothing may log the raw request body of either call, regardless.
 - The model never generates parent-facing prose beyond (a) selecting + lightly rewording one fixed glossary entry's `whyText`, and (b) selecting 3 question IDs from the fixed question bank. All other copy (safety messages, disclaimers, CTAs) is static and human-written.
 - The safety check runs first, on every single submission, with no exceptions, and its result overrides every other branch.
 - The safety checkbox gate renders on every submission that passed the automatic safety layer, with no exceptions, before any outcome (direct guide content, questionnaire, schedule-a-call) is shown.
@@ -44,7 +44,7 @@
 
 **Interfaces:**
 - Produces: `getAnthropicClient(): Anthropic | null` — returns `null` when `ANTHROPIC_API_KEY` is unset (callers must handle this, never throw); otherwise returns a configured `Anthropic` client instance.
-- Produces: `MODEL_NO_RETENTION_OPTIONS` — the request-level options object (per the Anthropic SDK's current API) that disables prompt/response retention and training use, for later tasks to spread into every `messages.create` call (both the initial and the follow-up classification).
+- Produces: `SITUATION_ROUTER_MODEL` — the pinned model identifier (a current non-Covered model, i.e. a Sonnet model, not Fable/Mythos/Opus 5.6) for later tasks to pass to every `messages.create` call (both the initial and the follow-up classification). **No `MODEL_NO_RETENTION_OPTIONS` constant** — there is no such per-request option (see the corrected Global Constraint above); do not invent one.
 
 - [ ] **Step 1: Add the dependency**
 
@@ -52,11 +52,11 @@ Run `npm install @anthropic-ai/sdk` in the repo root.
 
 - [ ] **Step 2: Add `ANTHROPIC_API_KEY` to `.env.example`**
 
-Add a line with a comment: `# Anthropic API key for the Parent Situation Router. BLOCKED-ON-BOBBY: provision at testing time. Must support no-retention request options for both the initial and follow-up calls — see lib/situation-router/client.ts.`
+Add a line with a comment: `# Anthropic API key for the Parent Situation Router. BLOCKED-ON-BOBBY: provision at testing time. Zero-retention here rests on Anthropic's default policy for a non-Covered model (Sonnet), not a request-level option — see lib/situation-router/client.ts.`
 
 - [ ] **Step 3: Write `lib/situation-router/client.ts`**
 
-Export `getAnthropicClient()` returning `null` on a missing key (log once with a `[situation-router]` prefix, never throw) and a configured client otherwise. Export the no-retention request options constant, reading the current Anthropic TypeScript SDK docs for the exact field name/shape — do not guess it from memory.
+Export `getAnthropicClient()` returning `null` on a missing key (log once with a `[situation-router]` prefix, never throw) and a configured client otherwise. Export `SITUATION_ROUTER_MODEL` pinned to a current non-Covered Sonnet model, with a code comment explaining why (no per-request retention option exists; this constraint is satisfied by model choice + Anthropic's default policy, documented here rather than enforced by a request parameter).
 
 - [ ] **Step 4: Commit**
 
@@ -102,6 +102,8 @@ Write `QUESTION_BANK` as a shared pool of self-reflective questions that probe t
 
 Write one `GlossaryEntry` per existing Pain Point slug (10) and one per Long Guide topic (the 20 already live, reconciled per Step 1). Each `whyText` is a hedged, one-to-two-sentence framing in the site's peer tone ("it could be...", "it sounds like..."), human-reviewable before launch.
 
+**Research addendum (2026-12-29 synthesis):** For every topic whose source research bible has a numbered safety/red-flags section, explicitly check that section as a forced step when drafting the entry's `whyText` - not just whichever section reads best for the "why" framing. A glossary entry that reads well but skipped the bible's own red-flags section for that topic is a quiet gap the design's safety check does not catch (that check runs on the parent's free text, not on whether the glossary entry itself reflects known risk factors for the topic).
+
 - [ ] **Step 6: Write a test validating every glossary entry**
 
 `glossary.test.ts` asserts: every Pain Point `destinationSlug` exists in the real Pain Points data (import and check against the actual reader functions, not a hardcoded list, so it breaks if content is renamed), every Guide `destinationSlug` resolves via `resolveGuideDestination` to at least a Long Guide, and every `whyText` contains no first-person-singular clinical certainty language (same ban-list approach as the question bank test).
@@ -117,6 +119,8 @@ Expected: PASS
 git add lib/situation-router/destinations.ts lib/situation-router/glossary.ts lib/situation-router/glossary.test.ts lib/situation-router/question-bank.ts lib/situation-router/question-bank.test.ts
 git commit -m "Add Situation Router Strapi destination resolver, why-glossary, and question bank"
 ```
+
+**Recurring step, not one-time (2026-12-29 synthesis):** the glossary and question bank are not "done once shipped." Re-run `glossary.test.ts` and `question-bank.test.ts`, and do a manual pass over affected `whyText` entries, whenever either of these change: (a) Short Guides get authored for a topic that currently resolves Long-Guide-only (check whether the Long-Guide-only framing still reads right next to a new Short Guide option), or (b) the Deep Dive/Long Guide slug reconciliation from Step 1 changes. Treat this as standing maintenance on this feature, not a closed task.
 
 ---
 
@@ -183,6 +187,7 @@ git commit -m "Add Situation Router initial and post-questionnaire classificatio
 - Consumes: `classifyInitial`, `classifyFollowup` (Task 3), `GLOSSARY`, `resolveGuideDestination` (Task 2, to resolve `glossaryEntryId` to its fully-resolved destination before responding), `checkRateLimit` from `lib/rate-limit.ts`.
 - Produces (`route.ts`, initial): `POST` handler returning `{ hardStop: boolean; acuteDanger: boolean; route: "direct" | "questionnaire" | null; why: string | null; destination: { type: "pain-point"; slug: string } | { type: "guide"; longGuide: { slug, title }; shortGuide: { slug, title } | null } | null; questions: { id: string; text: string }[] | null }` — fully resolved, no further glossary/Strapi lookup needed client-side. `destination` is only populated when `route === "direct"`.
 - Produces (`resolve/route.ts`, follow-up): `POST` handler accepting `{ freeText: string; glossaryEntryId: string; answers: [string, string, string] }` and returning `{ outcome: "guide" | "bookACall"; why: string | null; destination: (same shape as above) | null }`.
+- Produces (research addendum, 2026-12-29): both routes emit one structured log line per request, enum-shaped fields only, no free text: `{ route: "direct" | "questionnaire" | "hardStop", acuteDanger: boolean, glossaryEntryId: string | null, outcome: "guide" | "bookACall" | null }`. This does not touch the zero-retention constraint (no free text, no answers) and gives a real post-launch signal: whether `hardStop` fires more/less than expected, whether one glossary entry is picked disproportionately (a sign the glossary is too coarse), and whether `bookACall` under/over-triggers relative to the design's intent.
 
 - [ ] **Step 1: Write the failing tests**
 
@@ -194,7 +199,7 @@ For `resolve/route.ts`: a 400 on a missing/malformed body; a 429 on rate-limit e
 
 - [ ] **Step 3: Implement both routes**
 
-Rate-limit both by client IP (reuse the pattern from an existing route such as `app/api/org-inquiry/route.ts` for header extraction) at a conservative window (e.g. 10 requests / 10 minutes per endpoint — this is a judgment call within what the design doc leaves to the builder; document the chosen numbers in a comment). Never log either request body. `route.ts` calls `classifyInitial`, then resolves `glossaryEntryId`/`questionIds` against `GLOSSARY`/`QUESTION_BANK` to build the final response shape; `resolve/route.ts` calls `classifyFollowup`, then resolves its `glossaryEntryId` the same way. Neither route returns a raw glossary/question-bank entry's internal fields the client doesn't need (e.g. `tags`).
+Rate-limit both by client IP (reuse the pattern from an existing route such as `app/api/org-inquiry/route.ts` for header extraction) at a conservative window (e.g. 10 requests / 10 minutes per endpoint — this is a judgment call within what the design doc leaves to the builder; document the chosen numbers in a comment). Never log either request body. `route.ts` calls `classifyInitial`, then resolves `glossaryEntryId`/`questionIds` against `GLOSSARY`/`QUESTION_BANK` to build the final response shape; `resolve/route.ts` calls `classifyFollowup`, then resolves its `glossaryEntryId` the same way. Neither route returns a raw glossary/question-bank entry's internal fields the client doesn't need (e.g. `tags`). Emit the structured enum-only log line described above once per request in both routes.
 
 - [ ] **Step 4: Run tests to verify they pass**
 

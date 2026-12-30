@@ -1,37 +1,70 @@
-# Claude Code Brief — where this stands (2026-12-29)
+# Claude Code Brief — where this stands (2026-12-30)
 
-**Read `CLAUDE.md` first. That stays the single source of truth for what the site is and what's live.** This file exists only to point Claude Code at the right plan docs and say what's actually done vs. not, since the project has accumulated a lot of history in Claude.ai project docs (`claude/claude-code-handoff-v9.md` through `v25.md`, `claude/transition-handoff-2026-10-20.md`) that are now obsolete.
+**Read `CLAUDE.md` first.** That stays the single source of truth for what the site is and what's live. This file is the one guiding document on top of it: current verified state, the full wireframe-audit punch list, and the next build (the Parent Situation Router). It replaces every prior handoff doc.
 
-## Those old handoff docs (v9-v25, the Oct 20 transition doc) are superseded
+**Superseded and removed, don't look for them:**
+- The old Claude.ai project docs (`claude-code-handoff-v9.md` through `v25.md`, `transition-handoff-2026-10-20.md`, `code-update-notes-wireframes-v1.md`) — Payload-only era, already deleted from the project.
+- `docs/superpowers/plans/2026-12-23-site-redesign-plan.md` — its 13 tasks are done except Task 11 (status below); a fresh full wireframe audit (this file's main section) now supersedes it as the source of truth for what doesn't match the wireframes.
+- `docs/superpowers/specs/2026-12-29-parent-situation-router-research-synthesis.md` — its 3 concrete recommendations are folded directly into `docs/superpowers/plans/2026-12-23-parent-situation-router-plan.md` (Task 2 Step 5, a new recurring-maintenance note after Task 2, and Task 4's logging addition). Don't re-derive them from a separate synthesis doc; they're in the plan now.
 
-They cover the Payload-only era: the original Payload install, the Drive-to-Payload research-bible sync, and its "sync safety" work (v24/v25). All of that is either shipped long ago, retired (the research-bible feature was removed from the public site, see `db4a3cd`), or made moot by the Strapi migration. Don't start from them. They're left in the Claude.ai project as history; nothing in them should guide new work here.
+**Still active, not superseded:**
+- `docs/superpowers/plans/2026-12-23-parent-situation-router-plan.md` + `docs/superpowers/specs/2026-12-23-parent-situation-router-design.md` — the approved design and the 8-task implementation plan for the Situation Router. This is the next real build (see below). Zero code written against it yet.
+- `docs/superpowers/plans/2026-12-22-payload-to-strapi-migration-phase1-plan.md` + its design doc, and `docs/superpowers/specs/2026-12-22-member-library-design.md` — separate initiatives, untouched by this consolidation.
 
-## Current branch and deploy state (verified 2026-12-29)
+---
 
-- Working branch: `migrate/payload-to-strapi`. `origin/migrate/payload-to-strapi` on GitHub matches local HEAD exactly (no ahead/behind) as of this commit.
-- Vercel Preview for this branch (`research-bible-website-git-migr-11cd00-...vercel.app`) builds clean from this branch's HEAD.
-- Strapi is live in practice on Railway (`researchbiblewebsite-production-....up.railway.app`) and the Preview deployment reads real content from it (testimonials, pain points, FAQ, long guides). **`CLAUDE.md`'s own "Strapi CMS" section and Task 11 language are stale** - written as if Strapi were still undeployed. Task 13 of the site-redesign plan (below) is supposed to fix this reconciliation; it hasn't happened yet.
+## Current verified state (2026-12-30)
 
-## The two active plans
+- Working branch: `migrate/payload-to-strapi`.
+- `STRAPI_API_TOKEN` / `STRAPI_APP_TOKEN` mismatch is fixed. Strapi reads work on Preview — confirmed live: `/parent-guides/quick` shows its 20 real Short Guide entries, `/blog/modern` and `/blog/mentalhealth` render from independent `blog-post` entries (migrated off the now-empty `awareness-module` collection; `RETIRED_AWARENESS_MODULE_SLUGS` guard kept intentionally in case either slug resurfaces).
+- Logo: both variants are wired. `6.png` (dark-background) renders wherever `<Logo onDark>` is passed (footer, hero header pre-scroll); `7.png` (light-background) renders by default (sticky/scrolled header, mobile menu). Verified visually on the homepage scroll transition and an inner page (`/about-bobby`, desktop + mobile menu).
+- Site-redesign-plan Tasks 1–10, 12, 13 are done. **Task 11 (Tech Safety quiz trim) is still deferred — waiting on Bobby's real 6-question copy.** Don't start it without that copy.
+- Open, not part of the plan, carried forward as-is: Strapi cutover to Railway production (Task 11 of the migration plan) still BLOCKED-ON-BOBBY; Next.js security-upgrade nudge logged, not run, treated as a separate task (`next upgrade --agent=security`, nudge still fires on first `build`/`dev` of a session, retry continues cleanly).
+- **Correction (2026-12-30):** the previously-logged "~29 pre-existing type-check failures in `app/(app)/account`, `community`, `courses`" no longer reproduce — `npx tsc --noEmit` exits 0 clean on this branch as of this session. Don't assume those errors still exist; they were apparently fixed since last logged. If a future session needs them, re-verify first rather than trusting this note.
 
-1. **`docs/superpowers/plans/2026-12-23-site-redesign-plan.md`** - 13 tasks, wireframe-vs-live-code mapping for the "PeerParentSupport.org - Wireframes" Design canvas. Companion mapping doc in the Claude.ai project: `claude/code-update-notes-wireframes-v1.md` (useful background, written 2026-12-23, now partly out of date since Tasks 5-10 below landed after it).
-   - **Done (code pushed):** Task 1 (homepage hero), Task 2 (homepage Start Here restyle - deliberately *without* the router widget, see below), Task 3 (Pain Point template), Task 4 (Pain Points Index), Task 5 (About Bobby), Task 6 (Services for Organizations), Task 7 (Services for Parents), Task 8 (Guides Index), Task 9 (Quick Guide - new route/content type), Task 10 (Blog Index - new route/content type).
-   - **Deferred at Bobby's request:** Task 11 (Tech Safety quiz trim) - waiting on Bobby's real 6-question copy.
-   - **Not done:** Task 12 (remove the `/dashboard/adhd` stub route entirely), Task 13 (this plan's own closing CLAUDE.md reconciliation pass - do this last, once 11/12 land or are explicitly left deferred).
+---
 
-2. **`docs/superpowers/plans/2026-12-23-parent-situation-router-plan.md`** + **`docs/superpowers/specs/2026-12-23-parent-situation-router-design.md`** - builds `<SituationRouterWidget>` (the free-text "describe what's going on" box) and inserts it into homepage Start Here and the Pain Points Index. **Zero code has been written against this plan.** It's the one piece of `Main.dc.html` (the homepage wireframe artboard) that doesn't match the live site, and that's expected: the site-redesign plan's Task 2 explicitly defers this widget to this separate plan. This is the next real build task if homepage parity with the wireframe matters now.
+## Wireframe audit findings (2026-12-29) — the current punch list
 
-## Bugs to fix before touching more content
+A full page-by-page audit was run against all 14 non-Situation-Router Wireframes-canvas artboards (saved as reference files under `docs/wireframes/*.dc.html`), covering every route including ones the old site-redesign-plan already marked done. Severity: 🔴 missing functionality · 🟠 wrong/drifted content · ⚪ visual nit. Items already covered by an existing Open Item or known deferral are marked `(known, not new)` and don't need re-flagging.
 
-- **`STRAPI_API_TOKEN` / `STRAPI_APP_TOKEN` name mismatch.** Vercel's project env has `STRAPI_APP_TOKEN`; the code (`lib/strapi-client.ts`) reads `STRAPI_API_TOKEN`. Every Strapi read currently throws and silently falls back to `[]`/`null`. This is why 20 already-published Short Guide ("Quick Guide") entries don't render on `/parent-guides/quick` - the data's fine, the client never successfully queries it. Fix in Vercel project settings (Preview env, and Production once Strapi is actually cut over there), not in code.
-- **`/blog` has zero content**, separately from the bug above: no `blog-post` entries exist in Strapi yet. The two Awareness Module entries (`modern`, `mentalhealth`) are still typed as `awareness-module` and need to be authored as `blog-post` entries. This is Bobby's content task in Strapi admin, not a code fix.
+**Biggest gaps, in priority order:**
+1. **Member Library (`/account/library`)** — the feedback/filter/progress system is built on the backend (the `GuideFeedback` Payload collection exists) with **zero consuming UI**. No pillar filter pills, no progress/stats card, no feedback popover anywhere, no closing CTA band. The data model itself is a mismatch too: wireframe wants a save/star + read-tracked library across the full 36-guide catalog; live only shows guides the visitor has actually opened, with no save/star concept.
+2. **Long Guide (`/parent-guides/long/[slug]`) and Quick Guide (`/parent-guides/quick/[slug]`) detail pages** — missing hero banner/pillar badge, no in-page table of contents, no interactive component slots in the article body, no related-guide link cards, no closing booking CTA on Long Guide; Quick Guide's "decision tree" is just rich text (no branching component), Download PDF/Share are hardcoded disabled stubs, no rating/feedback widget at all.
+3. **Homepage (`/`)** — two full sections missing: the "Get every Guide — free" email-capture/account-creation band (gradient + 3 animated preview-card reels), and the closing "Still not sure where to start? Book a call" band.
 
-## Working tree notes (as of this commit)
+**Everything else, by route:**
 
-- `long_guides_upload/`, `short_guides_upload/` - Bobby's own one-off bulk-upload scripts/data for populating Strapi (used to land the 20 Short Guide entries). Left untracked/ignored on purpose; not part of the app.
-- `set-admin-password.ts`, `test-pg-connection.mjs` - ad hoc one-off scripts, same story.
-- A pending, **uncommitted** logo asset swap (four `PeerParentSupportLogo*.svg` files showing as deleted, three new `assets/logo/*.png` untracked) was sitting in the working tree. Left alone, not committed, since it wasn't confirmed finished - check with Bobby before assuming it's ready.
+- **`/` (Main.dc.html):** 🟠 Three Paths panels lost their numbered badges, description sentences, and per-card CTA labels. 🟠 QuickCredential section missing its headline. ⚪ Start Here and FAQ headline wording drift from the wireframe. ⚪ Header shows "Courses"/"Community" as two separate "Soon" items vs. one combined item. (known) No Situation Router textarea yet; Tech Safety tile correctly non-quiz.
+- **`/about-bobby`:** near-verbatim match. Note (not a new bug): the `about` global has no fallback copy if Strapi returns null — same root cause as the already-logged token issue, just naming that this specific page has nothing to fall back to.
+- **`/common-pain-points`:** 🟠 H1/intro copy drift. ⚪ extra "Common situations" eyebrow label not in the wireframe. (known) Router box is a placeholder.
+- **`/common-pain-points/[slug]`:** 🔴 hero photo missing entirely. 🔴 right-rail PDF email-capture card missing. 🟠 gradient CTA band should link to the matching Quick Guide but the pain-point data model has no Quick Guide cross-reference field — a code comment says "fix once Task 9 ships," and Task 9 already shipped, so this is now overdue, not just deferred.
+- **`/parent-guides/long` + `/parent-guides/quick` (index):** 🔴 Quick Guide index has no CTA footer band at all. 🟠 (deliberate, documented) Long Guide index swaps the account-creation CTA for a newsletter signup. ⚪ no "See all N topics →" cap per pillar — every card renders unconditionally.
+- **`/blog`:** 🔴 "Also on Substack" vs. "Site-only" badge distinction is un-capturable — the Strapi `blog-post` schema has no field for it. ⚪ photo slot hidden below `sm` (likely intentional).
+- **`/blog/[slug]`:** no wireframe spec exists for the detail page (BlogIndex.dc.html only specs the index); checked against CLAUDE.md's stated spec instead — all 3 documented elements present. 🟠 no category pill/Substack-badge carried onto the detail page. Low-confidence: no hero photo slot (can't confirm against a spec that doesn't exist).
+- **`/services`:** 🟠 (deliberate, finalized per code comment) "My Approach" flip-cards show different content (Peer Support/Trauma-Informed/Brain-Based/DBT) than the wireframe's 4 cards — a documented departure, not a regression. ⚪ missing breadcrumb (Organizations page has one, Parents doesn't). ⚪ flip-cards are static, not flip/reveal — deliberate per code comment.
+- **`/services/organizations`:** near-total match. ⚪ privacy note appears once instead of twice — cosmetic only.
+- **`/tech-safety`:** (known) quiz-trim deferral confirmed still holding; today's page is exactly the documented device-setup guide. Adjacent note for whenever the quiz trim ships: the wireframe's eventual result state should deep-link to a relevant Long Guide — today's guide has no outbound Long Guide link at all.
+- **FAQ:** (known, already an Open Item) not restyled to the wireframe anywhere. **Resolved (2026-12-30):** a dedicated `/faq` route is built on this branch (`app/(app)/faq/page.tsx`), separate from the homepage `#faq` anchor — the older site-redesign-plan note claiming no dedicated route exists is stale; the audit's reference to `/faq` was correct. If/when prioritized: 🔴 no category pill filter bar, 🔴 no closing CTA band, 🟠 crisis-notice block styled/placed differently (correct 988/911 numbers, different treatment), ⚪ 2-col layout with persistent sidebar vs. wireframe's single centered column.
 
-## Build rules
+---
 
-Same as `CLAUDE.md`: `npm run build && npm run lint && npx tsc --noEmit` must all exit zero before any commit, in a clean checkout. `CLAUDE.md`'s Open Items still lists roughly 29 pre-existing type-check failures in the account/community/courses routes (unrelated to this work) - confirm whether those still reproduce before assuming a failure here is caused by new work.
+## Next major build: Parent Situation Router
+
+The free-text "describe what's going on" intake box — safety check first, then at most one questionnaire step, to one of three terminal outcomes (professional referral, guide content with a Long/Short format choice, or schedule-a-call) — wired as the homepage's primary Start Here entry point and as a fallback box on the Pain Points and Guides indexes. This is the one piece of `Main.dc.html` that's expected not to match the live site yet; the site-redesign plan deliberately deferred it to this separate plan.
+
+Everything needed to build it is in:
+- `docs/superpowers/specs/2026-12-23-parent-situation-router-design.md` — the approved design (Approach C: the model only ever picks from a fixed glossary and fixed question bank, never drafts new advice; zero retention of free text anywhere, including at the model provider).
+- `docs/superpowers/plans/2026-12-23-parent-situation-router-plan.md` — the 8-task implementation plan, now updated with the research-synthesis additions (safety/red-flags check in Task 2 Step 5, a recurring glossary-maintenance note, and structured enum-only outcome logging in Task 4). Work it task-by-task per its own instructions (`superpowers:subagent-driven-development` or `superpowers:executing-plans`).
+
+Known blockers already flagged in the plan, don't try to work around them: `@anthropic-ai/sdk` is a new dependency and needs Bobby's sign-off before Task 1's commit lands (flag it, don't just add it); `ANTHROPIC_API_KEY` is BLOCKED-ON-BOBBY, so both routes must fail closed to a static fallback when it's absent, never crash.
+
+---
+
+## Build rules (same as `CLAUDE.md`)
+
+`npm run build && npm run lint && npx tsc --noEmit` must all exit zero before any commit, in a clean checkout. The ~29 pre-existing type-check failures in account/community/courses routes are unrelated to this work — confirm they still reproduce before assuming a new failure is caused by something here.
+
+## Working tree notes
+
+`long_guides_upload/`, `short_guides_upload/`, `set-admin-password.ts`, `test-pg-connection.mjs` are Bobby's own one-off scripts — untracked on purpose, not part of the app, leave alone. `docs/wireframes/*.dc.html` are the reference artboards the audit above was run against — keep them; they're the ground truth for any future re-audit.

@@ -1,0 +1,51 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Services — Parents — full mockup</title></head>
+<body>
+<x-dc>
+<helmet>
+<style>
+:root{--red:#9F0000;--red-bright:#F0342F;--black:#111111;--charcoal:#262626;--offwhite:#F8F8F8;--ink:#27272A;--sub:#52525B;--mute:#A1A1AA;--line:#E4E4E7}
+body{margin:0;background:#fff;color:var(--ink);font-family:"Libre Franklin",sans-serif}
+.container{max-width:1240px;margin:0 auto;padding:0 40px}
+.flip-card{background:#2F2F2F;border-radius:10px;padding:24px;color:#fff}
+.offer-card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:24px}
+</style>
+</helmet>
+<div class="container" style="padding:16px 40px;border-bottom:1px solid var(--line);font-size:13px">Home / Services for Parents</div>
+<!-- HERO: centered, max-width 760px, "For parents" eyebrow, large H1, subhead, "Book a free 30-min call" btn -->
+<div class="container" style="padding:56px 40px 80px;text-align:center;max-width:760px">
+  <div style="color:var(--red);text-transform:uppercase">For parents</div>
+  <h1 style="font-size:44px">However you need support right now, there's a way to work together.</h1>
+  <p style="font-family:Arvo,serif;font-size:18px;color:var(--sub)">Peer support, not clinical treatment. No diagnosis required, no insurance gatekeeping — just someone who's been there.</p>
+  [Book a free 30-min call]
+</div>
+<!-- MY APPROACH: charcoal inverted band, "My approach" eyebrow (bright red), H2, 4-column flip-card grid -->
+<div style="background:var(--charcoal);color:#fff;padding:72px 0">
+  <div class="container">
+    <div style="color:var(--red-bright);text-transform:uppercase">My approach</div>
+    <h2>What working together actually looks like</h2>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:18px">
+      <div class="flip-card"><b>Lived experience first</b><br>I've been where you are. This isn't theory from a textbook.</div>
+      <div class="flip-card"><b>Research-backed</b><br>Every strategy is grounded in real evidence, translated into plain language.</div>
+      <div class="flip-card"><b>No diagnosis needed</b><br>Private pay, no insurance gatekeeping, no label required to get support.</div>
+      <div class="flip-card"><b>Built around your family</b><br>Not a script — sessions adapt to what's actually happening at home.</div>
+    </div>
+  </div>
+</div>
+<!-- WHAT I OFFER: "What I offer" eyebrow, H2, 2x2 grid of 4 offer cards -->
+<div class="container" style="padding:72px 40px">
+  <div style="color:var(--red);text-transform:uppercase">What I offer</div>
+  <h2>Four ways to get support</h2>
+  <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:20px">
+    <div id="one-on-one" class="offer-card"><b>1:1 Sessions</b><br>Weekly or as-needed, built around your family's specific situation. $40/hr, sliding scale $25-30/hr. [Book a 1:1 session]</div>
+    <div id="weekly-group" class="offer-card"><b>Weekly Group</b><br>Peer support with other parents working through the same stuff, live every week. [email input] [Join the waitlist]</div>
+    <div class="offer-card"><b>Live Q&amp;As</b><br>Drop-in sessions to ask whatever's on your mind, no commitment required. [email input] [Join the waitlist]</div>
+    <div class="offer-card"><b>Cohorts</b><br>A structured multi-week group working through a specific topic together. [email input] [Join the waitlist]</div>
+  </div>
+</div>
+<!-- FINAL CTA: black band, "Not sure which one fits?" + Book a free 30-min call -->
+<div style="background:var(--black);color:#fff;padding:72px 0;text-align:center">
+  <div class="container"><h2>Not sure which one fits?</h2><p>Book a free 30-minute call — no pressure, no pitch.</p>[Book a free 30-min call]</div>
+</div>
+</x-dc>
+</body></html>

@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Deep Dive page — full mockup</title></head>
+<body>
+<x-dc>
+<helmet>
+<style>
+:root{--red:#9F0000;--black:#111111;--offwhite:#F8F8F8;--ink:#27272A;--sub:#52525B;--mute:#A1A1AA;--line:#E4E4E7}
+body{margin:0;background:#fff;color:var(--ink);font-family:"Libre Franklin",sans-serif}
+a{color:inherit;text-decoration:none}
+h1,h2,h3{font-family:"Archivo",sans-serif;margin:0;text-wrap:balance}
+.container{max-width:1240px;margin:0 auto;padding:0 40px;box-sizing:border-box}
+.btn{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:14px;padding:13px 22px;border-radius:4px;border:none;cursor:pointer}
+.btn-primary{background:var(--red);color:#fff}
+.slot{display:flex;align-items:center;justify-content:center;background:#E9E3DD;color:#8A7E72;font-size:12px;font-weight:600;text-align:center}
+.pillbtn{font-size:13px;font-weight:600;color:var(--sub);padding:9px 6px;border-left:2px solid transparent}
+.pillbtn.active{color:var(--red);border-left:2px solid var(--red);font-weight:700}
+</style>
+</helmet>
+
+<div style="background:#fff;border-bottom:1px solid var(--line);padding:16px 0">
+  <div class="container" style="font-size:13px;color:var(--mute);display:flex;gap:8px;align-items:center">
+    <a href="#">Home</a> <span>/</span> <a href="#">Guides</a> <span>/</span> <span style="color:var(--ink);font-weight:600">Understanding ADHD</span>
+  </div>
+</div>
+
+<div style="background:var(--black);color:#fff;padding:56px 0">
+  <div class="container" style="display:grid;grid-template-columns:2fr 1fr;gap:48px;align-items:center">
+    <div>
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap">
+        <div style="font-size:12px;font-weight:700;color:#F0342F;text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px">🔴 Stabilize pillar · Long Guide</div>
+        <div style="display:flex;gap:10px;flex-shrink:0">
+          <a href="#" class="btn btn-primary" style="white-space:nowrap">Download PDF</a>
+          <a href="#" class="btn" style="background:#fff;border:1px solid var(--line);color:var(--ink);white-space:nowrap" aria-label="Share this guide">Share</a>
+        </div>
+      </div>
+      <h1 style="font-size:40px;line-height:1.1;margin-bottom:14px">Understanding ADHD</h1>
+      <p style="font-family:'Arvo',serif;font-size:16px;color:#D8D3CC;max-width:520px">The dual-pathway model, what's actually happening with delay aversion, and the strategies that work with an ADHD brain instead of against it.</p>
+    </div>
+    <div class="slot" style="aspect-ratio:4/3;border-radius:10px;background:#1E1E1E;color:#8A8A8A">Kid, photo</div>
+  </div>
+</div>
+
+<div class="container" style="display:grid;grid-template-columns:220px 1fr;gap:56px;padding:48px 40px 96px">
+  <aside style="position:sticky;top:24px;align-self:start;display:flex;flex-direction:column;font-size:13.5px">
+    <div class="pillbtn active">The dual pathway</div>
+    <div class="pillbtn">Delay aversion</div>
+    <div class="pillbtn">What the evidence says</div>
+    <div class="pillbtn">Common myths</div>
+    <div class="pillbtn">Strategies that work</div>
+    <div class="pillbtn">Glossary</div>
+  </aside>
+
+  <div>
+    <h2 style="font-size:26px;margin-bottom:14px">The dual pathway</h2>
+    <p style="font-size:15.5px;line-height:1.75;margin-bottom:18px">ADHD isn't one thing with one cause — research points to at least two separate pathways that can each produce the symptoms you're seeing: an executive-function pathway (planning, working memory, inhibiting impulses) and a motivational/reward pathway (how strongly "later" competes against "right now"). Most kids with ADHD are dealing with some mix of both, which is part of why no single strategy works for every kid.</p>
+
+    <div style="background:var(--offwhite);border-radius:10px;padding:24px;margin:28px 0">
+      <div style="font-weight:800;font-size:14px;margin-bottom:12px">Interactive: Dual Pathway Diagram</div>
+      <div class="slot" style="aspect-ratio:21/9;border-radius:8px">Dual-pathway interactive diagram component</div>
+    </div>
+
+    <h2 style="font-size:26px;margin:36px 0 14px">Delay aversion</h2>
+    <p style="font-size:15.5px;line-height:1.75;margin-bottom:18px">One of the clearest findings in the research: kids with ADHD often aren't choosing a smaller reward now because they can't calculate that waiting pays off more — they're choosing it because waiting itself is aversive. The slider below shows how that trade-off shifts as the wait gets longer.</p>
+    <div style="background:var(--offwhite);border-radius:10px;padding:24px;margin-bottom:28px">
+      <div style="font-weight:800;font-size:14px;margin-bottom:12px">Interactive: Delay Aversion Slider</div>
+      <div class="slot" style="aspect-ratio:21/9;border-radius:8px">Delay-aversion slider component</div>
+    </div>
+
+    <h2 style="font-size:26px;margin:36px 0 14px">Common myths</h2>
+    <div style="background:var(--offwhite);border-radius:10px;padding:24px;margin-bottom:8px">
+      <div style="font-weight:800;font-size:14px;margin-bottom:12px">Interactive: Mythbuster Cards</div>
+      <div class="slot" style="aspect-ratio:21/9;border-radius:8px">Mythbuster cards component</div>
+    </div>
+    <p style="font-size:12.5px;color:var(--mute);margin:10px 0 0">Open data issue: co-occurrence rate shown as 20–30% in some sources, ~46% in others — flagged pending the Jensen et al. 2001 citation.</p>
+
+    <!-- MEMBER GATE -->
+    <div style="margin:48px 0;border:1.5px dashed var(--red);border-radius:12px;padding:36px;text-align:center;background:#FBF4F4">
+      <div style="width:44px;height:44px;border-radius:99px;background:var(--red);color:#fff;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;font-size:18px">🔒</div>
+      <div style="font-weight:800;font-size:19px;margin-bottom:8px">The rest of this guide is for members</div>
+      <p style="font-size:14px;color:var(--sub);max-width:420px;margin:0 auto 20px">Create a free account to keep reading — plus get the one-page Quick Guide PDF and every other Long Guide in the library.</p>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+        <a href="#" class="btn btn-primary">Create free account</a>
+        <a href="#" class="btn" style="background:#fff;border:1px solid var(--line);color:var(--ink)">Already a member — sign in</a>
+      </div>
+    </div>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;background:var(--offwhite);border-radius:10px;padding:16px 22px;margin-bottom:28px">
+      <div style="font-weight:800;font-size:14px">Was this guide helpful?</div>
+      <div style="display:flex;gap:4px;font-size:19px;color:#D4AF37">☆☆☆☆☆<span style="font-size:12px;color:var(--sub);margin-left:10px;align-self:center">Tap to rate</span></div>
+    </div>
+
+    <div style="display:flex;gap:16px;flex-wrap:wrap;margin-bottom:36px">
+      <div style="flex:1 1 260px;display:flex;gap:14px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:18px">
+        <div class="slot" style="width:56px;height:56px;border-radius:6px;flex-shrink:0">Cover</div>
+        <div>
+          <div style="font-weight:800;font-size:14.5px">Understanding Autism Spectrum Disorder</div>
+          <div style="font-size:12.5px;color:var(--sub)">Related Deep Dive · Stabilize</div>
+        </div>
+      </div>
+      <div style="flex:1 1 260px;display:flex;gap:14px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:18px">
+        <div class="slot" style="width:56px;height:56px;border-radius:6px;flex-shrink:0">Cover</div>
+        <div>
+          <div style="font-weight:800;font-size:14.5px">My kid won't listen</div>
+          <div style="font-size:12.5px;color:var(--sub)">Back to the Pain Point</div>
+        </div>
+      </div>
+    </div>
+
+    <div style="background:var(--black);color:#fff;border-radius:10px;padding:28px;display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap">
+      <div style="font-weight:800;font-size:17px">Want to talk through your specific situation?</div>
+      <a href="#" class="btn btn-primary">Book a free call</a>
+    </div>
+  </div>
+</div>
+
+</x-dc>
+</body>
+</html>

@@ -1,0 +1,49 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Common Pain Points — index — full mockup</title></head>
+<body>
+<x-dc>
+<helmet>
+<style>
+:root{--red:#9F0000;--black:#111111;--offwhite:#F8F8F8;--ink:#27272A;--sub:#52525B;--mute:#A1A1AA;--line:#E4E4E7}
+body{margin:0;background:#fff;color:var(--ink);font-family:"Libre Franklin",sans-serif}
+.container{max-width:1240px;margin:0 auto;padding:0 40px}
+.pp-card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:22px;display:flex;flex-direction:column;gap:10px}
+.router-box{background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:24px;display:flex;gap:12px}
+</style>
+</helmet>
+<div class="container" style="padding:16px 40px;border-bottom:1px solid var(--line);font-size:13px">Home / Common Pain Points</div>
+<div class="container" style="padding:56px 40px 32px;max-width:700px">
+  <div style="font-size:13px;color:var(--red);text-transform:uppercase">Common Pain Points</div>
+  <h1 style="font-size:38px">What's actually going on at home?</h1>
+  <p style="font-family:Arvo,serif;font-size:17px;color:var(--sub)">The things parents search for most. Pick the one that's hardest right now, each links to the full breakdown and the first thing to try tonight.</p>
+</div>
+<div class="container" style="padding-bottom:48px;max-width:700px">
+  <div class="router-box">
+    <div>💬</div>
+    <div>
+      <div style="font-weight:800">Don't see it here? Tell us what's going on instead.</div>
+      <div style="font-size:13.5px;color:var(--sub)">Describe it in your own words and we'll point you to what helps, after a quick safety check.</div>
+      <textarea placeholder="e.g. my 15 year old daughter has been sneaking out at night..." rows="2" style="width:100%"></textarea>
+    </div>
+  </div>
+</div>
+<!-- 3x4 grid: 10 Pain Point cards (title + 1-line pain description + "See what helps →") -->
+<div class="container" style="padding-bottom:88px">
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px">
+    <a class="pp-card">Meltdowns over everything — Nothing works twice, and it escalates fast. See what helps →</a>
+    <a class="pp-card">What do I do about screens? — Fights over devices, every single day. See what helps →</a>
+    <a class="pp-card">My kid won't listen — I've said it five times and nothing changes. See what helps →</a>
+    <a class="pp-card">My kid is anxious and won't go to school — Mornings are a battle before 8am. See what helps →</a>
+    <a class="pp-card">Bedtime battles — An hour of stalling, every single night. See what helps →</a>
+    <a class="pp-card">The homework war — Every night, the same standoff over the table. See what helps →</a>
+    <a class="pp-card">My kid hits, bites, or throws things — Physical outbursts that scare you both. See what helps →</a>
+    <a class="pp-card">Morning chaos — Nothing works twice. Routines keep collapsing. See what helps →</a>
+    <a class="pp-card">My teenager hates me — They've pulled away and you miss them. See what helps →</a>
+    <a class="pp-card">I'm burnt out — There's nothing left in the tank for you. See what helps →</a>
+    <!-- dashed-border "awareness module" cards (not a single-fix pain point) -->
+    <a class="pp-card" style="background:var(--offwhite);border-style:dashed">Why modern parenting is so hard — An awareness module, not a single fix. Read more →</a>
+    <a class="pp-card" style="background:var(--offwhite);border-style:dashed">Children's mental health in the U.S. — An awareness module, not a single fix. Read more →</a>
+  </div>
+</div>
+</x-dc>
+</body></html>

@@ -1,0 +1,88 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Quick Guide page — full mockup</title></head>
+<body>
+<x-dc>
+<helmet>
+<style>
+:root{--red:#9F0000;--black:#111111;--offwhite:#F8F8F8;--ink:#27272A;--sub:#52525B;--mute:#A1A1AA;--line:#E4E4E7;--green:#1C6E4A}
+body{margin:0;background:#fff;color:var(--ink);font-family:"Libre Franklin",sans-serif}
+.container{max-width:980px;margin:0 auto;padding:0 40px}
+.tile{background:#fff;border:1px solid var(--line);border-radius:10px;padding:20px}
+.node{background:#fff;border:1.5px solid var(--line);border-radius:8px;padding:12px 16px;text-align:center}
+.node.hit{border-color:var(--red);background:#FBF4F4}
+</style>
+</helmet>
+<div class="container" style="padding:16px 40px;border-bottom:1px solid var(--line);font-size:13px">Home / Understanding ADHD / Quick Guide</div>
+<div class="container" style="padding:48px 40px 20px">
+  <div style="font-size:12px;color:var(--red);text-transform:uppercase">Quick Guide · 🔴 Stabilize</div>
+  <h1 style="font-size:36px">ADHD, at a glance</h1>
+  <p style="font-family:Arvo,serif;font-size:16px;color:var(--sub)">The one-page version — the numbers, the decision tree, the checklist, and the PDF to keep on the fridge.</p>
+  <div style="display:flex;gap:10px">[Download PDF] [Share]</div>
+</div>
+<!-- 3 stat tiles -->
+<div class="container" style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px">
+  <div class="tile" style="text-align:center"><div style="font-size:34px;font-weight:900;color:var(--red)">2</div>Core pathways: executive function &amp; reward/motivation</div>
+  <div class="tile" style="text-align:center"><div style="font-size:34px;font-weight:900;color:var(--green)">5–9%</div>Estimated prevalence in school-age kids</div>
+  <div class="tile" style="text-align:center"><div style="font-size:34px;font-weight:900;color:#1D5FA3">3</div>Presentations: inattentive, hyperactive-impulsive, combined</div>
+</div>
+<!-- DECISION TREE: "Things have already escalated — what now?" branching yes/no flow -->
+<div class="container" style="padding-top:40px">
+  <h2>Things have already escalated — what now?</h2>
+  <p>A decision tree for the moment, not a diagnosis.</p>
+  <div class="tile">
+    <div class="node">Are you (the parent) raising your voice right now?</div>
+    ↓
+    <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:14px">
+      <div><div class="node hit">Yes</div>Stop talking. Step back, take 3 breaths, lower your voice before the next word.</div>
+      <div><div class="node">No</div>Good — keep it there.</div>
+    </div>
+    ↓
+    <div class="node">Is your kid still escalating?</div>
+    ↓
+    <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:14px">
+      <div><div class="node hit">Yes</div>Stay close, say little, don't ask questions yet. Wait for the peak to pass.</div>
+      <div><div class="node">No</div>Now's the moment for one short, calm sentence — not a lecture.</div>
+    </div>
+  </div>
+</div>
+<!-- Tonight's checklist: 4 checkboxes -->
+<div class="container" style="padding-top:40px">
+  <h2>Tonight's checklist</h2>
+  <div class="tile">
+    <label>[ ] Give one instruction at a time, not a list</label>
+    <label>[ ] Build in a movement break before homework, not after</label>
+    <label>[ ] Make the reward for waiting visible, not just promised</label>
+    <label>[ ] Praise the specific behavior, right when it happens</label>
+  </div>
+</div>
+<!-- Black "When to get more help" band -->
+<div class="container" style="padding-top:40px">
+  <div style="background:var(--black);color:#fff;border-radius:10px;padding:26px 28px">
+    <div style="color:#F0342F;font-weight:800">When to get more help</div>
+    If this is seriously disrupting school, friendships, or home life for six months or more, or you're worried about your child's safety, it's time to loop in a pediatrician or a licensed clinician for a full evaluation. Peer support works alongside that care — it isn't a substitute for it.
+    Not sure who to call first? →
+  </div>
+</div>
+<!-- Member-gate PDF download card (dashed red border) -->
+<div class="container" style="padding:40px 40px 96px">
+  <div style="border:1.5px dashed var(--red);border-radius:12px;padding:30px;text-align:center;background:#FBF4F4">
+    [PDF mock cover: "Quick Guide · ADHD, at a glance · PDF · 1 page"]
+    <div style="font-weight:800">Sign in to download the PDF</div>
+    Free account required — same account unlocks the full Long Guide and every other Quick Guide. [Sign in / create account]
+  </div>
+</div>
+<!-- Footer: rating widget + 4 related Quick Guide cards -->
+<div style="background:var(--offwhite);padding:40px 0 64px">
+  <div class="container">
+    Was this guide helpful? ☆☆☆☆☆ Tap to rate
+    <div style="font-weight:800">Related Quick Guides</div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px">
+      <a>Understanding Autism Spectrum Disorder</a>
+      <a>Anxiety &amp; Depression in Children</a>
+      <a>Structure &amp; Routine</a>
+      <a>Parental Self-Care</a>
+    </div>
+  </div>
+</div>
+</x-dc>
+</body></html>

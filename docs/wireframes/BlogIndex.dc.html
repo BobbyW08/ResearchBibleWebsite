@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Blog index — full mockup</title></head>
+<body>
+<x-dc>
+<helmet>
+<style>
+:root{--red:#9F0000;--black:#111111;--offwhite:#F8F8F8;--ink:#27272A;--sub:#52525B;--mute:#A1A1AA;--line:#E4E4E7}
+body{margin:0;background:#fff;color:var(--ink);font-family:"Libre Franklin",sans-serif}
+a{color:inherit;text-decoration:none}
+h1,h2,h3{font-family:"Archivo",sans-serif;margin:0;text-wrap:balance}
+.container{max-width:1240px;margin:0 auto;padding:0 40px;box-sizing:border-box}
+.btn{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:13.5px;padding:11px 20px;border-radius:4px;border:none;cursor:pointer;box-sizing:border-box}
+.btn-primary{background:var(--red);color:#fff}
+.pill{font-size:12px;font-weight:600;padding:7px 14px;border-radius:99px;border:1px solid var(--line);color:var(--sub)}
+.pill.active{background:var(--black);color:#fff;border-color:var(--black)}
+.slot{display:flex;align-items:center;justify-content:center;background:#E9E3DD;color:#8A7E72;font-size:12px;font-weight:600;text-align:center}
+.badge{font-size:10.5px;font-weight:700;color:#FF6719;background:#FFF1E6;padding:4px 9px;border-radius:99px}
+</style>
+</helmet>
+
+<div style="background:#fff;border-bottom:1px solid var(--line);padding:16px 0">
+  <div class="container" style="font-size:13px;color:var(--mute);display:flex;gap:8px;align-items:center">
+    <a href="#">Home</a> <span>/</span> <span style="color:var(--ink);font-weight:600">Notes from the practice</span>
+  </div>
+</div>
+
+<div class="container" style="padding:48px 40px 28px">
+  <h1 style="font-size:36px;margin-bottom:8px">Notes from the practice</h1>
+  <p style="font-family:'Arvo',serif;font-size:16px;color:var(--sub);max-width:560px">Shorter, voice-forward pieces. Full research-backed guides live in the library — this is the day-to-day.</p>
+</div>
+
+<div class="container" style="padding:0 40px 32px;display:flex;gap:10px">
+  <span class="pill active">All</span><span class="pill">Behavior</span><span class="pill">Screens &amp; tech</span><span class="pill">Teens</span><span class="pill">Parent burnout</span>
+</div>
+
+<div class="container" style="padding:0 40px 80px;display:grid;grid-template-columns:2fr 1fr;gap:48px">
+  <div style="display:flex;flex-direction:column;gap:28px">
+
+    <div style="display:flex;gap:20px;border-bottom:1px solid var(--line);padding-bottom:28px">
+      <div class="slot" style="width:220px;height:150px;border-radius:8px;flex-shrink:0">Photo</div>
+      <div>
+        <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px"><span class="badge">● Also on Substack</span><span style="font-size:12px;color:var(--mute)">Dec 15, 2026</span></div>
+        <div style="font-weight:800;font-size:19px;margin-bottom:8px">The three seconds that fix "won't listen"</div>
+        <div style="font-size:14px;color:var(--sub);line-height:1.5">Why the pause matters more than the instruction — and what's actually happening in the gap.</div>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:20px;border-bottom:1px solid var(--line);padding-bottom:28px">
+      <div class="slot" style="width:220px;height:150px;border-radius:8px;flex-shrink:0">Photo</div>
+      <div>
+        <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px"><span class="badge">● Also on Substack</span><span style="font-size:12px;color:var(--mute)">Dec 8, 2026</span></div>
+        <div style="font-weight:800;font-size:19px;margin-bottom:8px">Screen time isn't the enemy. Here's what is.</div>
+        <div style="font-size:14px;color:var(--sub);line-height:1.5">A field note from the Tech Safety tool's first month of real answers.</div>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:20px;border-bottom:1px solid var(--line);padding-bottom:28px">
+      <div class="slot" style="width:220px;height:150px;border-radius:8px;flex-shrink:0">Photo</div>
+      <div>
+        <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px"><span style="font-size:12px;font-weight:700;color:var(--sub)">Site-only</span><span style="font-size:12px;color:var(--mute)">Dec 1, 2026</span></div>
+        <div style="font-weight:800;font-size:19px;margin-bottom:8px">What "peer support" actually means (and doesn't)</div>
+        <div style="font-size:14px;color:var(--sub);line-height:1.5">Deep-dive companion piece to the About page — not published to Substack.</div>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:20px;padding-bottom:4px">
+      <div class="slot" style="width:220px;height:150px;border-radius:8px;flex-shrink:0">Photo</div>
+      <div>
+        <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px"><span class="badge">● Also on Substack</span><span style="font-size:12px;color:var(--mute)">Nov 24, 2026</span></div>
+        <div style="font-weight:800;font-size:19px;margin-bottom:8px">Burnout isn't a character flaw</div>
+        <div style="font-size:14px;color:var(--sub);line-height:1.5">What I tell parents at the end of their rope — and what I tell myself.</div>
+      </div>
+    </div>
+
+  </div>
+
+  <aside style="display:flex;flex-direction:column;gap:24px">
+    <div style="background:#FF6719;border-radius:10px;padding:24px;color:#fff">
+      <div style="font-weight:800;font-size:16px;margin-bottom:8px">Get it in your inbox</div>
+      <p style="font-size:13px;line-height:1.5;margin:0 0 16px">Subscribe on Substack for the short version, free. Full guides stay here.</p>
+      <a href="#" class="btn" style="background:#fff;color:#FF6719;width:100%;justify-content:center">Subscribe on Substack</a>
+    </div>
+    <div style="background:var(--offwhite);border-radius:10px;padding:24px">
+      <div style="font-weight:800;font-size:15px;margin-bottom:8px">Want the full library?</div>
+      <p style="font-size:13px;color:var(--sub);line-height:1.5;margin:0 0 16px">Free account unlocks every Long Guide + Quick Guide.</p>
+      <a href="#" class="btn btn-primary" style="width:100%;justify-content:center">Create free account</a>
+    </div>
+  </aside>
+</div>
+
+</x-dc>
+</body>
+</html>

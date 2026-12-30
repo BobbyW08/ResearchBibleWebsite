@@ -3,6 +3,7 @@ import Header from "@/components/marketing/header";
 import Footer from "@/components/marketing/footer";
 import PainPointCard from "@/components/marketing/pain-point-card";
 import { getAllAwarenessModules, getAllPainPoints } from "@/lib/pain-points-reader";
+import SituationRouterWidget from "@/components/marketing/situation-router/situation-router-widget";
 
 export const metadata: Metadata = {
   title: "Parent Pain Points",
@@ -35,12 +36,12 @@ export default async function HelpIndexPage() {
             </p>
           </div>
 
-          {/*
-            The Parent Situation Router plan inserts
-            <SituationRouterWidget variant="fallback" /> here, between the
-            intro above and the grid below (its own "Don't see it here?"
-            box). That insertion is owned by that plan, not this one.
-          */}
+          <div className="mt-10">
+            <SituationRouterWidget
+              variant="fallback"
+              copy="Don't see it here? Tell us what's going on instead."
+            />
+          </div>
 
           <p className="mt-12 mb-4 text-xs font-semibold uppercase tracking-wide text-primary">
             Common situations

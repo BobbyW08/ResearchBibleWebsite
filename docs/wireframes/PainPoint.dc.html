@@ -1,0 +1,62 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Pain Point page — full mockup</title></head>
+<body>
+<x-dc>
+<helmet>
+<style>
+:root{--red:#9F0000;--black:#111111;--offwhite:#F8F8F8;--ink:#27272A;--sub:#52525B;--mute:#A1A1AA;--line:#E4E4E7}
+body{margin:0;background:#fff;color:var(--ink);font-family:"Libre Franklin",sans-serif}
+.container{max-width:1240px;margin:0 auto;padding:0 40px}
+.pp-int{background:var(--offwhite);border-left:4px solid var(--red);border-radius:6px;padding:24px 28px;margin-bottom:36px}
+.pp-opt{display:inline-flex;font-size:13.5px;font-weight:700;padding:10px 16px;border-radius:99px;border:1.5px solid var(--line);background:#fff}
+</style>
+</helmet>
+<div class="container" style="padding:16px 40px;border-bottom:1px solid var(--line);font-size:13px">Home / Common Pain Points / My kid won't listen</div>
+<div class="container" style="display:grid;grid-template-columns:2fr 1fr;gap:56px;padding:48px 40px 96px">
+  <div>
+    <div style="aspect-ratio:16/9;background:#E9E3DD;border-radius:10px;margin-bottom:32px">Parent and child in conversation, photo</div>
+    <div style="font-size:13px;color:var(--red);text-transform:uppercase">Pain Point</div>
+    <h1 style="font-size:40px">"I've said it five times and nothing changes."</h1>
+    <p style="font-family:Arvo,serif;font-size:18px;color:var(--sub)">You're not imagining it, and you're not a bad parent. Most "won't listen" is actually "can't process it the way I'm asking" — and there's a specific, fixable reason why.</p>
+
+    <!-- INTERACTIVE: "What happens right before it?" — 3-option radio-pill chooser, each reveals its own tip -->
+    <div class="pp-int">
+      <div style="font-weight:800">What happens right before it?</div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <label class="pp-opt">I've already asked once or twice</label>
+        <label class="pp-opt">They're mid-activity (screen, play)</label>
+        <label class="pp-opt">We're already running late</label>
+      </div>
+      <p>Default: "Tap the one that sounds like tonight — you'll get a tip to try, not a lecture."</p>
+      <!-- Tip A: repeating louder tells their brain to wait for the louder version; pause 3 sec. Link: See why delay works in the Deep Dive → -->
+      <!-- Tip B: brain still mid-task; give 2-min warning + one single instruction. Link: same -->
+      <!-- Tip C: your urgency leaking into your voice; drop to one short calm sentence. Link: same -->
+    </div>
+
+    <h2>Why this happens</h2>
+    <p>When a kid "won't listen," it's rarely defiance for its own sake. Their brain is often still finishing a transition, over-stimulated from what just happened, or genuinely unsure what "clean your room" even means as a sequence of steps. Repeating the same instruction louder doesn't fix any of those — it just adds pressure on top of a brain that's already maxed out.</p>
+    <p>What actually helps is slowing the moment down: fewer words, one request at a time, and enough quiet after you ask for their brain to catch up.</p>
+
+    <!-- "Go deeper" card → Understanding Child Behavior Long Guide -->
+    <div style="display:flex;gap:16px;border:1px solid var(--line);border-radius:8px;padding:20px;margin:36px 0">
+      <div style="width:72px;height:72px;background:#E9E3DD">Cover</div>
+      <div>Go deeper · Stabilize pillar — Understanding Child Behavior — Read the Deep Dive →</div>
+    </div>
+
+    <!-- gradient black->red CTA band: "Want the Quick Guide version?" -->
+    <div style="background:linear-gradient(180deg,var(--black),var(--red));border-radius:10px;padding:32px;color:#fff">Want the Quick Guide version? A one-page printable summary — free with an account. [Get the free guide]</div>
+  </div>
+
+  <aside>
+    <!-- "Other pain points" list, all 10, current one bolded -->
+    <div style="background:var(--offwhite);border-radius:10px;padding:22px">
+      Other pain points: Meltdowns over everything / What do I do about screens? / **My kid won't listen** / Anxious and won't go to school / Bedtime battles / The homework war / Hits, bites, or throws things / Morning chaos / My teenager hates me / I'm burnt out
+    </div>
+    <!-- black CTA card: Book a free call -->
+    <div style="background:var(--black);color:#fff;border-radius:10px;padding:24px">Want to talk this through? Book a free 30-minute call — no pressure, no pitch. [Book a free call]</div>
+    <!-- PDF email-capture card -->
+    <div style="border:1px solid var(--line);border-radius:10px;padding:22px">Get this as a PDF. Free account, instant download. [email input] [Send me the guide]</div>
+  </aside>
+</div>
+</x-dc>
+</body></html>

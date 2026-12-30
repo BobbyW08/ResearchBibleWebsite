@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Homepage — full mockup</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;900&amp;family=Arvo:wght@400;700&amp;family=Libre+Franklin:wght@400;500;600;700;800&amp;family=Caveat:wght@500;600&amp;display=swap">
+<style>
+:root{
+  --red:#9F0000; --red-bright:#F0342F; --black:#111111; --charcoal:#262626;
+  --offwhite:#F8F8F8; --white:#FFFFFF; --ink:#27272A; --sub:#52525B; --mute:#A1A1AA; --line:#E4E4E7;
+  --title:"Archivo",sans-serif; --subtitle:"Arvo",serif; --body:"Libre Franklin",sans-serif; --quote:"Caveat",cursive;
+}
+body{margin:0;background:var(--offwhite);color:var(--ink);font-family:var(--body)}
+a{color:inherit;text-decoration:none}
+h1,h2,h3{font-family:var(--title);margin:0;text-wrap:balance}
+.container{max-width:1240px;margin:0 auto;padding:0 40px;box-sizing:border-box}
+.btn{display:inline-flex;align-items:center;gap:8px;font-family:var(--body);font-weight:700;font-size:15px;padding:14px 26px;border-radius:4px;border:none;cursor:pointer}
+.btn-primary{background:var(--red);color:#fff}
+.btn-ghost{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.45)}
+.btn-ghost-dark{background:transparent;color:var(--black);border:1.5px solid var(--line)}
+.btn-dark{background:var(--black);color:#fff}
+.eyebrow{font-family:var(--body);font-weight:700;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--red)}
+.eyebrow-light{color:var(--red-bright)}
+.slot{display:flex;align-items:center;justify-content:center;background:#E9E3DD;color:#8A7E72;font-family:var(--body);font-size:12px;font-weight:600;text-align:center;flex-direction:column;gap:6px}
+.slot svg{opacity:.55}
+section{padding:88px 0}
+.pp-card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:20px;display:flex;flex-direction:column;gap:8px}
+.path-card{background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 10px 30px rgba(17,17,17,.08);position:relative}
+.path-num{position:absolute;top:16px;left:16px;width:30px;height:30px;border-radius:99px;background:var(--black);color:#fff;font-family:var(--title);font-weight:900;font-size:13px;display:flex;align-items:center;justify-content:center;z-index:2}
+.path-bar{height:5px;background:var(--red)}
+.reel-track{animation-timing-function:linear;animation-iteration-count:infinite}
+.reel-track.up{animation-name:reelUp}
+.reel-track.down{animation-name:reelDown}
+@keyframes reelUp{from{transform:translateY(0)}to{transform:translateY(-50%)}}
+@keyframes reelDown{from{transform:translateY(-50%)}to{transform:translateY(0)}}
+@media (prefers-reduced-motion: reduce){.reel-track{animation:none!important;transform:translateY(0)!important}}
+</style>
+</helmet>
+
+<!-- HEADER -->
+<div style="background:#fff;border-bottom:1px solid var(--line)">
+  <div class="container" style="display:flex;align-items:center;justify-content:space-between;height:84px">
+    <a href="#" style="display:flex;align-items:center"><img src="/_blob/bae9824fca89e3e48c662bf4ca750aaa" alt="Peer Parent Support" style="height:34px;width:auto"></a>
+    <nav style="display:flex;align-items:center;gap:32px;font-size:14px;font-weight:600;color:var(--sub)">
+      <a href="#about">About</a>
+      <a href="#start-here">Start Here</a>
+      <a href="#parents">Parents</a>
+      <a href="#orgs">Organizations</a>
+      <span style="display:flex;align-items:center;gap:6px;color:var(--mute);cursor:default">Courses &amp; Community <span style="font-size:10px;font-weight:700;background:var(--offwhite);color:var(--sub);padding:3px 7px;border-radius:99px">Soon</span></span>
+      <a href="#faq">FAQs</a>
+    </nav>
+    <a href="#" class="btn btn-dark" style="padding:11px 20px;font-size:13px">Book a free call</a>
+  </div>
+</div>
+
+<!-- HERO -->
+
+
+<!-- PROOF / CREDENTIAL STRIP -->
+
+
+<!-- PAIN POINTS (top 6 by 90-day search volume, + strategic hold) -->
+
+
+<!-- TECH SAFETY -->
+<div style="background: var(--black); color: #fff; padding: 96px 0 120px; position: relative; overflow: hidden; padding-bottom: 50px; padding-top: 50px">
+  <div class="container" style="display:grid;grid-template-columns:1.1fr .9fr;gap:64px;align-items:center">
+    <div>
+      <div class="eyebrow eyebrow-light" style="margin-bottom:20px">Peer Parent Support · CPRS</div>
+      <h1 style="font-size:58px;line-height:1.04;font-weight:900">
+        <span style="color:#fff">We build</span><br>
+        <span style="color:var(--red-bright)">your path</span><br>
+        <span style="color:#fff">together.</span>
+      </h1>
+      <p style="font-family:var(--subtitle);font-size:19px;line-height:1.6;color:#D8D3CC;max-width:480px;margin:28px 0 0">
+        Parenting is hard for everyone. You don't have to white-knuckle it alone — a Certified Peer Recovery Specialist who's lived it, not a clinician reading from a textbook.
+      </p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 32px;font-size:13px;color:#B9B3AA">
+        <span>CPRS Certified</span><span style="opacity:.4">·</span><span>US Army Veteran</span><span style="opacity:.4">·</span><span>Private pay — serves parents nationwide</span>
+      </div>
+      <div style="display:flex;gap:14px;flex-wrap:wrap">
+        <a href="#" class="btn btn-primary">Book a free 30-min call</a>
+        <a href="#start-here" class="btn btn-ghost">Browse the free guides</a>
+      </div>
+    </div>
+    <div style="position:relative;height:460px">
+      <div style="position:absolute;top:0;left:30px;width:230px;transform:rotate(-6deg);background:#fff;color:var(--ink);border-radius:10px;padding:18px;box-shadow:0 18px 40px rgba(0,0,0,.35)">
+        <div class="slot" style="width:48px;height:48px;border-radius:99px;margin-bottom:10px">Photo</div>
+        <div style="font-family:var(--quote);font-size:21px;line-height:1.25;color:var(--black)">"The meltdowns at pickup finally make sense."</div>
+        <div style="font-size:11px;color:var(--sub);margin-top:10px;font-weight:600">Parent · Providence, RI</div>
+      </div>
+      <div style="position:absolute;top:70px;right:0;width:230px;transform:rotate(5deg);background:#fff;color:var(--ink);border-radius:10px;padding:18px;box-shadow:0 18px 40px rgba(0,0,0,.35)">
+        <div class="slot" style="width:48px;height:48px;border-radius:99px;margin-bottom:10px">Photo</div>
+        <div style="font-family:var(--quote);font-size:21px;line-height:1.25;color:var(--black)">"Bedtime stopped being a nightly fight."</div>
+        <div style="font-size:11px;color:var(--sub);margin-top:10px;font-weight:600">Parent · Warwick, RI</div>
+      </div>
+      <div style="position:absolute;top:250px;left:70px;width:230px;transform:rotate(-3deg);background:#fff;color:var(--ink);border-radius:10px;padding:18px;box-shadow:0 18px 40px rgba(0,0,0,.35)">
+        <div class="slot" style="width:48px;height:48px;border-radius:99px;margin-bottom:10px">Photo</div>
+        <div style="font-family:var(--quote);font-size:21px;line-height:1.25;color:var(--black)">"My teenager actually talks to me again."</div>
+        <div style="font-size:11px;color:var(--sub);margin-top:10px;font-weight:600">Parent · Cranston, RI</div>
+      </div>
+    </div>
+  </div>
+</div><section id="start-here" style="padding-top: 50px; padding-bottom: 50px">
+  <div class="container">
+    <div style="max-width:640px;margin-bottom:28px">
+      <div class="eyebrow" style="margin-bottom:12px">Start here</div>
+      <h2 style="font-size:36px">What's actually going on at home?</h2>
+      <p style="font-family:var(--body);color:var(--sub);font-size:16px;margin-top:12px">Tell us in your own words and we'll point you the right way, or pick the thing that's hardest right now below.</p>
+    </div>
+    <div style="background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:22px 26px;margin:0 auto 36px;max-width:820px">
+      <div style="font-weight:800;font-size:15px;margin-bottom:10px">Describe what's going on</div>
+      <textarea placeholder="e.g. my 15 year old daughter does not communicate with me and has been sneaking out of the house, what do I do?" style="width:100%;padding:14px 16px;border:1px solid var(--line);border-radius:6px;font-size:14.5px;font-family:var(--body);box-sizing:border-box;resize:vertical" rows="2"></textarea>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px">
+        <div style="font-size:11.5px;color:var(--mute)">Nothing you type here is saved or shared. Not for emergencies — call 911 or 988 if someone is in danger now.</div>
+        <a href="#" class="btn btn-primary" style="padding:11px 20px;font-size:13px;white-space:nowrap">Get pointed in the right direction →</a>
+      </div>
+    </div>
+    <div style="font-size:13px;font-weight:700;color:var(--sub);text-transform:uppercase;letter-spacing:.05em;margin-bottom:14px;text-align:center">Or pick what's hardest right now</div>
+    <div style="display:grid;grid-template-columns:380px 1fr;gap:16px">
+      <div class="slot" style="border-radius:10px">Parent and child, photo</div>
+      <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:16px">
+        <a href="#" class="pp-card">
+          <div style="font-weight:800;font-size:15px">Morning chaos</div>
+          <div style="font-size:13px;color:var(--sub);line-height:1.5">Nothing works twice. Routines keep collapsing.</div>
+          <span style="margin-top:auto;font-size:12.5px;font-weight:700;color:var(--red)">See what helps →</span>
+        </a>
+        <a href="#" class="pp-card">
+          <div style="font-weight:800;font-size:15px">My kid is anxious and won't go to school</div>
+          <div style="font-size:13px;color:var(--sub);line-height:1.5">Mornings are a battle before 8am.</div>
+          <span style="margin-top:auto;font-size:12.5px;font-weight:700;color:var(--red)">See what helps →</span>
+        </a>
+        <a href="#" class="pp-card">
+          <div style="font-weight:800;font-size:15px">I'm burnt out</div>
+          <div style="font-size:13px;color:var(--sub);line-height:1.5">There's nothing left in the tank for you.</div>
+          <span style="margin-top:auto;font-size:12.5px;font-weight:700;color:var(--red)">See what helps →</span>
+        </a>
+        <a href="#" class="pp-card">
+          <div style="font-weight:800;font-size:15px">Bedtime battles</div>
+          <div style="font-size:13px;color:var(--sub);line-height:1.5">An hour of stalling, every single night.</div>
+          <span style="margin-top:auto;font-size:12.5px;font-weight:700;color:var(--red)">See what helps →</span>
+        </a>
+        <a href="#" class="pp-card">
+          <div style="font-weight:800;font-size:15px">My teenager hates me</div>
+          <div style="font-size:13px;color:var(--sub);line-height:1.5">They've pulled away and you miss them.</div>
+          <span style="margin-top:auto;font-size:12.5px;font-weight:700;color:var(--red)">See what helps →</span>
+        </a>
+        <a href="#" class="pp-card">
+          <div style="font-weight:800;font-size:15px">What do I do about screens?</div>
+          <div style="font-size:13px;color:var(--sub);line-height:1.5">Fights over devices, every single day.</div>
+          <span style="margin-top:auto;font-size:12.5px;font-weight:700;color:var(--red)">See what helps →</span>
+        </a>
+      </div>
+    </div>
+    <div style="margin-top:18px;font-size:13px;color:var(--sub)">
+      See all 10 Pain Points and both awareness modules — <a href="#" style="color:var(--red);font-weight:700">meltdowns, won't-listen, homework, aggression, and more →</a>
+    </div>
+  </div>
+</section><div style="background: var(--charcoal); color: #fff; padding: 96px 0; padding-top: 50px; padding-bottom: 50px">
+  <div class="container" style="display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center">
+    <div>
+      <div class="eyebrow eyebrow-light" style="margin-bottom:14px">Free tool</div>
+      <h2 style="font-size:34px;color:var(--red-bright)">Is your kid's screen time actually a problem?</h2>
+      <p style="color:#C9C4BC;font-size:16px;line-height:1.6;margin:18px 0 28px">A 5-minute interactive assessment — not a lecture. Answer a few questions about what you're seeing and get a plain-language read on where things stand, plus what to do next.</p>
+      <a href="#" class="btn btn-primary">Start the free assessment</a>
+    </div>
+    <div class="slot" style="aspect-ratio:16/10;border-radius:12px;background:#1E1E1E;color:#8A8A8A">Tech Safety tool — product preview</div>
+  </div>
+</div>
+
+<!-- THREE PATHS -->
+<section id="parents">
+  <div class="container">
+    <div style="max-width:640px;margin-bottom:44px">
+      <div class="eyebrow" style="margin-bottom:12px">Three ways to work together</div>
+      <h2 style="font-size:36px">However you need support right now</h2>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:24px">
+      <div class="path-card">
+        <div class="path-num">1</div>
+        <div class="slot" style="aspect-ratio:4/3">Parent + child, photo</div>
+        <div class="path-bar"></div>
+        <div style="padding:22px">
+          <div style="font-weight:800;font-size:18px;margin-bottom:6px">1:1 for parents</div>
+          <div style="font-size:14px;color:var(--sub);line-height:1.5;margin-bottom:16px">Weekly or as-needed sessions, built around your family's specific situation.</div>
+          <a href="#" style="font-size:13px;font-weight:700;color:var(--red)">Book a 1:1 session →</a>
+        </div>
+      </div>
+      <div class="path-card">
+        <div class="path-num">2</div>
+        <div class="slot" style="aspect-ratio:4/3">Group of parents, photo</div>
+        <div class="path-bar"></div>
+        <div style="padding:22px">
+          <div style="font-weight:800;font-size:18px;margin-bottom:6px">Weekly group</div>
+          <div style="font-size:14px;color:var(--sub);line-height:1.5;margin-bottom:16px">Peer support with other parents working through the same stuff, live every week.</div>
+          <a href="#" style="font-size:13px;font-weight:700;color:var(--red)">Join the waitlist →</a>
+        </div>
+      </div>
+      <div id="orgs" class="path-card">
+        <div class="path-num">3</div>
+        <div class="slot" style="aspect-ratio:4/3">Team / staff training, photo</div>
+        <div class="path-bar"></div>
+        <div style="padding:22px">
+          <div style="font-weight:800;font-size:18px;margin-bottom:6px">Organizations</div>
+          <div style="font-size:14px;color:var(--sub);line-height:1.5;margin-bottom:16px">Schools, agencies, and teams who want peer-support training built into their program.</div>
+          <a href="#" style="font-size:13px;font-weight:700;color:var(--red)">Talk to us →</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CREDIBILITY -->
+<div style="background:var(--offwhite);padding:80px 0" id="about">
+  <div class="container" style="display:grid;grid-template-columns:260px 1fr;gap:48px;align-items:center">
+    <div class="slot" style="aspect-ratio:3/4;border-radius:10px">Bobby, photo</div>
+    <div>
+      <h2 style="font-size:30px;margin-bottom:18px">Not a clinician. Someone who's been there.</h2>
+      <ul style="margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:12px;font-size:15px;color:var(--ink)">
+        <li>✓ Certified Peer Recovery/Support Specialist (CPRS), Rhode Island</li>
+        <li>✓ US Army Veteran</li>
+        <li>✓ Works inside a child-welfare wraparound team — this isn't theory</li>
+        <li>✓ Husband and father of two</li>
+        <li>✓ Private pay: no diagnosis required, no insurance gatekeeping</li>
+      </ul>
+      <a href="#" style="display:inline-block;margin-top:22px;font-size:14px;font-weight:700;color:var(--red)">Learn more about Bobby →</a>
+    </div>
+  </div>
+</div>
+
+<!-- GUIDE LIBRARY / EMAIL CAPTURE -->
+<div style="background:linear-gradient(180deg,var(--black),var(--red));color:#fff;padding:88px 0">
+  <div class="container" style="display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center">
+    <div>
+      <h2 style="font-size:32px">Get every Long Guide &amp; Quick Guide — free.</h2>
+      <p style="color:#F0D9D9;font-size:15px;line-height:1.6;margin:16px 0 24px;max-width:420px">Create a free account and unlock the full research-backed library: a Long Guide and a Quick Guide for every topic, from ADHD to teen autonomy.</p>
+      <div style="display:flex;gap:10px;max-width:420px">
+        <input type="email" placeholder="you@email.com" style="flex:1;padding:14px 16px;border-radius:4px;border:none;font-size:14px;font-family:var(--body)" aria-label="Email address">
+        <button class="btn btn-dark">Create my account</button>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px">
+      <!-- three reel columns of Quick/Long Guide preview cards (decorative, animated) -->
+    </div>
+  </div>
+</div>
+
+<!-- FAQ -->
+<section id="faq">
+  <div class="container" style="max-width:820px">
+    <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:32px">
+      <h2 style="font-size:32px">Questions, answered straight</h2>
+      <a href="#" style="font-size:13px;font-weight:700;color:var(--red)">See all FAQs →</a>
+    </div>
+    <div style="display:flex;flex-direction:column">
+      <div style="padding:20px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:20px"><div style="font-weight:700;font-size:16px">Is this therapy?</div><div style="color:var(--mute)">＋</div></div>
+      <div style="padding:20px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:20px"><div style="font-weight:700;font-size:16px">What's a CPRS, exactly?</div><div style="color:var(--mute)">＋</div></div>
+      <div style="padding:20px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:20px">
+        <div>
+          <div style="font-weight:700;font-size:16px">What does this cost?</div>
+          <div style="font-size:14px;color:var(--sub);margin-top:6px">1:1 sessions are $40/hr, sliding scale $25–30/hr. Organizations are quoted separately.</div>
+        </div>
+      </div>
+      <div style="padding:20px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:20px"><div style="font-weight:700;font-size:16px">Not sure what I actually need?</div><div style="color:var(--mute)">＋</div></div>
+      <div style="padding:20px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:20px"><div style="font-weight:700;font-size:16px">Do you work with organizations?</div><div style="color:var(--mute)">＋</div></div>
+      <div style="padding:20px 0;display:flex;justify-content:space-between;gap:20px"><div style="font-weight:700;font-size:16px">How do I get started?</div><div style="color:var(--mute)">＋</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- FINAL CTA -->
+<div style="background:var(--black);color:#fff;padding:80px 0;text-align:center">
+  <div class="container">
+    <h2 style="font-size:32px;margin-bottom:12px">Still not sure where to start?</h2>
+    <p style="color:#C9C4BC;font-size:16px;margin-bottom:28px">Book a free 30-minute call. No pressure, no pitch — just a conversation.</p>
+    <a href="#" class="btn btn-primary">Book a free 30-min call</a>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<div style="background:#fff;border-top:1px solid var(--line);padding:56px 0 32px;font-family:var(--subtitle)">
+  <div class="container" style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:40px">
+    <div style="display:flex;flex-direction:column;gap:14px;font-size:14px">
+      <img src="/_blob/bae9824fca89e3e48c662bf4ca750aaa" alt="Peer Parent Support" style="height:26px;width:auto;margin-bottom:4px">
+      <a href="#about">About</a><a href="#start-here">Start Here</a><a href="#parents">Parents</a><a href="#orgs">Organizations</a><a href="#faq">FAQs</a>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:10px;font-size:14px">
+      <div style="font-weight:700;margin-bottom:6px">Connect</div>
+      <a href="#">Book a call (Cal.com)</a><a href="#">Join the newsletter</a><a href="#">Email</a><a href="#">LinkedIn</a>
+    </div>
+  </div>
+  <div class="container" style="margin-top:36px;padding-top:20px;border-top:1px solid var(--line);font-size:12px;color:var(--mute)">
+    Peer support, not a substitute for clinical treatment. <a href="#" style="text-decoration:underline">Legal &amp; disclaimers</a>
+  </div>
+</div>
+
+</x-dc>
+</body>
+</html>
