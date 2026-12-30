@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Header from "@/components/marketing/header";
 import Footer from "@/components/marketing/footer";
+import GuideLibraryCta from "@/components/marketing/guide-library-cta";
 import { getAllShortGuides } from "@/lib/short-guides-reader";
+import { PILLAR_LABELS, PILLAR_PILL_CLASSES } from "@/lib/guide-pillars";
 
 export const metadata: Metadata = {
   title: "Quick Guides | Peer Parent Support",
@@ -11,18 +13,6 @@ export const metadata: Metadata = {
 };
 
 const PILLAR_ORDER = ["stabilize", "connect", "structure", "adapt"] as const;
-const PILLAR_LABELS: Record<string, string> = {
-  stabilize: "Stabilize",
-  connect: "Connect",
-  structure: "Structure",
-  adapt: "Adapt",
-};
-const PILLAR_PILL_CLASSES: Record<string, string> = {
-  stabilize: "bg-red-100 text-red-700",
-  connect: "bg-green-100 text-green-800",
-  structure: "bg-amber-100 text-amber-800",
-  adapt: "bg-blue-100 text-blue-800",
-};
 
 export default async function QuickGuidesIndexPage() {
   const guides = await getAllShortGuides();
@@ -91,6 +81,7 @@ export default async function QuickGuidesIndexPage() {
             )}
           </div>
         </div>
+        <GuideLibraryCta />
       </main>
       <Footer />
     </div>
