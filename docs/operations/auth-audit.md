@@ -41,7 +41,7 @@ The proxy checks for a Neon Auth session cookie on `/account/*`, `/community/*` 
 
 ## Known gaps
 
-- Payload role checks: only `VisitorProfiles` checks admin vs. moderator. `Users` has no `access` block. See `docs/operations/auth.md`.
+- ~~Payload role checks: only `VisitorProfiles` checks admin vs. moderator. `Users` has no `access` block.~~ Resolved: `src/payload/access/roles.ts` (`isAdmin`, `isLoggedIn`) is now used across every collection and global. `Users` is self-or-admin for read/update, admin-only for create/delete/role changes. Moderator accounts are safe to create.
 - ~~Suspension is checked only on new posts, new comments and lesson pages. `requireProfile()` exists in `lib/auth/require.ts` but is not called.~~ Resolved: every gated page now calls `requireProfile()` (or `requireSession()` for the two pre-profile pages); `/api/courses/complete` picked up the profile/suspension check its sibling community routes already had.
 - `/api/interest-signups` and `/api/org-inquiry` are public by design and have no CAPTCHA.
 - Webhook routes rely on a shared secret in a header. `WEBHOOK_SECRET` is in git history and must be rotated (BLOCKED-ON-BOBBY).

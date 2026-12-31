@@ -167,7 +167,7 @@ export interface User {
   id: number;
   name?: string | null;
   /**
-   * Admins have full access. Moderators can read/update posts, comments, reports and set profile status only.
+   * Admins have full access. Moderators can read/update posts, comments, reports and set profile status only. Only an admin can change this field.
    */
   role: 'admin' | 'moderator';
   updatedAt: string;

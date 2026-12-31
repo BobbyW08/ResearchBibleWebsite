@@ -267,7 +267,7 @@ Payload is still the live, production CMS: it is what the deployed site actually
 
 Schema source: `src/payload/collections/` and `src/payload/globals/`. Config: `payload.config.ts` (repo root).
 
-**Access:** most collections use a local `isAdmin` helper that checks only `!!user` (any Payload user). `VisitorProfiles` is the only collection that checks `role`. `Users` has no `access` block, so any Payload user can edit any user's `role`. Do not create moderator accounts until role checks are added.
+**Access:** `src/payload/access/roles.ts` exports `isAdmin` (role === "admin") and `isLoggedIn` (any Payload user), used across every collection and global. `Users` scopes `read`/`update` to the requesting user's own record or an admin (a `Where` clause, not `true`/`false`), restricts the `role` field itself to admin-only, and admin-only `create`/`delete` - a moderator can no longer edit any user or self-promote. `Posts`, `Comments`, `Reports` give moderators `read`/`update` (to hide/remove content and action/dismiss reports) but admin-only `delete`. `VisitorProfiles` lets any Payload user `read`/`update` (moderators set `status` to suspend accounts) but restricts every other field and `delete` to admin. Every other collection and global (content authored by Bobby, financial/analytics data) is admin-only for every write operation. Moderator accounts are safe to create.
 
 **Media:** `Media` uses Payload's default upload directory, `media/` at the project root, which is not durable on Vercel. See `docs/operations/storage.md`.
 

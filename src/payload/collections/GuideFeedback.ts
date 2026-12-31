@@ -1,4 +1,5 @@
 import type { CollectionConfig } from "payload";
+import { isAdmin } from "../access/roles";
 
 export const GuideFeedback: CollectionConfig = {
   slug: "guide-feedback",
@@ -10,10 +11,10 @@ export const GuideFeedback: CollectionConfig = {
       "2-question feedback from the Deep Dive / Long Guide widget. No visitor account is attached (the gate is cookie-only, not accounts) — joined by guide slug, not a user.",
   },
   access: {
-    read: ({ req: { user } }) => !!user,
+    read: isAdmin,
     create: () => true,
     update: () => false,
-    delete: ({ req: { user } }) => !!user,
+    delete: isAdmin,
   },
   fields: [
     {

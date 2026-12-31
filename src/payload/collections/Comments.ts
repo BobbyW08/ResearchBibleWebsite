@@ -1,14 +1,14 @@
 import type { CollectionConfig } from "payload";
-
-const isAdmin = ({ req: { user } }: { req: { user: unknown } }) => !!user;
+import { isAdmin, isLoggedIn } from "../access/roles";
 
 export const Comments: CollectionConfig = {
   slug: "comments",
   dbName: "community_comments",
   access: {
-    read: isAdmin,
+    // Moderators read/update (hide, remove) comments; only admins hard-delete.
+    read: isLoggedIn,
     create: () => false,
-    update: isAdmin,
+    update: isLoggedIn,
     delete: isAdmin,
   },
   admin: {

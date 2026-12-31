@@ -1,6 +1,5 @@
 import type { CollectionConfig } from "payload";
-
-const isAdmin = ({ req: { user } }: { req: { user: unknown } }) => !!user;
+import { isAdmin, isLoggedIn } from "../access/roles";
 
 const REASONS = [
   { label: "Harassment or bullying", value: "harassment" },
@@ -15,9 +14,10 @@ export const Reports: CollectionConfig = {
   slug: "reports",
   dbName: "community_reports",
   access: {
-    read: isAdmin,
+    // Moderators read/update (action, dismiss) reports; only admins delete.
+    read: isLoggedIn,
     create: () => false,
-    update: isAdmin,
+    update: isLoggedIn,
     delete: isAdmin,
   },
   admin: {

@@ -1,4 +1,5 @@
 import type { CollectionConfig } from "payload";
+import { isAdmin } from "../access/roles";
 
 export const InterestSignups: CollectionConfig = {
   slug: "interest-signups",
@@ -9,10 +10,10 @@ export const InterestSignups: CollectionConfig = {
     description: "Interest-signal signups from the services page waitlist widget.",
   },
   access: {
-    read: ({ req: { user } }) => !!user,
+    read: isAdmin,
     create: () => false,
-    update: ({ req: { user } }) => !!user,
-    delete: ({ req: { user } }) => !!user,
+    update: isAdmin,
+    delete: isAdmin,
   },
   fields: [
     {

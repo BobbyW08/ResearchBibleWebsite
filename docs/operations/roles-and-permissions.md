@@ -17,7 +17,7 @@ Two separate identity systems. They never check each other.
 | `admin` | No | Full read/write/delete on all Payload collections and globals. Bobby's account. |
 | `moderator` | Yes (default on new user creation) | Intended: moderate posts, comments, reports and profile status. As enforced: see below. |
 
-Only `VisitorProfiles` checks the role: moderators can read profiles and update only `status`, and only admins can delete. Every other collection uses an `isAdmin` helper that checks only that a Payload session exists (`!!user`), and `Users` has no `access` block, so a moderator can edit any content and change any user's role, including their own. The `role` field's admin description in `Users.ts` describes the intended rules, not the enforced ones. Add role checks before creating moderator accounts.
+`src/payload/access/roles.ts` exports `isAdmin` (role === "admin") and `isLoggedIn` (any Payload user); every collection and global uses one of them. `Users` is self-or-admin for read/update (a user can edit their own account, never someone else's), admin-only for create/delete, and the `role` field itself is admin-only to update - a moderator cannot self-promote. `VisitorProfiles` lets any Payload user read/update (moderators set `status` to suspend accounts) but restricts every other field and delete to admin. `Posts`, `Comments` and `Reports` give moderators read/update (hide/remove content, action/dismiss reports) but admin-only delete. Every other collection and global (site content, financial/analytics data) is admin-only for every write operation. Moderator accounts are safe to create.
 
 **How to create a moderator:**
 1. Bobby logs in to `/admin`
@@ -55,5 +55,4 @@ Audience enforcement happens server-side in `app/(app)/community/post/[id]/page.
 
 ## What is NOT currently enforced
 
-- Payload role checks (admin vs. moderator) outside `VisitorProfiles`, including on `Users`.
 - Rate limiting persistence across Vercel serverless instances. In-memory only; resets on cold start. Acceptable for launch.

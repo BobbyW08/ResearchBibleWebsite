@@ -15,19 +15,20 @@ Never cross-check the two. Payload auth never reaches visitor routes; Neon Auth 
 
 Email verification is enforced when a visitor creates their profile: `/api/auth/set-role` rejects a session whose `emailVerified` flag is false. Every gated page redirects a visitor without a profile to `/welcome`, so an unverified visitor cannot reach community, courses or account content. The verification email is sent by Neon Auth on sign-up.
 
-`lib/auth/require.ts` defines `requireSession()` (redirects unverified users to `/sign-in?error=unverified`) and `requireProfile()` (redirects suspended users), but no page or route calls them. Gated pages call `auth.getSession()` and look up the profile themselves.
+`lib/auth/require.ts` defines `requireSession()` (redirects unverified users to `/sign-in?error=unverified`) and `requireProfile()` (redirects suspended users), and every gated page calls one of them - see `CLAUDE.md`'s Community/Courses Platform section.
 
 ## Admin roles as enforced
 
-Payload users have `role: admin` or `role: moderator` (new users default to `moderator`).
+Payload users have `role: admin` or `role: moderator` (new users default to `moderator`). `src/payload/access/roles.ts` exports `isAdmin` (role === "admin") and `isLoggedIn` (any Payload user); every collection and global uses one of them.
 
 | Collection / Global | Admin | Moderator |
 |---|---|---|
-| Visitor Profiles | Read, update, delete | Read; update `status` only; no delete |
-| Users | Full CRUD (Payload default, no `access` block) | Full CRUD, including changing any user's `role` |
-| Every other collection and global | Full CRUD | Same as admin |
+| Visitor Profiles | Read, update, delete | Read; update `status` only (every other field is admin-only); no delete |
+| Users | Full CRUD, including any user's `role` | Read/update own account only; cannot change the `role` field, create, or delete |
+| Posts, Comments, Reports | Full CRUD | Read/update (hide/remove content, action/dismiss reports); no delete |
+| Every other collection and global | Full CRUD | No access |
 
-Only `VisitorProfiles` checks the role. Every other collection uses an `isAdmin` helper that checks only `!!user`. Do not create moderator accounts until `Users` and the community collections check the role (see `docs/operations/launch-review.md`).
+Moderator accounts are safe to create.
 
 ## Account recovery (manual)
 

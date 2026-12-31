@@ -1,6 +1,5 @@
 import type { CollectionConfig } from "payload";
-
-const isAdmin = ({ req: { user } }: { req: { user: unknown } }) => !!user;
+import { isAdmin } from "../access/roles";
 
 export const DeepDives: CollectionConfig = {
   slug: "deep-dives",

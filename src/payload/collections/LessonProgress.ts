@@ -1,4 +1,5 @@
 import type { CollectionConfig } from "payload";
+import { isAdmin } from "../access/roles";
 
 export const LessonProgress: CollectionConfig = {
   slug: "lesson-progress",
@@ -9,10 +10,10 @@ export const LessonProgress: CollectionConfig = {
     description: "Records when a visitor completes a lesson.",
   },
   access: {
-    read: ({ req: { user } }) => !!user,
+    read: isAdmin,
     create: () => false,
-    update: ({ req: { user } }) => !!user,
-    delete: ({ req: { user } }) => !!user,
+    update: isAdmin,
+    delete: isAdmin,
   },
   fields: [
     {

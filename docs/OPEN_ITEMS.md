@@ -18,7 +18,6 @@ One list. Update this file in place when something ships, starts, or is newly fo
 
 ## Engineering follow-ups (no Bobby input needed)
 
-- **Payload role checks** - `Users` has no `access` block; every collection but `VisitorProfiles` treats any Payload user as admin. Fix before creating a moderator account.
 - **Start Here's Row 2 photos** - temp Unsplash stock; swap `ROW_TWO_PANELS` constants when real photos arrive.
 - **Homepage's 3 animated preview-card reels** - currently a static sample of real guide titles, not live-catalog/animated.
 - **`siteSettings` global** - not wired to `lib/links.ts` or Cal.com URLs (still hardcoded).
@@ -36,6 +35,7 @@ One list. Update this file in place when something ships, starts, or is newly fo
 
 ## Resolved recently (kept briefly for anyone mid-task elsewhere)
 
+- Payload role checks - `src/payload/access/roles.ts` (`isAdmin`, `isLoggedIn`) now governs every collection and global. `Users` is self-or-admin for read/update, admin-only for create/delete and the `role` field itself. `Posts`/`Comments`/`Reports` give moderators read/update, admin-only delete. Moderator accounts are safe to create.
 - `middleware.ts` renamed to `proxy.ts` (Next 16 file convention) - deprecation warning gone, cookie gate verified unchanged.
 - Suspension/verification helpers wired up - every gated page now calls `requireProfile()` (or `requireSession()` for `/account/finish`, `/welcome`), and `/api/courses/complete` picked up the profile/suspension check its sibling API routes already had. See `CLAUDE.md`'s Community/Courses section.
 - Logo import fixed - `logo.tsx` now imports `PPS Final_Dark.svg` / `PPS Final_Light.svg`; `next.config.ts` enables `images.dangerouslyAllowSVG` (with its required CSP) so `next/image` serves them. Verified rendering in the hero header, sticky header, and footer.

@@ -1,4 +1,5 @@
 import type { CollectionConfig } from "payload";
+import { isAdmin } from "../access/roles";
 
 // Keep in sync with PAIN_POINT_ICONS in lib/pain-point-icons.ts.
 const APPROVED_ICONS = [
@@ -15,8 +16,6 @@ const APPROVED_ICONS = [
   "Globe",
   "TrendingUp",
 ];
-
-const isAdmin = ({ req: { user } }: { req: { user: unknown } }) => !!user;
 
 export const PainPoints: CollectionConfig = {
   slug: "pain-points",

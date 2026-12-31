@@ -1,4 +1,5 @@
 import type { CollectionConfig } from "payload";
+import { isAdmin } from "../access/roles";
 
 export const Entitlements: CollectionConfig = {
   slug: "entitlements",
@@ -9,10 +10,10 @@ export const Entitlements: CollectionConfig = {
     description: "Course access grants. Set by Stripe webhook or manually by Bobby.",
   },
   access: {
-    read: ({ req: { user } }) => !!user,
-    create: ({ req: { user } }) => !!user,
-    update: ({ req: { user } }) => !!user,
-    delete: ({ req: { user } }) => !!user,
+    read: isAdmin,
+    create: isAdmin,
+    update: isAdmin,
+    delete: isAdmin,
   },
   fields: [
     {

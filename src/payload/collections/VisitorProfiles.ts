@@ -1,9 +1,8 @@
 import type { CollectionConfig } from "payload";
+import { isAdmin } from "../access/roles";
 
 // Moderators may read profiles and update only status. Admins get full CRUD.
 // create is false: profiles are created server-side via the Local API after sign-up.
-const isAdmin = ({ req: { user } }: { req: { user: unknown } }): boolean =>
-  !!(user && (user as Record<string, unknown>).role === "admin");
 
 export const VisitorProfiles: CollectionConfig = {
   slug: "visitor-profiles",
