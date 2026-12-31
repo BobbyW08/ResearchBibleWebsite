@@ -20,7 +20,7 @@ One list. Update this file in place when something ships, starts, or is newly fo
 
 - **Start Here's Row 2 photos** - temp Unsplash stock; swap `ROW_TWO_PANELS` constants when real photos arrive.
 - **Homepage's 3 animated preview-card reels** - currently a static sample of real guide titles, not live-catalog/animated.
-- **`siteSettings` global** - not wired to `lib/links.ts` or Cal.com URLs (still hardcoded).
+- **`siteSettings` global** - not wired to `lib/links.ts`. `lib/server/site-links.ts` already has a server-only `getSiteLinks()` that reads Strapi's `site-setting` global with a fallback to the hardcoded constants, but nothing calls it - 3 of its 4 consumer components (`newsletter-dialog.tsx`, `situation-router-widget.tsx`, `cal-booking-trigger.tsx`) are Client Components, so wiring it in means passing resolved values down as props from their parent pages, not a one-line swap. Hardcoded values are currently correct, so this is cosmetic, not a bug.
 - **Orphaned `public` Neon schema tables** - safe to drop once community/courses are confirmed fully live on Payload.
 - **CSP header** - none set; add once the iframe/script inventory is stable.
 - **Rate limiting** - in-memory, resets on cold start, not shared across instances; fine for launch, revisit if abuse appears.
