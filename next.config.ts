@@ -1,11 +1,55 @@
 import type { NextConfig } from "next";
 import { withPayload } from "@payloadcms/next/withPayload";
 import path from "path";
+import { SUBSTACK_SUBDOMAIN } from "./lib/links";
 
 // Strapi serves uploaded media (the About page photo) from its own host, which
 // next/image must be told to allow. Read at build time, so changing STRAPI_URL
 // needs a new deploy.
 const strapiUrl = process.env.STRAPI_URL ? new URL(process.env.STRAPI_URL) : null;
+
+// Flip to true only after a Preview deploy's console shows zero
+// Content-Security-Policy-Report-Only violations across every page that loads
+// something external (see docs/OPEN_ITEMS.md - CSP header). Then redeploy -
+// this constant is the single enforcing switch.
+const CSP_ENFORCE = true;
+
+function buildContentSecurityPolicy(): string {
+  const strapiOrigin = strapiUrl ? `${strapiUrl.protocol}//${strapiUrl.host}` : "";
+  const directives = [
+    "default-src 'self'",
+    "base-uri 'self'",
+    "object-src 'none'",
+    "form-action 'self'",
+    "frame-ancestors 'self'",
+    // 'unsafe-inline' covers the two inline <script> blocks in
+    // app/(app)/layout.tsx (Person JSON-LD, GA4 init) and is a deliberate,
+    // documented gap, not an oversight - a nonce/hash strategy is future work.
+    // app.cal.com is the Teen mosaic's Cal.com popup loader
+    // (components/pain-points/teen-route/cal-booking-trigger.tsx).
+    "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://app.cal.com",
+    "style-src 'self' 'unsafe-inline'",
+    // googletagmanager.com/td is GA4's diagnostics beacon (not just
+    // /gtag/js) - it fires as both an img pixel and a connect-src fetch,
+    // confirmed by a Preview-equivalent enforcing-mode check (see
+    // docs/OPEN_ITEMS.md - CSP header).
+    `img-src 'self' data: blob: https://images.unsplash.com https://cdsassets.apple.com https://www.googletagmanager.com${strapiOrigin ? ` ${strapiOrigin}` : ""}`,
+    "font-src 'self' data:",
+    // GA4 beacons (google-analytics.com, region1.google-analytics.com,
+    // googletagmanager.com/td) and the Cal.com popup's own API calls. Vercel
+    // Analytics and every app/api route are same-origin, already covered by
+    // 'self'.
+    "connect-src 'self' https://www.google-analytics.com https://region1.google-analytics.com https://analytics.google.com https://www.googletagmanager.com https://app.cal.com https://api.cal.com",
+    // cal.com/app.cal.com: the Teen mosaic's popup. Substack: the newsletter
+    // modal (components/marketing/newsletter-dialog.tsx). YouTube/Vimeo: no
+    // Lesson document exists yet in Payload to confirm against real data (see
+    // src/payload/collections/Lessons.ts's own "YouTube or Vimeo" field
+    // description) - unverified until a real lesson video is authored.
+    `frame-src https://cal.com https://app.cal.com https://${SUBSTACK_SUBDOMAIN}.substack.com https://www.youtube.com https://www.youtube-nocookie.com https://player.vimeo.com`,
+    "report-uri /api/csp-report",
+  ];
+  return directives.join("; ");
+}
 
 const nextConfig: NextConfig = {
   experimental: {
@@ -51,6 +95,22 @@ const nextConfig: NextConfig = {
           ]
         : []),
     ],
+  },
+  async headers() {
+    return [
+      {
+        // Everything except /admin (Payload's own admin SPA, which has
+        // different script/style needs) and /api (JSON routes - no HTML
+        // renders there, so a CSP response header on them is a no-op).
+        source: "/((?!admin|api).*)",
+        headers: [
+          {
+            key: CSP_ENFORCE ? "Content-Security-Policy" : "Content-Security-Policy-Report-Only",
+            value: buildContentSecurityPolicy(),
+          },
+        ],
+      },
+    ];
   },
   async redirects() {
     return [

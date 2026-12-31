@@ -13,7 +13,6 @@ Open findings from the pre-launch review of security, privacy, mobile, performan
 | Medium | Account deletion and data export | No self-service delete or export on `/account`. Deletion is manual (`docs/operations/auth.md`). | **BLOCKED-ON-BOBBY:** legal decision on whether self-service is required at launch |
 | Medium | Rate limiting | In-memory store resets on every Vercel cold start and is not shared between instances. | Acceptable for launch; move to a shared store if abuse appears |
 | Low | `WEBHOOK_SECRET` rotation | A real `WEBHOOK_SECRET` value is in git history (committed in an early Drive-sync setup doc). | **BLOCKED-ON-BOBBY:** rotate `WEBHOOK_SECRET` in Vercel and the Apps Script `CONFIG` |
-| Low | Missing CSP header | No `Content-Security-Policy` header is set. | Add one in `next.config.ts` once the iframe and script inventory is stable |
 | Low | Media uploads ephemeral | Payload writes media to `media/` at the project root, which Vercel wipes on deploy. See `docs/operations/storage.md`. | **BLOCKED-ON-BOBBY:** approve or decline a storage adapter before uploading media through `/admin` |
 | Low | Public forms | `/api/interest-signups` and `/api/org-inquiry` have no CAPTCHA. | Add one if spam appears |
 
