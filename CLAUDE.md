@@ -313,7 +313,7 @@ All visitor data lives in Payload collections. Key collections:
 - **`Entitlements`** (`visitor_entitlements`) - userId, productId, expiresAt
 - **`Enrollments`** (`course_enrollments`) - userId (index), courseSlug (index), source (free|admin)
 
-Gated pages call `auth.getSession()` and look up the profile themselves. Email verification is enforced when the profile is created (`/api/auth/set-role`). Suspension is checked only on new posts, new comments and lesson pages. `lib/auth/require.ts` defines `requireSession()` and `requireProfile()`, but nothing calls them.
+Gated pages (`/account`, `/account/library`, `/community`, `/community/post/[id]`, `/courses`, `/courses/[slug]`, `/courses/[slug]/[lesson-slug]`) call `requireProfile()` from `lib/auth/require.ts`, which enforces session + email verification + an existing, non-suspended `VisitorProfiles` row, redirecting to `/sign-in`, `/sign-in?error=unverified`, `/welcome` or `/sign-in?error=suspended` as needed. `/account/finish` and `/welcome` call `requireSession()` only, since they run before a profile exists. API routes (`/api/community/posts`, `/api/community/comments`, `/api/courses/complete`, etc.) keep their own session/profile/suspension checks returning JSON error status codes instead, since `requireProfile()`'s `redirect()` isn't appropriate for a `fetch()`-driven route.
 Rate limiting: `lib/rate-limit.ts` - in-memory sliding window; resets on cold start.
 
 Community moderation API: `/api/community/report`, `/api/community/posts/edit`, `/api/community/comments/edit`.

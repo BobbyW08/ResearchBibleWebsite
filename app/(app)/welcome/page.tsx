@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { auth } from "@/lib/auth/server";
 import { getPayloadClient } from "@/lib/payload-client";
+import { requireSession } from "@/lib/auth/require";
 import Header from "@/components/marketing/header";
 import Footer from "@/components/marketing/footer";
 import RoleSelector from "./role-selector";
@@ -14,23 +14,13 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 export default async function WelcomePage() {
-  let session = null;
-  try {
-    const result = await auth.getSession();
-    session = result.data;
-  } catch {
-    redirect("/sign-in");
-  }
-
-  if (!session?.user) {
-    redirect("/sign-in");
-  }
+  const user = await requireSession();
 
   try {
     const payload = await getPayloadClient();
     const { docs } = await payload.find({
       collection: "visitor-profiles",
-      where: { userId: { equals: session.user.id } },
+      where: { userId: { equals: user.id } },
       limit: 1,
     });
     if (docs.length > 0) redirect("/community");

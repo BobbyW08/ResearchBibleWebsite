@@ -1,11 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import Header from "@/components/marketing/header";
 import Footer from "@/components/marketing/footer";
 import { PageContainer } from "@/components/layout/page-container";
-import { auth } from "@/lib/auth/server";
-import { getPayloadClient } from "@/lib/payload-client";
+import { requireProfile } from "@/lib/auth/require";
 import { getAllCourses } from "@/lib/payload-courses";
 
 export const metadata: Metadata = {
@@ -17,18 +15,8 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 export default async function CoursesPage() {
-  const { data: session } = await auth.getSession();
-  if (!session?.user) redirect("/sign-in?returnTo=/courses");
-
-  const payload = await getPayloadClient();
-  const { docs: profileDocs } = await payload.find({
-    collection: "visitor-profiles",
-    where: { userId: { equals: session.user.id } },
-    limit: 1,
-  });
-  if (!profileDocs[0]) redirect("/welcome");
-
-  const userRole = profileDocs[0].userRole as string;
+  const [, profile] = await requireProfile("/courses");
+  const userRole = profile.userRole;
 
   const allCourses = await getAllCourses().catch(() => []);
   const published = allCourses.filter(

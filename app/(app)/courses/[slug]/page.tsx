@@ -1,7 +1,7 @@
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import Link from "next/link";
-import { auth } from "@/lib/auth/server";
 import { getPayloadClient } from "@/lib/payload-client";
+import { requireProfile } from "@/lib/auth/require";
 import { getCourse, getLessonsForCourse } from "@/lib/payload-courses";
 import Header from "@/components/marketing/header";
 import Footer from "@/components/marketing/footer";
@@ -15,17 +15,8 @@ export default async function CourseOverviewPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const { data: session } = await auth.getSession();
-  if (!session?.user) redirect(`/sign-in?returnTo=/courses/${slug}`);
-
+  const [user] = await requireProfile(`/courses/${slug}`);
   const payload = await getPayloadClient();
-
-  const { docs: profileDocs } = await payload.find({
-    collection: "visitor-profiles",
-    where: { userId: { equals: session.user.id } },
-    limit: 1,
-  });
-  if (!profileDocs[0]) redirect("/welcome");
 
   const course = await getCourse(slug);
   if (!course) notFound();
@@ -36,7 +27,7 @@ export default async function CourseOverviewPage({
     (
       await payload.find({
         collection: "lesson-progress",
-        where: { userId: { equals: session.user.id } },
+        where: { userId: { equals: user.id } },
         limit: 1000,
       })
     ).docs.map((r) => r.lessonId as string)

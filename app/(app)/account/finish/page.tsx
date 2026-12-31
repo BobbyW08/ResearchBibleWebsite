@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { auth } from "@/lib/auth/server";
 import { getPayloadClient } from "@/lib/payload-client";
+import { requireSession } from "@/lib/auth/require";
 
 export const metadata: Metadata = {
   title: "Finishing your account",
@@ -22,10 +22,7 @@ export default async function FinishAccountPage({
 }: {
   searchParams: Promise<{ returnTo?: string }>;
 }) {
-  const { data: session } = await auth.getSession();
-  if (!session?.user) redirect("/sign-in");
-
-  const user = session.user as { id: string; email?: string };
+  const user = await requireSession();
 
   try {
     const payload = await getPayloadClient();

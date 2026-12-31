@@ -1,7 +1,7 @@
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import Link from "next/link";
-import { auth } from "@/lib/auth/server";
 import { getPayloadClient } from "@/lib/payload-client";
+import { requireProfile } from "@/lib/auth/require";
 import { getCourse, getLesson, getLessonsForCourse } from "@/lib/payload-courses";
 import Header from "@/components/marketing/header";
 import Footer from "@/components/marketing/footer";
@@ -17,18 +17,8 @@ export default async function LessonPage({
   params: Promise<{ slug: string; "lesson-slug": string }>;
 }) {
   const { slug, "lesson-slug": lessonSlug } = await params;
-  const { data: session } = await auth.getSession();
-  if (!session?.user) redirect(`/sign-in?returnTo=/courses/${slug}/${lessonSlug}`);
-
+  const [user] = await requireProfile(`/courses/${slug}/${lessonSlug}`);
   const payload = await getPayloadClient();
-
-  const { docs: profileDocs } = await payload.find({
-    collection: "visitor-profiles",
-    where: { userId: { equals: session.user.id } },
-    limit: 1,
-  });
-  if (!profileDocs[0]) redirect("/welcome");
-  if ((profileDocs[0].status as string) === "suspended") redirect("/sign-in?error=suspended");
 
   const course = await getCourse(slug);
   if (!course) notFound();
@@ -42,7 +32,7 @@ export default async function LessonPage({
       collection: "entitlements",
       where: {
         and: [
-          { userId: { equals: session.user.id } },
+          { userId: { equals: user.id } },
           { productId: { equals: course.slug as string } },
         ],
       },
@@ -81,7 +71,7 @@ export default async function LessonPage({
     collection: "lesson-progress",
     where: {
       and: [
-        { userId: { equals: session.user.id } },
+        { userId: { equals: user.id } },
         { lessonId: { equals: lesson.id as unknown as string } },
       ],
     },

@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
-import { auth } from "@/lib/auth/server";
 import { getPayloadClient } from "@/lib/payload-client";
+import { requireProfile } from "@/lib/auth/require";
 import Header from "@/components/marketing/header";
 import Footer from "@/components/marketing/footer";
 import PostComposer from "./post-composer";
@@ -15,18 +14,8 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 export default async function CommunityPage() {
-  const { data: session } = await auth.getSession();
-  if (!session?.user) redirect("/sign-in?returnTo=/community");
-
+  const [, profile] = await requireProfile("/community");
   const payload = await getPayloadClient();
-
-  const { docs: profileDocs } = await payload.find({
-    collection: "visitor-profiles",
-    where: { userId: { equals: session.user.id } },
-    limit: 1,
-  });
-  const profile = profileDocs[0] ?? null;
-  if (!profile) redirect("/welcome");
 
   const { docs: feed } = await payload.find({
     collection: "posts",

@@ -18,6 +18,20 @@ export async function POST(request: Request) {
   const { data: session } = await auth.getSession();
   if (!session?.user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
+  const payload = await getPayloadClient();
+  const userId = session.user.id;
+
+  const { docs: profileDocs } = await payload.find({
+    collection: "visitor-profiles",
+    where: { userId: { equals: userId } },
+    limit: 1,
+  });
+  const profile = profileDocs[0] ?? null;
+  if (!profile) return NextResponse.json({ error: "Profile not found" }, { status: 404 });
+  if ((profile.status as string) === "suspended") {
+    return NextResponse.json({ error: "Account suspended" }, { status: 403 });
+  }
+
   const body = await request.json().catch(() => null);
   const { courseSlug, lessonId } = body ?? {};
   if (!courseSlug || !lessonId) {
@@ -26,9 +40,6 @@ export async function POST(request: Request) {
 
   const course = await getCourse(courseSlug as string);
   if (!course) return NextResponse.json({ error: "Course not found" }, { status: 404 });
-
-  const payload = await getPayloadClient();
-  const userId = session.user.id;
 
   // Ensure enrollment record exists (auto-enroll on completion)
   const { docs: enrollmentDocs } = await payload.find({

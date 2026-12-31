@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { redirect } from "next/navigation";
-import { auth } from "@/lib/auth/server";
-import { getPayloadClient } from "@/lib/payload-client";
+import { requireProfile } from "@/lib/auth/require";
 import { getAllLongGuides } from "@/lib/long-guides-reader";
 import { getAllShortGuidesWithLongGuide } from "@/lib/short-guides-reader";
 import Header from "@/components/marketing/header";
@@ -30,27 +28,13 @@ export const dynamic = "force-dynamic";
 // Long Guide has a Quick Guide pair; today it's however many of each
 // actually exist.
 export default async function MemberLibraryPage() {
-  const { data: session } = await auth.getSession();
-  if (!session?.user) redirect("/sign-in?returnTo=/account/library");
-
-  const user = session.user as { id: string };
-  const payload = await getPayloadClient();
-
-  const { docs: profileDocs } = await payload.find({
-    collection: "visitor-profiles",
-    where: { userId: { equals: user.id } },
-    limit: 1,
-  });
-  const profile = profileDocs[0] as
-    | {
-        readSlugs?: { slug: string }[];
-        readShortSlugs?: { slug: string }[];
-        savedSlugs?: { slug: string }[];
-        status?: string;
-      }
-    | undefined;
-  if (!profile) redirect("/welcome");
-  if (profile.status === "suspended") redirect("/sign-in?error=suspended");
+  const [, rawProfile] = await requireProfile("/account/library");
+  const profile = rawProfile as unknown as {
+    readSlugs?: { slug: string }[];
+    readShortSlugs?: { slug: string }[];
+    savedSlugs?: { slug: string }[];
+    status?: string;
+  };
 
   const readSlugs = new Set((profile.readSlugs ?? []).map((r) => r.slug));
   const readShortSlugs = new Set((profile.readShortSlugs ?? []).map((r) => r.slug));

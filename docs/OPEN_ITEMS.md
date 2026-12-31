@@ -19,7 +19,6 @@ One list. Update this file in place when something ships, starts, or is newly fo
 ## Engineering follow-ups (no Bobby input needed)
 
 - **Payload role checks** - `Users` has no `access` block; every collection but `VisitorProfiles` treats any Payload user as admin. Fix before creating a moderator account.
-- **Suspension/verification helpers unused** - `requireSession()`/`requireProfile()` in `lib/auth/require.ts` exist but aren't called on gated pages/routes.
 - **Start Here's Row 2 photos** - temp Unsplash stock; swap `ROW_TWO_PANELS` constants when real photos arrive.
 - **Homepage's 3 animated preview-card reels** - currently a static sample of real guide titles, not live-catalog/animated.
 - **`siteSettings` global** - not wired to `lib/links.ts` or Cal.com URLs (still hardcoded).
@@ -37,6 +36,8 @@ One list. Update this file in place when something ships, starts, or is newly fo
 
 ## Resolved recently (kept briefly for anyone mid-task elsewhere)
 
+- `middleware.ts` renamed to `proxy.ts` (Next 16 file convention) - deprecation warning gone, cookie gate verified unchanged.
+- Suspension/verification helpers wired up - every gated page now calls `requireProfile()` (or `requireSession()` for `/account/finish`, `/welcome`), and `/api/courses/complete` picked up the profile/suspension check its sibling API routes already had. See `CLAUDE.md`'s Community/Courses section.
 - Logo import fixed - `logo.tsx` now imports `PPS Final_Dark.svg` / `PPS Final_Light.svg`; `next.config.ts` enables `images.dangerouslyAllowSVG` (with its required CSP) so `next/image` serves them. Verified rendering in the hero header, sticky header, and footer.
 - Next.js upgraded 16.4.0 -> 16.5.3 (PR #15) - the one-time security nudge is gone.
 - `npx tsc --noEmit` is clean (verified 2026-12-30) - the previously-logged ~29 account/community/courses type errors no longer reproduce.

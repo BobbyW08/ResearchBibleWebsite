@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
-import { auth } from "@/lib/auth/server";
 import { getPayloadClient } from "@/lib/payload-client";
 import { getAllCourses, getLessonsForCourse } from "@/lib/payload-courses";
+import { requireProfile } from "@/lib/auth/require";
 import Header from "@/components/marketing/header";
 import Footer from "@/components/marketing/footer";
 import { PageContainer } from "@/components/layout/page-container";
@@ -22,18 +21,8 @@ export default async function AccountPage({
 }: {
   searchParams: Promise<{ checkout?: string }>;
 }) {
-  const { data: session } = await auth.getSession();
-  if (!session?.user) redirect("/sign-in?returnTo=/account");
-
+  const [user, profile] = await requireProfile("/account");
   const payload = await getPayloadClient();
-
-  const { docs: profileDocs } = await payload.find({
-    collection: "visitor-profiles",
-    where: { userId: { equals: session.user.id } },
-    limit: 1,
-  });
-  const profile = profileDocs[0] ?? null;
-  if (!profile) redirect("/welcome");
 
   const { checkout } = await searchParams;
 
@@ -45,7 +34,7 @@ export default async function AccountPage({
         collection: "lesson-progress",
         where: {
           and: [
-            { userId: { equals: session.user.id } },
+            { userId: { equals: user.id } },
             {
               lessonId: {
                 in: lessons.map((l) => l.id as unknown as string),
@@ -76,14 +65,14 @@ export default async function AccountPage({
             <div className="flex flex-col gap-8">
               <div className="flex items-center gap-4">
                 <div className="flex h-14 w-14 items-center justify-center rounded-full bg-primary text-lg font-bold text-primary-foreground">
-                  {((profile.displayName as string) || session.user.email || "?")[0].toUpperCase()}
+                  {(profile.displayName || user.email || "?")[0].toUpperCase()}
                 </div>
                 <div>
                   <p className="font-heading text-xl font-semibold text-foreground">
-                    {(profile.displayName as string) || "Unnamed"}
+                    {profile.displayName || "Unnamed"}
                   </p>
                   <p className="text-sm text-muted-foreground capitalize">
-                    {profile.userRole as string}
+                    {profile.userRole}
                   </p>
                 </div>
               </div>
@@ -91,8 +80,8 @@ export default async function AccountPage({
               <section>
                 <h2 className="font-heading text-lg font-medium mb-4">Edit profile</h2>
                 <AccountProfileForm
-                  displayName={(profile.displayName as string) ?? ""}
-                  bio={(profile.bio as string) ?? ""}
+                  displayName={profile.displayName ?? ""}
+                  bio={profile.bio ?? ""}
                 />
               </section>
 
