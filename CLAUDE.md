@@ -26,8 +26,8 @@ This file states current facts only - what the site is, what's live, what's in p
 **peerparentsupport.org** - a parenting education / peer-support site for Bobby Washburn's private practice.
 - Positions Bobby as a Certified Peer Recovery Specialist (CPRS) - peer support, not clinical treatment
 - Connects visitors to booking (Cal.com `/intro-call`), newsletter modal (Substack embed), social (LinkedIn; Instagram disabled)
-- Free, ungated parent-facing content: Pain Point pages (triage) and Deep Dive pages (research-backed)
-- No paywall, no auth gates on content at launch. Community and courses platform routes are built; the header shows Courses and Community as "Coming soon".
+- Parent-facing content: Pain Point pages (triage) stay free and ungated. Long Guides now sit behind a free account-creation gate (`components/marketing/deep-dive-gate.tsx`, `lib/library-access.ts`) feeding the Member Library (`/account/library`) - see "Member Library" below.
+- No paywall or payment anywhere (Stripe code sits unused in `graveyard/stripe/`). Community and courses platform routes are built; the header shows Courses and Community as "Coming soon".
 
 Content philosophy: research bibles are internal practitioner documents. Parent-facing content derives from them - warm peer-to-peer tone, 8th-grade reading level, no visible citations.
 
@@ -62,7 +62,7 @@ Details: `docs/operations/auth.md`, `docs/operations/auth-audit.md`, `docs/opera
 
 All tokens are CSS custom properties in `app/globals.css`. One deliberate light identity - no dark mode.
 
-**Logo:** `assets/logo/logo.tsx` renders a PNG lockup (stacked "PPS" mark + "Peer Parent Support" wordmark), replacing the prior four-SVG stacked/horizontal × color/white system. Two variants: `assets/logo/6.png` (off-white wordmark, for dark fields - footer, hero header pre-scroll) and `assets/logo/7.png` (dark wordmark, for light fields - sticky/scrolled header, mobile menu). `<Logo onDark>` selects `6.png`; omitting `onDark` (or passing `false`) selects `7.png`.
+**Logo:** `assets/logo/logo.tsx` renders the "PPS" lockup (stacked mark + "Peer Parent Support" wordmark) from `assets/logo/PPS Final_Dark.svg` and `assets/logo/PPS Final_Light.svg`. Two variants: an off-white wordmark for dark fields (footer, hero header pre-scroll) and a dark wordmark for light fields (sticky/scrolled header, mobile menu). `<Logo onDark>` selects the dark-field variant (`PPS Final_Dark.svg`); omitting `onDark` (or passing `false`) selects the light-field variant (`PPS Final_Light.svg`). Rendered via `next/image`; `next.config.ts`'s `images.dangerouslyAllowSVG` (with the CSP it requires) is on so the image optimizer will serve these local SVGs.
 
 ---
 
@@ -111,6 +111,7 @@ Do NOT use: Framer, Aceternity UI, Magic UI Pro, Supabase, self-hosted better-au
 | `/legal` | Legal & Disclaimers | Live, static |
 | `/privacy` | Privacy policy | Live |
 | `/community-guidelines` | Community guidelines | Built, public, not linked. BLOCKED-ON-BOBBY: text review |
+| `/account/library` | Member Library - gated guide catalog | Live. Reached via free account creation - see "Member Library" below |
 
 ### Auth / Account Routes (not needed for launch)
 
@@ -162,8 +163,10 @@ Section order in `app/(app)/page.tsx` (content wrapped in `<main>`):
 2. **Hero - "Proof Wall"** (`hero.tsx` + `proof-wall-hero.tsx`) - flat `bg-brand-black` field. Five tilted testimonial cards (cursor-parallax) around a two-tone headline. Cards sourced from the `testimonials` collection (Payload on the live site, Strapi in this branch's code) with hardcoded fallback. Mobile uses `MobileTestimonialCarousel` (horizontal scroll-snap, auto-advance). CTA links to Cal.com intro-call.
 3. **Start Here** (`start-here.tsx`) - Leads with the Situation Router (`SituationRouterWidget`, `components/marketing/situation-router/`): a free-text "Describe what's going on" box that calls Claude (`claude-sonnet-5-6`) to run a two-layer safety check, then either routes directly to a Pain Point/Long Guide or asks 3 follow-up questions before resolving to a guide or a "book a call" outcome. Fails closed to a static retry state (with the crisis line always shown) whenever `ANTHROPIC_API_KEY` is absent or the API call fails - see "Parent Situation Router" below. Row 1 below it: Tech Safety tool tile (video) + Common Pain Points scrollable list. Row 2: three equal panels - Parents → `/services#one-on-one`, Groups → `/services#weekly-group`, Organizations → `/services/organizations`. Row 2 uses temp Unsplash stock photos.
 4. **Quick Credential** (`quick-credential.tsx`) - Bobby's photo + 5 credential lines + "Learn more" → `/about-bobby`.
-5. **FAQ** - 6 Q&As from the `faq` global (Payload on the live site, Strapi in this branch's code).
-6. **Footer** - left: sitemap (About, Start Here, Parents, Organizations, FAQs), right: Connect (Cal.com, newsletter, email, LinkedIn). Set in Arvo (`font-subtitle`).
+5. **Get every Guide - free** (`guide-library-cta.tsx`) - email-capture/account-creation band pointing at the Member Library; reuses the Long Guide gate's account-creation flow (`/api/docs/account-gate`, loosened to accept no slug). See "Member Library" below.
+6. **FAQ** - 6 Q&As from the `faq` global (Payload on the live site, Strapi in this branch's code).
+7. **Still not sure where to start?** (`final-call-cta.tsx`) - closing booking band linking to Cal.com.
+8. **Footer** - left: sitemap (About, Start Here, Parents, Organizations, FAQs), right: Connect (Cal.com, newsletter, email, LinkedIn). Set in Arvo (`font-subtitle`).
 
 ---
 
@@ -206,13 +209,21 @@ The `awareness-modules` collection and its reader (`getAllAwarenessModules`, `ge
 
 ## Parent Situation Router
 
-A free-text front door to Start Here (`SituationRouterWidget`, `components/marketing/situation-router/situation-router-widget.tsx`), on the `parent-situation-router` branch, not yet merged. A parent describes their situation in their own words; two Claude (`claude-sonnet-5-6`) calls (`lib/situation-router/classify.ts`) do the rest:
+A free-text front door to Start Here (`SituationRouterWidget`, `components/marketing/situation-router/situation-router-widget.tsx`), live on `migrate/payload-to-strapi` (merged via PR #14). A parent describes their situation in their own words; two Claude (`claude-sonnet-5-6`) calls (`lib/situation-router/classify.ts`) do the rest:
 
 1. **Initial call** (`POST /api/situation-router`) runs a safety check first. A hard stop (crisis or general risk language) skips straight to a professional-referral message with the crisis line, bypassing every other branch. Otherwise it routes either `direct` (to a resolved Pain Point or Long Guide, via `lib/situation-router/destinations.ts`) or `questionnaire` (3 follow-up questions from `lib/situation-router/question-bank.ts`).
 2. A one-line safety gate (checkbox, or an "I can't confirm this" decline that's treated as a hard stop) sits between the initial result and anything being shown.
 3. **Follow-up call** (`POST /api/situation-router/resolve`) runs the same safety check again against the 3 answers, then resolves to `guide` or `bookACall`.
 
 Both calls use `tool_choice: "auto"` with a `strict: true` tool (Claude Sonnet 5.6 rejects a forced `tool_choice`) and send the full, human-reviewed glossary (`lib/situation-router/glossary.ts`) and question-bank text in the prompt, never just ids - the model only ever rewords text a human already wrote. Both routes fail closed to a static "couldn't run our safety check, try again" state, with the crisis line always shown, whenever `ANTHROPIC_API_KEY` is absent (BLOCKED-ON-BOBBY in Vercel today), the call errors, or the model's output doesn't validate as a coherent, non-contradictory result. `lib/situation-router/shared.ts` holds the rate limit and client-key helpers shared by both routes.
+
+---
+
+## Member Library
+
+`/account/library` - a free-account-gated catalog of all 36 Long Guides (not just ones a parent has opened), with pillar filter pills, a progress/stats card, per-guide save/star (`VisitorProfiles.savedSlugs`, toggled via `/api/account/library/save`), and a feedback popover (`components/marketing/account/library-feedback-widget.tsx`, posting to `/api/docs/feedback` with sentinel slug `member-library`). The progress card counts Long Guide reads plus Quick Guide reads (`VisitorProfiles.readShortSlugs`, wired into `/parent-guides/quick/[slug]`) together.
+
+Reached by creating a free account (no payment) from the Long Guide content gate (`components/marketing/deep-dive-gate.tsx`, `lib/library-access.ts`, wired into `app/(app)/parent-guides/long/[slug]/page.tsx`) or from the homepage's "Get every Guide - free" CTA band (`guide-library-cta.tsx`), both reusing the same `/api/docs/account-gate` account-creation flow.
 
 ---
 
@@ -228,7 +239,7 @@ Renamed from Deep Dive (schema and Strapi content type both renamed, with a fres
 
 In this branch, `app/(app)/parent-guides/long/[slug]/page.tsx` renders the Strapi Blocks `body` with `<BlocksRenderer>` from `@strapi/blocks-react-renderer`. It is `force-dynamic` because it reads the visitor's session. `app/(app)/parent-guides/long/[slug]/print/page.tsx` is the print version that `/api/parent-guides/long/[slug]/pdf` turns into a PDF. The old ADHD special case (`app/(app)/docs/adhd/page.tsx`, the `AdhdBlocks` branch in the print page) was dropped, not moved - ADHD was already excluded from the migrated set, and ADHD is not expected as a Long Guide. `components/mdx/adhd/` itself is untouched and orphaned (no live route imports it - see the Long Guide Topics section below).
 
-Short Guide (`/parent-guides/quick/[slug]`, `lib/short-guides-reader.ts`) is new, not a rename: a one-to-one companion to a Long Guide with stats, a decision tree, a checklist, and an optional "when to get help" link. Blog Post (`/blog/[slug]`, `lib/blog-posts-reader.ts`) is also new: weekly research-update posts with a source, Bobby's synopsis, and his own take. Disclaimer (`/disclaimer`, `lib/disclaimer-reader.ts`) is a new single type. All three are functional on this branch but not yet styled to the redesign.
+Short Guide (`/parent-guides/quick/[slug]`, `lib/short-guides-reader.ts`) is new, not a rename: a one-to-one companion to a Long Guide with stats, a decision tree (legacy rich-text `decisionTree` field, or the newer structured `decisionSteps` field - question/yesOutcome/noOutcome - rendered as a flattened yes/no sequence once a guide is re-authored into it), a checklist, an optional "when to get help" link, a PDF download, Share, and a rating/feedback widget (`DeepDiveFeedback`, generic by slug). Blog Post (`/blog/[slug]`, `lib/blog-posts-reader.ts`) is also new: weekly research-update posts with a source, Bobby's synopsis, his own take, and an `alsoOnSubstack` badge when cross-posted. Disclaimer (`/disclaimer`, `lib/disclaimer-reader.ts`) is a new single type, functional but not yet styled to the redesign. Short Guide and Blog Post are both styled to the redesign; the Long Guide detail page also has a hero banner with pillar badge, an in-page table of contents with scroll-spy, related-guide cards (same-pillar plus the paired Short Guide), a working PDF download, and a closing booking CTA.
 
 **🔴 Stabilize (9):** What Do You Want · De-Escalation · Parent Emotional Regulation · Structure & Routine · Understanding Behavior · **Understanding ADHD** · Understanding Autism Spectrum Disorder · Understanding Anxiety & Depression · Trauma Informed Parenting
 
@@ -385,8 +396,7 @@ node -e "const fs=require('fs'); const d=JSON.parse(fs.readFileSync('file.json')
 
 ## What Is NOT Being Built for Launch
 
-- Subscription / paywall (Stripe code is in `graveyard/stripe/`)
-- Auth gates on content
+- Subscription / paywall - no payment anywhere; Stripe code sits unused in `graveyard/stripe/`
 - Onboarding intake flow
 - Community feed and full courses platform (routes exist, not launched)
 - Word doc / video script cascade
@@ -409,37 +419,14 @@ node -e "const fs=require('fs'); const d=JSON.parse(fs.readFileSync('file.json')
 - Local work uses only the preview Neon branch.
 - Never print, decrypt or pull secrets or connection strings.
 - Report command output as evidence, not summaries.
-- No new handoff documents; status lives in Open Items.
+- No new handoff documents; status lives in `docs/OPEN_ITEMS.md` - update it in place, don't create another status/handoff file.
 - State only what the project does.
 
 ---
 
 ## Open Items
 
-- **Next.js security upgrade pending** - `next dev`/`next build` prints a one-time nudge for a known CVE in the installed Next.js version and offers `next upgrade --agent=security`. Not run - needs Bobby's go-ahead before upgrading a locked dependency version.
-- **Blocks heading rendering is unstyled** - `<BlocksRenderer>` output (Long Guide bodies at `/parent-guides/long/[slug]`, Blog Post `take` at `/blog/[slug]`) renders Strapi Blocks `heading` nodes as plain text, visually identical to surrounding paragraphs - confirmed on both a live Long Guide (`/parent-guides/long/co-parenting`, e.g. "A Safety Note First") and the new Blog posts. Pre-existing, not introduced by this session's work, but only now confirmed since these were the first real headings rendered through either page. Needs a `prose`/Tailwind Typography fix or custom `blocks` prop on `<BlocksRenderer>` for the `heading` node type.
-- **Preview deployment is stale, needs a redeploy** - `STRAPI_API_TOKEN` is correctly set in Vercel (Production, Preview, and Development), fixed 2026-12-29. But the Preview's most recent build predates that fix by ~45 minutes, so it was baked at build time with no token and every Strapi-backed page (Pain Points, Quick Guides, Long Guides, FAQ) currently renders empty on the live Preview URL, even though local dev (same code, same Strapi backend) renders all of them correctly. Fix: trigger a fresh deployment of `migrate/payload-to-strapi` (a new commit push, or a manual redeploy in Vercel) - no code change needed.
-- **Parent Situation Router - built, on the `parent-situation-router` branch, not yet merged** - implements `docs/superpowers/plans/2026-12-23-parent-situation-router-plan.md` and `docs/superpowers/specs/2026-12-23-parent-situation-router-design.md` in full, including the final-review fix pass. See "Parent Situation Router" below for how it works. `ANTHROPIC_API_KEY` is BLOCKED-ON-BOBBY in Vercel, so in Production today every call fails closed to the static retry state - the widget and both API routes are live and safe to merge regardless, since a missing key is exactly the failure mode they're built to handle.
-- **Site redesign plan status** (`docs/superpowers/plans/2026-12-23-site-redesign-plan.md`) - Tasks 1-10, 12, and 13 done. Task 11 (Tech Safety trim) remains deferred at Bobby's request (see that item below) - all 7 of its slated-for-deletion components are still live. Task 12 removed the `/dashboard` and `/dashboard/[slug]` routes, `components/dashboard/`, `lib/dashboard-data.ts`, and `content/data/adhd.json` entirely (the plan's original target, `/docs/adhd`, no longer existed by the time this ran - it was dropped during the Long Guide migration - so this task's real remaining target was the separate static-JSON `/dashboard/adhd` predecessor instead). `components/mdx/adhd/`, `lib/adhd-content.ts`, `lib/adhd-blocks-injector.ts`, and `components/marketing/adhd-blocks.tsx` are a third, unrelated ADHD system - orphaned dead code with no route importing them (not `/dashboard/adhd`, despite what an earlier version of this file claimed) - left in place, not in scope for Task 12.
-- **`next build` fails its type check** - 29 errors in `app/(app)/account`, `community` and `courses` pages and their API routes (`number` ids cast to `string`). A Vercel build of this branch fails until they are fixed, which blocks Task 11's Preview deployment
-- **Strapi cutover (Task 11)** - BLOCKED-ON-BOBBY. Includes confirming that production Strapi may use its own `strapi` schema on the production Neon branch
-- **Production migration status** - migration `20261013_000000_init_community_collections` is applied to Production (batch 1, 2026-10-16 18:03 UTC, confirmed in Neon; deployment 22233d0 Ready and Current). See `docs/operations/migrations.md`.
-- **Payload role checks** - `Users` has no `access` block and every collection except `VisitorProfiles` treats any Payload user as admin. Fix before creating moderator accounts
-- **Suspension and verification helpers unused** - wire `requireProfile()` into gated pages and community, course and account routes
-- **`middleware.ts` → `proxy.ts`** - Next 16 deprecates the middleware file convention
-- **Redirect chain** - apex and `www` redirect to each other (about 1.6 s per load, LCP 7.5 s). Vercel domain setting (BLOCKED-ON-BOBBY). See `docs/operations/lighthouse.md`
-- **Media uploads ephemeral** - Payload writes to `media/`; Vercel wipes the filesystem on deploy. A persistent storage adapter needs Bobby's approval before uploading images through `/admin`. See `docs/operations/storage.md`
-- **Community/courses platform** - routes built; Neon Auth console settings (verification, reset, sender, Google credentials, redirect URLs) need Bobby's confirmation; not tested end-to-end
-- **Start Here Row 2 photos** - temp Unsplash stock; swap `ROW_TWO_PANELS` URL constants when real photos arrive
-- **`siteSettings` global** - not wired to `lib/links.ts` or Cal.com URLs (hardcoded)
-- **Organizations inquiry form** - confirm `INTEREST_SIGNUPS_SHEET_ID` is set in Vercel Production
-- **Pending copy from Bobby:** About-Bobby page content, FAQ answers, Community Guidelines text and crisis notice wording
-- **Community report emails** - `RESEND_API_KEY`, verified Resend sender domain, and `NOTIFY_EMAIL` needed in Vercel Production before report notification emails work
-- **Cookie consent banner** - confirm whether GDPR/CCPA consent UI is required for the launch audience (legal decision)
-- **ADHD accessibility** - moot on `migrate/payload-to-strapi`: the dedicated `/docs/adhd` route was dropped (not carried to `/parent-guides/long`) since ADHD is excluded from the migrated Long Guide set. `/dashboard/adhd` (its other former home) was removed entirely in Task 12; `components/mdx/adhd/` is now orphaned with no route live anywhere
-- **Orphaned `public` tables** - safe to drop once community and courses are confirmed live on Payload
-- **FAQ page** - a dedicated `/faq` route exists (predates the redesign plan, which assumed otherwise) alongside the homepage `#faq` anchor section. Neither has been restyled to `FAQ.dc.html`'s content/tone; that's a lower-priority follow-up, not scheduled
-- **Tech Safety quiz trim** - deferred at Bobby's request. `/tech-safety` stays today's device-setup/parental-controls guide (device picker, Wi-Fi panel, workarounds list, consequence framework, checklist), not trimmed to the wireframe's 6-question quiz, until Bobby supplies the real questions/result copy
+Current status and the full remaining-work punch list live in `docs/OPEN_ITEMS.md` - update that file, not this one, when something is fixed, started, or newly found.
 
 ---
 
@@ -463,10 +450,10 @@ node -e "const fs=require('fs'); const d=JSON.parse(fs.readFileSync('file.json')
 | Rate limiting | `lib/rate-limit.ts` (in-memory sliding window) |
 | Shared logic | `lib/google/`, `lib/tools/`, `hooks/` |
 | Parent Situation Router | `components/marketing/situation-router/`, `lib/situation-router/` (`classify.ts`, `client.ts`, `glossary.ts`, `question-bank.ts`, `destinations.ts`, `shared.ts`), `app/api/situation-router/` |
+| Member Library | `app/(app)/account/library/page.tsx`, `lib/library-access.ts`, `components/marketing/deep-dive-gate.tsx`, `components/marketing/account/library-feedback-widget.tsx`, `/api/account/library/save` |
 | Source assets (photos, logo) | `assets/` |
 | Stripe (backlogged) | `graveyard/stripe/` - revival instructions in `graveyard/stripe/README.md` |
 | Operations docs | `docs/operations/` - auth, auth-audit, backups, database, dependencies, deployment, email, environments, launch-review, lighthouse, migrations, moderation, roles-and-permissions, storage |
-| Reference content (docs MDX, sync config) | `content/docs/`, `content/sync-config.json` |
 | Middleware | `middleware.ts` |
 | Env template | `.env.example` |
 | Retired files | `graveyard/` |

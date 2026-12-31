@@ -31,5 +31,18 @@ export function getAnthropicClient(): Anthropic | null {
   // A parent must never be stuck on "One moment..." until the platform's own
   // function timeout kills the request - the SDK's 10-minute default is far
   // too long for a user-facing classification call (reviewer finding I4).
-  return new Anthropic({ apiKey, timeout: 10_000, maxRetries: 1 });
+  //
+  // Workspace-scoped service account keys (the current key type for this
+  // project, as opposed to retired org-wide keys) require the request to
+  // name which workspace to bill/run against via anthropic-workspace-id,
+  // or the API rejects every call with a 400 invalid_request_error. Keys
+  // that are not workspace-scoped ignore this header, so it's safe to omit
+  // ANTHROPIC_WORKSPACE_ID for those.
+  const workspaceId = process.env.ANTHROPIC_WORKSPACE_ID;
+  return new Anthropic({
+    apiKey,
+    timeout: 10_000,
+    maxRetries: 1,
+    defaultHeaders: workspaceId ? { "anthropic-workspace-id": workspaceId } : undefined,
+  });
 }

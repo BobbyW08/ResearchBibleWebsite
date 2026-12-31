@@ -28,7 +28,7 @@ This document explains why each non-obvious dependency exists and what it would 
 
 | Package | Purpose | Remove if… |
 |---|---|---|
-| `yaml` | Parse YAML frontmatter in Drive-synced `.md` files | Drive sync pipeline removed |
+| `yaml` | Parse YAML frontmatter in Drive-synced `.md` files | **Needs re-verification (2026-12-30):** CLAUDE.md says the parent-content Drive-sync webhook pipeline (`lib/parent-content/`) was removed from the branch. Grep for a live import before assuming this package is still needed, rather than trusting this row |
 
 ### Email
 
@@ -40,15 +40,21 @@ This document explains why each non-obvious dependency exists and what it would 
 
 | Package | Purpose | Remove if… |
 |---|---|---|
-| `unified`, `remark-parse`, `remark-stringify`, `remark-gfm`, `remark-rehype`, `rehype-parse`, `rehype-remark`, `hast-util-to-jsx-runtime` | Drive-synced `.md` → Payload Lexical AST conversion pipeline | Drive sync pipeline replaced |
+| `unified`, `remark-parse`, `remark-stringify`, `remark-gfm`, `remark-rehype`, `rehype-parse`, `rehype-remark`, `hast-util-to-jsx-runtime` | Drive-synced `.md` → Payload Lexical AST conversion pipeline | **Needs re-verification (2026-12-30):** same caveat as `yaml` above - the pipeline these served may already be gone |
+
+### Strapi (migrate/payload-to-strapi only)
+
+| Package | Purpose | Remove if… |
+|---|---|---|
+| `@strapi/blocks-react-renderer` | Renders Strapi's native Blocks rich-text field on Long Guide / Blog Post pages | Strapi reads are reverted |
 
 ### UI / Visualization
 
 | Package | Purpose | Remove if… |
 |---|---|---|
 | `motion` | Animation library (Framer Motion successor) - hero parallax, page transitions | Removing animations |
-| `@tanstack/react-table` | Table primitives - ADHD dashboard component | ADHD data table component removed |
-| `recharts` | Chart library - ADHD deep-dive components | ADHD chart components removed |
+| `@tanstack/react-table` | Table primitives - ADHD dashboard component | **Needs re-verification (2026-12-30):** CLAUDE.md confirms the ADHD components this served (`components/mdx/adhd/`) are orphaned with no live route importing them. Grep before removing - may already be safe to drop |
+| `recharts` | Chart library - ADHD deep-dive components | **Needs re-verification (2026-12-30):** same caveat - orphaned ADHD code, may already be safe to drop |
 | `@base-ui/react` | Headless UI primitives (used by shadcn components) | shadcn dependency; auto-managed |
 | `shadcn` | shadcn CLI - component generator; not a runtime dep itself | Migrating off shadcn |
 | `@vercel/analytics` | Vercel Analytics `<Analytics />` component | Moving to a different analytics provider |

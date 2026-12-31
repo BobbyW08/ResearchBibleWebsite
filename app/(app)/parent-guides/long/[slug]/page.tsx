@@ -11,7 +11,7 @@ import DeepDiveGate from "@/components/marketing/deep-dive-gate";
 import DeepDiveActions from "@/components/marketing/deep-dive-actions";
 import DeepDiveFeedback from "@/components/marketing/deep-dive-feedback";
 import LongGuideToc from "@/components/marketing/long-guide-toc";
-import { makeHeadingBlock } from "@/components/marketing/long-guide-blocks";
+import LongGuideBody from "@/components/marketing/long-guide-body";
 import { extractHeadings } from "@/lib/blocks-toc";
 import { OPEN_TEASER_DEEP_DIVE_SLUGS } from "@/lib/deep-dive-gate";
 import { checkFullAccessAndMarkRead } from "@/lib/library-access";
@@ -64,7 +64,6 @@ export default async function LongGuidePage({ params }: PageProps) {
 
   const headings = extractHeadings(doc.body);
   const tocHeadings = headings.filter((h) => h.level === 2);
-  const HeadingBlock = makeHeadingBlock(headings);
 
   return (
     <div className="flex flex-1 flex-col">
@@ -121,9 +120,9 @@ export default async function LongGuidePage({ params }: PageProps) {
                   hasFullAccess={hasFullAccess}
                 >
                   {doc.body ? (
-                    <BlocksRenderer
+                    <LongGuideBody
                       content={doc.body as unknown as Parameters<typeof BlocksRenderer>[0]["content"]}
-                      blocks={{ heading: HeadingBlock }}
+                      headings={headings}
                     />
                   ) : (
                     <p className="text-muted-foreground">Content coming soon.</p>

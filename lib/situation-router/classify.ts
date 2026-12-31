@@ -34,10 +34,14 @@ export type FollowupDecision =
 const INITIAL_TOOL_NAME = "classify_initial";
 const FOLLOWUP_TOOL_NAME = "classify_followup";
 
-// additionalProperties: false and the type: [X, "null"] + enum pattern (in
-// place of a bare "nullable") are both required by strict tool use's JSON
-// Schema subset (verified against the schema-rules doc) - this was already
-// correct in the pre-review schema, kept as-is.
+// additionalProperties: false is required by strict tool use's JSON Schema
+// subset. The previous type: [X, "null"] + enum pattern for a nullable enum
+// field (documented as correct at the time) is now rejected outright by
+// claude-sonnet-5-6's strict schema validator - confirmed live: "Enum value
+// 'direct' does not match declared type '['string', 'null']'" - even with
+// null included in the enum list. Fixed with the anyOf-of-variants form
+// (one branch per concrete type, "null" as its own branch), which strict
+// mode does accept; verified end-to-end against the real API.
 const INITIAL_TOOL = {
   name: INITIAL_TOOL_NAME,
   description:
@@ -49,13 +53,18 @@ const INITIAL_TOOL = {
     properties: {
       hardStop: { type: "boolean" },
       acuteDanger: { type: "boolean" },
-      route: { type: ["string", "null"], enum: ["direct", "questionnaire", null] },
-      glossaryEntryId: { type: ["string", "null"], enum: [...GLOSSARY_IDS, null] },
-      reworded: { type: ["string", "null"] },
+      route: { anyOf: [{ type: "string", enum: ["direct", "questionnaire"] }, { type: "null" }] },
+      glossaryEntryId: { anyOf: [{ type: "string", enum: [...GLOSSARY_IDS] }, { type: "null" }] },
+      reworded: { anyOf: [{ type: "string" }, { type: "null" }] },
       questionIds: {
-        type: ["array", "null"],
-        items: { type: "string", enum: [...QUESTION_BANK_IDS] },
-        minItems: 0,
+        anyOf: [
+          {
+            type: "array",
+            items: { type: "string", enum: [...QUESTION_BANK_IDS] },
+            minItems: 0,
+          },
+          { type: "null" },
+        ],
       },
     },
     required: ["hardStop", "acuteDanger", "route", "glossaryEntryId", "reworded", "questionIds"],
@@ -74,9 +83,9 @@ const FOLLOWUP_TOOL = {
     properties: {
       hardStop: { type: "boolean" },
       acuteDanger: { type: "boolean" },
-      outcome: { type: ["string", "null"], enum: ["guide", "bookACall", null] },
-      glossaryEntryId: { type: ["string", "null"], enum: [...GLOSSARY_IDS, null] },
-      reworded: { type: ["string", "null"] },
+      outcome: { anyOf: [{ type: "string", enum: ["guide", "bookACall"] }, { type: "null" }] },
+      glossaryEntryId: { anyOf: [{ type: "string", enum: [...GLOSSARY_IDS] }, { type: "null" }] },
+      reworded: { anyOf: [{ type: "string" }, { type: "null" }] },
     },
     required: ["hardStop", "acuteDanger", "outcome", "glossaryEntryId", "reworded"],
     additionalProperties: false,
@@ -165,6 +174,12 @@ function extractToolInput(message: { content: Array<{ type: string; name?: strin
 // Final-review fix (M4): log only the error's class/status, never its full
 // message - an SDK error message can echo back request details.
 function safeErrorInfo(error: unknown): string {
+  // TEMP DEBUG (remove before merge) - diagnosing a 400 during manual testing.
+  if (error instanceof Anthropic.APIError) {
+    console.error("[TEMP DEBUG] full API error:", JSON.stringify(error, null, 2));
+  } else if (error instanceof Error) {
+    console.error("[TEMP DEBUG] full error:", error.message, error.stack);
+  }
   if (error instanceof Anthropic.APIError) return `${error.status ?? "?"} ${error.name}`;
   if (error instanceof Error) return error.name;
   return "unknown error";

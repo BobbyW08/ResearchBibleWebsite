@@ -1,5 +1,7 @@
 # Lighthouse Measurements
 
+**Stale (flagged 2026-12-30):** measured 2026-10-13, before the site redesign and the Payload-to-Strapi migration work. The `/docs/adhd` page measured below no longer exists (dropped during the Long Guide migration - see CLAUDE.md). Treat every number here as pre-redesign history, not current state, until this is re-run against the live site.
+
 Measured via `npx lighthouse` (CLI v13.5.0) in headless Chrome against the
 live production site (`peerparentsupport.org`). All scores are desktop simulated.
 Date: 2026-10-13.

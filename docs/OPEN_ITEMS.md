@@ -1,0 +1,46 @@
+# Open Items - ResearchBibleWebsite
+
+One list. Update this file in place when something ships, starts, or is newly found - don't create another status doc. Read `CLAUDE.md` first for what's actually live; this is only what's left.
+
+## Needs Bobby
+
+- **Strapi cutover (Railway deploy + data migration + production cutover)** - steps in `docs/superpowers/plans/2026-12-22-payload-to-strapi-migration-phase1-plan.md`. Site still reads from Payload in production until this happens.
+- **Tech Safety quiz trim** - deferred until Bobby supplies the real 6-question copy/result states. `/tech-safety` stays the current device-setup guide until then.
+- **Quick Guide decision trees** - re-enter each of the 20 live Quick Guides' decision trees into the new structured `decisionSteps` field in Strapi so they render as the new yes/no component instead of the legacy rich-text field.
+- **Redirect chain** (apex <-> `www`, ~1.6s per load, LCP 7.5s) - pick one canonical host in Vercel domain settings.
+- **Media uploads ephemeral** - Payload writes to `media/`, wiped on every Vercel deploy. Needs a persistent storage adapter approved before uploading through `/admin`. See `docs/operations/storage.md`.
+- **Community report emails** - needs `RESEND_API_KEY`, a verified Resend sender domain, and `NOTIFY_EMAIL` in Vercel.
+- **Cookie consent banner** - confirm whether GDPR/CCPA consent UI is required for the launch audience.
+- **Organizations inquiry form** - confirm `INTEREST_SIGNUPS_SHEET_ID` is set in Vercel Production.
+- **`WEBHOOK_SECRET` rotation** - a real value leaked into git history; rotate in Vercel and the Apps Script `CONFIG`.
+- **Pending copy:** About-Bobby page content, FAQ answers, Community Guidelines text, crisis notice wording.
+- **Neon Auth console settings** - verification emails, password reset, sender, Google OAuth credentials, redirect URLs - need Bobby's confirmation; community/courses auth flow untested end-to-end.
+
+## Engineering follow-ups (no Bobby input needed)
+
+- **Payload role checks** - `Users` has no `access` block; every collection but `VisitorProfiles` treats any Payload user as admin. Fix before creating a moderator account.
+- **Suspension/verification helpers unused** - `requireSession()`/`requireProfile()` in `lib/auth/require.ts` exist but aren't called on gated pages/routes.
+- **`middleware.ts` -> `proxy.ts`** - Next 16 deprecates the middleware file convention; build prints a warning.
+- **Start Here's Row 2 photos** - temp Unsplash stock; swap `ROW_TWO_PANELS` constants when real photos arrive.
+- **Homepage's 3 animated preview-card reels** - currently a static sample of real guide titles, not live-catalog/animated.
+- **`siteSettings` global** - not wired to `lib/links.ts` or Cal.com URLs (still hardcoded).
+- **Orphaned `public` Neon schema tables** - safe to drop once community/courses are confirmed fully live on Payload.
+- **CSP header** - none set; add once the iframe/script inventory is stable.
+- **Rate limiting** - in-memory, resets on cold start, not shared across instances; fine for launch, revisit if abuse appears.
+
+## Lower priority / nits
+
+- Account self-service delete/export on `/account` - currently manual; needs a legal call on whether self-service is required at launch.
+- GA4 Data Processing Agreement - confirm with legal counsel if EU traffic is expected.
+- `text-primary` (#9F0000) contrast on some small-text surfaces flagged by Lighthouse - audit and adjust.
+- A few keyboard/screen-reader passes not yet done: Tech Safety wizard step focus, Services flip-card back-of-card focus, Teen page's Cal.com popup on small screens (also still unwired).
+- A handful of visual nits from the 2026-12-29 wireframe audit (header's two separate "Soon" pills vs. one combined, Start Here/FAQ headline wording drift, no "See all N" cap per pillar on guide index, About's `about` global has no fallback copy if Strapi returns null) - cosmetic, not blocking.
+
+## Resolved recently (kept briefly for anyone mid-task elsewhere)
+
+- Logo import fixed - `logo.tsx` now imports `PPS Final_Dark.svg` / `PPS Final_Light.svg`; `next.config.ts` enables `images.dangerouslyAllowSVG` (with its required CSP) so `next/image` serves them. Verified rendering in the hero header, sticky header, and footer.
+- Next.js upgraded 16.4.0 -> 16.5.3 (PR #15) - the one-time security nudge is gone.
+- `npx tsc --noEmit` is clean (verified 2026-12-30) - the previously-logged ~29 account/community/courses type errors no longer reproduce.
+- Parent Situation Router (multi-task build) merged via PR #14 - see `CLAUDE.md`'s "Parent Situation Router" section for current behavior.
+- Member Library, reworked Long/Quick Guide detail pages, two new homepage CTA bands, and the FAQ page restyle all shipped - see `CLAUDE.md`.
+- `docs/CLAUDE_CODE_BRIEF.md`, `docs/superpowers/plans/2026-12-23-site-redesign-plan.md`, `docs/superpowers/specs/2026-12-29-parent-situation-router-research-synthesis.md`, and `content/docs/` + `content/sync-config.json` were removed as superseded/dead - their still-relevant content is folded into `CLAUDE.md` or above.

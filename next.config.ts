@@ -29,6 +29,12 @@ const nextConfig: NextConfig = {
     return config;
   },
   images: {
+    // Logo SVGs (assets/logo/PPS Final_Dark.svg, PPS Final_Light.svg) are
+    // local brand assets, not user uploads - safe to let next/image optimize
+    // them. dangerouslyAllowSVG requires this CSP per Next.js's own docs,
+    // since the optimizer route would otherwise refuse to serve any SVG.
+    dangerouslyAllowSVG: true,
+    contentSecurityPolicy: "default-src 'self'; script-src 'none'; sandbox;",
     remotePatterns: [
       {
         protocol: "https",

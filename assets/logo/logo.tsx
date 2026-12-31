@@ -1,15 +1,15 @@
 import Image from "next/image";
 import { cn } from "@/lib/utils";
 
-import logoDark from "./6.png";
-import logoLight from "./7.png";
+import logoDark from "./PPS Final_Dark.svg";
+import logoLight from "./PPS Final_Light.svg";
 
 type LogoProps = {
   className?: string;
   /** True when the surrounding field is dark (hero header, footer) - renders
-   * the off-white wordmark (6.png). False/omitted renders the light-field
-   * wordmark (7.png) for use on the site's off-white background (sticky
-   * scrolled header, mobile menu). */
+   * the off-white wordmark (PPS Final_Dark.svg). False/omitted renders the
+   * dark-field wordmark (PPS Final_Light.svg) for use on the site's
+   * off-white background (sticky scrolled header, mobile menu). */
   onDark?: boolean;
 };
 
