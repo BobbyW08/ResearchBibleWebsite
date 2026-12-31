@@ -20,7 +20,6 @@ One list. Update this file in place when something ships, starts, or is newly fo
 
 - **Payload role checks** - `Users` has no `access` block; every collection but `VisitorProfiles` treats any Payload user as admin. Fix before creating a moderator account.
 - **Suspension/verification helpers unused** - `requireSession()`/`requireProfile()` in `lib/auth/require.ts` exist but aren't called on gated pages/routes.
-- **`middleware.ts` -> `proxy.ts`** - Next 16 deprecates the middleware file convention; build prints a warning.
 - **Start Here's Row 2 photos** - temp Unsplash stock; swap `ROW_TWO_PANELS` constants when real photos arrive.
 - **Homepage's 3 animated preview-card reels** - currently a static sample of real guide titles, not live-catalog/animated.
 - **`siteSettings` global** - not wired to `lib/links.ts` or Cal.com URLs (still hardcoded).

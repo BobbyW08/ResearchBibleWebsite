@@ -27,7 +27,7 @@ Payload's own REST routes live under `app/(payload)/api/[...slug]` and use each 
 |---|---|---|
 | `/welcome` | `auth.getSession()` | `/sign-in` |
 | `/account` | `auth.getSession()`, profile | `/sign-in` or `/welcome` |
-| `/account/[path]` | Middleware cookie check only (Neon Auth `AccountView`) | `/sign-in` |
+| `/account/[path]` | Proxy cookie check only (Neon Auth `AccountView`) | `/sign-in` |
 | `/community` | `auth.getSession()`, profile | `/sign-in` or `/welcome` |
 | `/community/post/[id]` | `auth.getSession()`, profile | `/sign-in` or `/welcome` |
 | `/courses` | `auth.getSession()`, profile | `/sign-in` or `/welcome` |
@@ -35,9 +35,9 @@ Payload's own REST routes live under `app/(payload)/api/[...slug]` and use each 
 | `/courses/[slug]/[lesson-slug]` | `auth.getSession()`, profile, suspension check | `/sign-in`, `/welcome`, or `/sign-in?error=suspended` |
 | `/sign-in` | None | None |
 
-## Middleware (`middleware.ts`)
+## Proxy (`proxy.ts`)
 
-The middleware checks for a Neon Auth session cookie on `/account/*`, `/community/*` and `/courses/*` and redirects to `/sign-in` when none is present. This is a defense-in-depth check only. Every gated page except `/account/[path]` also runs its own server-side session check. Next 16 deprecates this file name in favor of `proxy.ts` (see `docs/operations/launch-review.md`).
+The proxy checks for a Neon Auth session cookie on `/account/*`, `/community/*` and `/courses/*` and redirects to `/sign-in` when none is present. This is a defense-in-depth check only. Every gated page except `/account/[path]` also runs its own server-side session check.
 
 ## Known gaps
 

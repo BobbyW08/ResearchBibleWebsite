@@ -18,7 +18,6 @@ Open findings from the pre-launch review of security, privacy, mobile, performan
 | Low | `WEBHOOK_SECRET` rotation | A real `WEBHOOK_SECRET` value is in git history (committed in an early Drive-sync setup doc). | **BLOCKED-ON-BOBBY:** rotate `WEBHOOK_SECRET` in Vercel and the Apps Script `CONFIG` |
 | Low | Missing CSP header | No `Content-Security-Policy` header is set. | Add one in `next.config.ts` once the iframe and script inventory is stable |
 | Low | Media uploads ephemeral | Payload writes media to `media/` at the project root, which Vercel wipes on deploy. See `docs/operations/storage.md`. | **BLOCKED-ON-BOBBY:** approve or decline a storage adapter before uploading media through `/admin` |
-| Low | `middleware.ts` file convention | Next 16 deprecates the `middleware` file and export name in favor of `proxy` (`proxy.ts`, Node.js runtime). The build prints a deprecation warning. | Rename to `proxy.ts` and the function to `proxy`; confirm the cookie gate still works on `/account`, `/community`, `/courses` |
 | Low | Public forms | `/api/interest-signups` and `/api/org-inquiry` have no CAPTCHA. | Add one if spam appears |
 
 ---

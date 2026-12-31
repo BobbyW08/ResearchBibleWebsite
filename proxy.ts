@@ -9,7 +9,7 @@ const SESSION_COOKIES = [
   "neon-auth.session_token",
 ];
 
-export default function middleware(request: NextRequest) {
+export default function proxy(request: NextRequest) {
   const hasSession = SESSION_COOKIES.some((name) =>
     request.cookies.has(name)
   );

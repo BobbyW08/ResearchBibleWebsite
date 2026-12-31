@@ -119,10 +119,10 @@ Do NOT use: Framer, Aceternity UI, Magic UI Pro, Supabase, self-hosted better-au
 |---|---|
 | `/sign-in` | Built, untested end-to-end |
 | `/welcome` | Built (role selector), requires a session, untested end-to-end |
-| `/community`, `/community/post/[id]` | Built, gated (middleware + page session and profile check), not linked live |
-| `/courses`, `/courses/[slug]`, `/courses/[slug]/[lesson-slug]` | Built, gated (middleware + page session and profile check), not linked live |
-| `/account` | Built, gated (middleware + page session and profile check) |
-| `/account/[path]` | Neon Auth `AccountView` pages, gated by middleware only |
+| `/community`, `/community/post/[id]` | Built, gated (proxy + page session and profile check), not linked live |
+| `/courses`, `/courses/[slug]`, `/courses/[slug]/[lesson-slug]` | Built, gated (proxy + page session and profile check), not linked live |
+| `/account` | Built, gated (proxy + page session and profile check) |
+| `/account/[path]` | Neon Auth `AccountView` pages, gated by proxy only |
 | `/auth/[path]` | Neon Auth UI pages, reachable, unproven end-to-end |
 
 ### CMS / Admin / Internal
@@ -319,7 +319,7 @@ Rate limiting: `lib/rate-limit.ts` - in-memory sliding window; resets on cold st
 Community moderation API: `/api/community/report`, `/api/community/posts/edit`, `/api/community/comments/edit`.
 Moderation guide for admins: `docs/operations/moderation.md`.
 
-Middleware (`middleware.ts`) redirects requests without a Neon Auth session cookie on `/account/*`, `/community/*` and `/courses/*` to `/sign-in`. Next 16 deprecates the `middleware` file convention in favor of `proxy.ts`; the build prints a warning.
+Proxy (`proxy.ts`, renamed from `middleware.ts` for Next 16's deprecation of that file convention) redirects requests without a Neon Auth session cookie on `/account/*`, `/community/*` and `/courses/*` to `/sign-in`.
 
 ---
 
@@ -454,6 +454,6 @@ Current status and the full remaining-work punch list live in `docs/OPEN_ITEMS.m
 | Source assets (photos, logo) | `assets/` |
 | Stripe (backlogged) | `graveyard/stripe/` - revival instructions in `graveyard/stripe/README.md` |
 | Operations docs | `docs/operations/` - auth, auth-audit, backups, database, dependencies, deployment, email, environments, launch-review, lighthouse, migrations, moderation, roles-and-permissions, storage |
-| Middleware | `middleware.ts` |
+| Proxy (request gating) | `proxy.ts` |
 | Env template | `.env.example` |
 | Retired files | `graveyard/` |
