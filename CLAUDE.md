@@ -269,7 +269,7 @@ Schema source: `src/payload/collections/` and `src/payload/globals/`. Config: `p
 
 **Access:** `src/payload/access/roles.ts` exports `isAdmin` (role === "admin") and `isLoggedIn` (any Payload user), used across every collection and global. `Users` scopes `read`/`update` to the requesting user's own record or an admin (a `Where` clause, not `true`/`false`), restricts the `role` field itself to admin-only, and admin-only `create`/`delete` - a moderator can no longer edit any user or self-promote. `Posts`, `Comments`, `Reports` give moderators `read`/`update` (to hide/remove content and action/dismiss reports) but admin-only `delete`. `VisitorProfiles` lets any Payload user `read`/`update` (moderators set `status` to suspend accounts) but restricts every other field and `delete` to admin. Every other collection and global (content authored by Bobby, financial/analytics data) is admin-only for every write operation. Moderator accounts are safe to create.
 
-**Media:** `Media` uses Payload's default upload directory, `media/` at the project root, which is not durable on Vercel. See `docs/operations/storage.md`.
+**Media:** `Media` uploads go through `@payloadcms/storage-vercel-blob`, wired into `payload.config.ts`, using the `BLOB_READ_WRITE_TOKEN` already set in Vercel. Durable across deploys. See `docs/operations/storage.md`.
 
 **`siteSettings` global** (`substackSubdomain`, `calComUrl`) - nothing on the site uses its values. `lib/links.ts` and Cal.com URLs are hardcoded.
 

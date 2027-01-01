@@ -1,4 +1,4 @@
-export const SUBSTACK_SUBDOMAIN = "bwparentsupport";
+export const SUBSTACK_SUBDOMAIN = "peerparentsupport";
 
 export const SUBSTACK_URL = `https://${SUBSTACK_SUBDOMAIN}.substack.com/`;
 export const SUBSTACK_EMBED_URL = `https://${SUBSTACK_SUBDOMAIN}.substack.com/embed`;
