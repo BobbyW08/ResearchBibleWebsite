@@ -73,32 +73,24 @@ type HeaderProps = {
 };
 
 const Header = ({ logoAnimatesIn = false }: HeaderProps) => {
-  const [sticky, setSticky] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
   // Per homepage-redesign-v3.md: header and hero are one continuous flat
-  // #111111 surface — while the header is still transparent over the hero
-  // (not yet sticky), its logo/nav render light-on-dark to match; once
-  // scrolled past the hero into the frosted sticky pill, they go back to the
-  // normal dark-on-light styling used on every other page.
-  const onHeroField = logoAnimatesIn && !sticky;
-
-  const handleScroll = useCallback(() => {
-    setSticky(window.scrollY >= 50);
-  }, []);
+  // #111111 surface. The homepage header stays on this dark styling
+  // permanently (no switch to a light/white bar on scroll) - every other
+  // page keeps the normal dark-on-light styling.
+  const onHeroField = logoAnimatesIn;
 
   const handleResize = useCallback(() => {
     if (window.innerWidth >= 768) setIsOpen(false);
   }, []);
 
   useEffect(() => {
-    window.addEventListener("scroll", handleScroll);
     window.addEventListener("resize", handleResize);
 
     return () => {
-      window.removeEventListener("scroll", handleScroll);
       window.removeEventListener("resize", handleResize);
     };
-  }, [handleScroll, handleResize]);
+  }, [handleResize]);
 
   return (
     <motion.header
@@ -107,18 +99,11 @@ const Header = ({ logoAnimatesIn = false }: HeaderProps) => {
       viewport={{ once: true }}
       transition={{ duration: 0.7, ease: "easeInOut" }}
       className={cn(
-        "inset-x-0 z-50 px-4 flex items-center justify-center sticky top-0 h-20",
+        "inset-x-0 z-50 px-4 pt-3 flex items-center justify-center sticky top-0 h-24",
         onHeroField ? "bg-brand-black" : "bg-background",
       )}
     >
-      <div
-        className={cn(
-          "w-full max-w-[110rem] flex items-center h-fit justify-between gap-3.5 lg:gap-6 transition-all duration-500",
-          sticky
-            ? "p-2.5 bg-background/60 backdrop-blur-lg border border-border/40 shadow-2xl shadow-primary/5 rounded-full"
-            : "bg-transparent border-transparent",
-        )}
-      >
+      <div className="w-full max-w-[110rem] flex items-center h-fit justify-between gap-3.5 lg:gap-6">
         <div>
           <Link href="/" aria-label="Peer Parent Support">
             <Logo onDark={onHeroField} />
@@ -126,12 +111,7 @@ const Header = ({ logoAnimatesIn = false }: HeaderProps) => {
         </div>
 
         <div>
-          <NavigationMenu
-            className={cn(
-              "max-lg:hidden p-0.5 rounded-full",
-              onHeroField ? "bg-transparent" : "bg-muted",
-            )}
-          >
+          <NavigationMenu className="max-lg:hidden">
             <NavigationMenuList className="flex gap-0">
               {navigationData.map((navItem) =>
                 navItem.comingSoon ? (

@@ -20,7 +20,7 @@ function Logo({ className, onDark }: LogoProps) {
       <Image
         src={onDark ? logoDark : logoLight}
         alt="Peer Parent Support"
-        className="h-12 w-auto sm:h-14"
+        className="h-14 w-auto sm:h-16"
       />
     </span>
   );
