@@ -75,9 +75,14 @@ function toQueryString(params: Record<string, unknown>): string {
   return pairs.join("&");
 }
 
+interface StrapiPaginationMeta {
+  pagination?: { total?: number };
+}
+
 export interface StrapiClient {
   find<T>(contentType: string, params?: Record<string, unknown>): Promise<T[]>;
   findOne<T>(contentType: string, params?: Record<string, unknown>): Promise<T | null>;
+  count(contentType: string, params?: Record<string, unknown>): Promise<number>;
 }
 
 function createStrapiClient(baseUrl: string, token: string): StrapiClient {
@@ -111,6 +116,18 @@ function createStrapiClient(baseUrl: string, token: string): StrapiClient {
         `/api/${contentType}${qs ? `?${qs}` : ""}`,
       );
       return res.data;
+    },
+    // Reads the total count from Strapi's own pagination metadata instead of
+    // fetching every row - callers still pass `status`/`filters` as usual,
+    // this just forces pageSize to 1.
+    async count(contentType: string, params?: Record<string, unknown>): Promise<number> {
+      const qs = toQueryString({
+        ...params,
+        fields: ["id"],
+        pagination: { pageSize: 1 },
+      });
+      const res = await request<{ meta: StrapiPaginationMeta }>(`/api/${contentType}?${qs}`);
+      return res.meta?.pagination?.total ?? 0;
     },
   };
 }

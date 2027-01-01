@@ -44,6 +44,16 @@ export async function getAllLongGuides(): Promise<
   }
 }
 
+// Live total for the homepage's "Get every Guide" CTA headline.
+export async function getLongGuideCount(): Promise<number> {
+  try {
+    return await getStrapiClient().count("long-guides", { status: "published" });
+  } catch (error) {
+    logStrapiError("getLongGuideCount", error);
+    return 0;
+  }
+}
+
 export async function getAllLongGuideSlugs(): Promise<string[]> {
   try {
     const docs = await getStrapiClient().find<LongGuideEntry>("long-guides", {
