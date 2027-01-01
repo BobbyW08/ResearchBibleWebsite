@@ -38,8 +38,7 @@ const navigationData: NavigationSection[] = [
   { title: "Start Here", href: "/#start-here" },
   { title: "Parents", href: "/services" },
   { title: "Organizations", href: "/services/organizations" },
-  { title: "Courses", href: "/courses", comingSoon: true },
-  { title: "Community", href: "/community", comingSoon: true },
+  { title: "Courses & Community", href: "/courses", comingSoon: true },
   { title: "FAQs", href: "/#faq" },
 ];
 

@@ -6,6 +6,7 @@ import NewsletterDialog from "@/components/marketing/newsletter-dialog";
 import { buttonVariants } from "@/components/ui/button";
 import { getStrapiClient, logStrapiError } from "@/lib/strapi-client";
 import SituationRouterWidget from "@/components/marketing/situation-router/situation-router-widget";
+import PillarTopicGrid from "@/components/marketing/guides/pillar-topic-grid";
 
 export const metadata: Metadata = {
   title: "Parent Guides | Peer Parent Support",
@@ -148,24 +149,15 @@ export default async function LongGuidesIndexPage() {
                       No topics available yet.
                     </p>
                   ) : (
-                    <div className="mt-5 grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
-                      {topics.map((topic) => (
-                        <Link
-                          key={topic.id}
-                          href={`/parent-guides/long/${topic.slug}`}
-                          className="group rounded-lg border border-border p-4.5 hover:border-primary hover:bg-primary/5 transition-colors"
-                        >
-                          <p className="font-heading text-[15px] font-bold leading-snug group-hover:text-primary transition-colors">
-                            {topic.title}
-                          </p>
-                          <p className="mt-1 text-xs text-muted-foreground">
-                            {slugsWithShortGuide.has(topic.slug)
-                              ? "Long Guide · Quick Guide"
-                              : "Long Guide"}
-                          </p>
-                        </Link>
-                      ))}
-                    </div>
+                    <PillarTopicGrid
+                      pillarLabel={PILLAR_LABELS[pillar]}
+                      topics={topics.map((topic) => ({
+                        id: topic.id,
+                        slug: topic.slug,
+                        title: topic.title,
+                        hasShortGuide: slugsWithShortGuide.has(topic.slug),
+                      }))}
+                    />
                   )}
                 </section>
               );

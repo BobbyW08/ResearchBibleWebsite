@@ -81,18 +81,34 @@ function IntroCallCta({
   );
 }
 
-export default async function AboutBobbyPage() {
-  const about = await getAbout().catch(() => null);
+// Static fallback so the page never renders blank if Strapi's `about`
+// global returns null (outage, or not yet populated) - matches the facts
+// already asserted in personJsonLd above.
+const ABOUT_FALLBACK = {
+  heroSubhead:
+    "Peer support to help you handle this, and whatever's next - from someone who's lived it, not just studied it.",
+  credentialBadge: "Certified Peer Recovery Specialist (CPRS)",
+  photo: null,
+  shortAboutParagraphs: [
+    {
+      paragraph:
+        "I'm Bobby Washburn, a Certified Peer Recovery Specialist working with families navigating the child welfare and behavioral health systems in Rhode Island.",
+    },
+    {
+      paragraph:
+        "My approach blends peer support principles, trauma-informed parenting, brain-based parenting, and DBT-influenced skill building - no diagnosis required, no insurance gatekeeping, just someone who's been there.",
+    },
+  ],
+  cprsId: "RI Board #202153",
+  currentRole: "Peer Parent Consultant, Bobby Washburn Parent Support, LLC",
+  training:
+    "Peer Recovery/Support Specialist training; Trauma-Informed Parenting; Brain-Based Parenting; DBT-Influenced Skill Building",
+  prior: "U.S. Army veteran",
+  also: null,
+};
 
-  if (!about) {
-    return (
-      <div className="flex flex-1 flex-col">
-        <Header />
-        <main className="flex-1" />
-        <Footer />
-      </div>
-    );
-  }
+export default async function AboutBobbyPage() {
+  const about = (await getAbout().catch(() => null)) ?? ABOUT_FALLBACK;
 
   // Payload stores shortAboutParagraphs as [{paragraph, id}] and training as a joined string
   const paragraphs = (about.shortAboutParagraphs as { paragraph: string }[] | undefined) ?? [];

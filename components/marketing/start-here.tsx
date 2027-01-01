@@ -51,7 +51,7 @@ async function StartHere() {
         <FadeInView className="mx-auto flex max-w-lg flex-col items-center justify-center gap-4 text-center md:max-w-none">
           <p className="font-subtitle text-sm font-semibold uppercase tracking-widest text-primary">Start Here</p>
           <h2 className="font-title text-3xl font-bold tracking-tight md:whitespace-nowrap md:text-4xl">
-            Where can you use support today?
+            What&apos;s actually going on at home?
           </h2>
         </FadeInView>
 

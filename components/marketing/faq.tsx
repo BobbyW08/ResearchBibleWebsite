@@ -34,7 +34,7 @@ async function Faq() {
             FAQ
           </Badge>
           <h2 className="font-heading text-3xl font-medium tracking-tight md:text-4xl">
-            Questions people ask before they reach out.
+            Questions, answered straight
           </h2>
         </FadeInView>
 
