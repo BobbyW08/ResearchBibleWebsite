@@ -2,18 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Header from "@/components/marketing/header";
 import Footer from "@/components/marketing/footer";
-import PainPointSidebarLayout from "@/components/marketing/pain-point-sidebar-layout";
+import TeenRebellionRoute from "@/components/pain-points/teen-route/teen-rebellion-route";
 import { getHelpEntry } from "@/lib/pain-points-reader";
-import type { PainPointTopic } from "@/lib/pain-points";
-import type { SidebarLayoutTopic } from "@/components/marketing/pain-point-sidebar-layout";
-
-// `icon` (a LucideIcon function) can't cross the server→client boundary into
-// the "use client" PainPointSidebarLayout — strip it before passing down.
-// Same helper as app/common-pain-points/[slug]/page.tsx.
-function toSidebarTopic(topic: PainPointTopic): SidebarLayoutTopic {
-  const { icon: _icon, ...rest } = topic;
-  return rest;
-}
 
 // A literal static segment takes precedence over the sibling dynamic
 // [slug] route for this exact path, so this file owns /common-pain-points/teen
@@ -42,14 +32,14 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-// Temporary launch swap: rendering through the same interim sidebar/card
-// layout as the other 9 pain-point pages (content/pain-points/teen.yaml
-// already carries every field PainPointSidebarLayout needs — intro,
-// exampleScenario, whatHappening, backfires, tries, support — it's just been
-// unused by this route until now), so all 10 pages ship consistently for
-// launch. The newspaper-mosaic-grid build (TeenRebellionRoute,
-// components/pain-points/teen-route/) is untouched and still the intended
-// long-term page — swap the JSX below back to it once that build is finished.
+// Preview-only swap (per Bobby's direction, not meant to land on the working
+// branch): rendering the newspaper-mosaic-grid build (TeenRebellionRoute,
+// components/pain-points/teen-route/) instead of the interim sidebar/card
+// layout the other 9 pain-point pages use, so Bobby can see it live on a
+// Preview deployment before deciding whether to keep it or reuse the pattern
+// elsewhere. This branch is not meant to merge - revert to the prior
+// PainPointSidebarLayout-based version (see migrate/payload-to-strapi's
+// history for this file) if it lands anywhere else.
 export default async function TeenPage() {
   const entry = await getHelpEntry("teen");
   if (!entry || entry.kind !== "pain-point") notFound();
@@ -58,7 +48,7 @@ export default async function TeenPage() {
     <div className="flex flex-1 flex-col">
       <Header />
       <main className="flex-1">
-        <PainPointSidebarLayout topic={toSidebarTopic(entry)} />
+        <TeenRebellionRoute deepDive={entry.deepDive} related={entry.related} />
       </main>
       <Footer />
     </div>
